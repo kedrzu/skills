@@ -60,6 +60,30 @@ def run(cmd: list[str], cwd: Path = ROOT) -> bool:
     return ok
 
 
+# Warnings `--strict` would fail on that this marketplace accepts. A plugin's bin/ is how its
+# tools reach the PATH in Claude Code; only a claude.ai upload refuses it, and these plugins are
+# not published there.
+ACCEPTED_WARNINGS = (re.compile(r"^bin: claude\.ai refuses a plugin with files in its bin/ folder"),)
+
+
+def validate(target: str) -> None:
+    """`claude plugin validate --strict`, except that the accepted warnings do not fail it."""
+    cmd = ["claude", "plugin", "validate", target, "--strict"]
+    print("$ " + " ".join(cmd), flush=True)
+    result = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    output = result.stdout + result.stderr
+    print(output, end="", flush=True)
+    if result.returncode == 0:
+        return
+    warnings = re.search(r"^⚠ Found \d+ warnings?:\n\n((?:  ❯ .*\n(?:\n|$))+)", output, re.M)
+    listed = re.findall(r"^  ❯ (.*)$", warnings.group(1), re.M) if warnings else []
+    lenient = subprocess.run(cmd[:-1], cwd=ROOT, capture_output=True).returncode == 0
+    if lenient and listed and all(any(p.match(w) for p in ACCEPTED_WARNINGS) for w in listed):
+        print("✔ the only warnings are accepted ones (ACCEPTED_WARNINGS in verify.py)", flush=True)
+        return
+    fail(f"`{' '.join(cmd)}` failed")
+
+
 def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
 
@@ -238,14 +262,14 @@ def main() -> int:
         return 1
 
     with group("marketplace"):
-        run(["claude", "plugin", "validate", ".", "--strict"])
+        validate(".")
     if base:
         with group("version guard"):
             for name in sorted(touched):
                 check_version(name, base)
     for name in scope:
         with group(name):
-            run(["claude", "plugin", "validate", f"./plugins/{name}", "--strict"])
+            validate(f"./plugins/{name}")
             check_references(name, plugins, skills)
             if (PLUGINS / name / "server" / "package.json").exists():
                 check_server(name)

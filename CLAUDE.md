@@ -262,7 +262,8 @@ python3 plugins/verify/scripts/verify.py --scoped   # the plugins this change to
 python3 plugins/verify/scripts/verify.py --full     # every plugin
 ```
 
-It runs `claude plugin validate --strict` on the marketplace and each plugin, the version
+It runs `claude plugin validate --strict` on the marketplace and each plugin (a warning listed in
+`ACCEPTED_WARNINGS` in `verify.py`, such as the claude.ai-only refusal of `bin/`, does not fail it), the version
 guard, a reference check, the server packages' typecheck and tests, every `test_*.py`, and
 (full, outside CI) `claude plugin eval <plugin-name>` for a plugin with an `evals/` directory.
 
