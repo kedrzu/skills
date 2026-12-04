@@ -1,7 +1,10 @@
 ---
 name: fix-conflicts
-description: Resolve merge, rebase or cherry-pick conflicts by both sides' intent instead of picking a side.
-disable-model-invocation: true
+description: >-
+  Resolve merge, rebase or cherry-pick conflicts by both sides' intent instead of picking a side.
+  Use whenever git reports conflicts or unmerged paths, when the user asks to fix or resolve
+  conflicts, or when a tool (a stack refresh, a sync hook) stops on a conflict. Not for a merge or
+  rebase that applied cleanly.
 ---
 
 # Fix conflicts
