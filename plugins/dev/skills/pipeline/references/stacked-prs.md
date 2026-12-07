@@ -7,7 +7,7 @@ node, propagate an edit upward, mark ready, land — is `git-workflow` → **sta
 **A project whose `git-workflow` does not support stacks lands everything as one PR**, and the
 final confirmation says so.
 
-Consumed by: `pipeline`, after Phase 4 — reached from `/dev:feature`, `/dev:build`, `/dev:task` and `/dev:deliver`.
+Consumed by: the pipeline's finalizer (`agents/finalizer.md`), after the full verify — reached from `/dev:feature`, `/dev:build`, `/dev:task` and `/dev:deliver`.
 
 ## The chain is cut after the work is done, not planned before it
 
@@ -16,9 +16,8 @@ There is one shape, and nothing about it is decided at plan time:
 > implement the whole change on one branch → `prune` → the full verification protocol, **once** →
 > cut the result into nodes → push them as a stack → report the shape.
 
-**You cannot know where the seams are until the code exists.** So the split appears in no spec, no
-plan and neither approval gate; the pipeline runs exactly as it does for a single PR until Phase 4
-is green.
+**You cannot know where the seams are until the code exists.** So the split appears in no spec and
+no plan; the pipeline runs exactly as it does for a single PR until the full verify is green.
 
 **A change with no good seam is one PR, and that stays the common case.** Do not manufacture a split.
 
@@ -90,7 +89,7 @@ A rename that crosses the boundary is worse — the upper patch becomes a bare `
 bottom node deletes the original with nothing replacing it. **Either one means this is one PR**, or
 a different seam. Nothing downstream catches the first; only CI catches the second.
 
-Commit the whole verified change first (`post-pipeline.md` Step 1's commit), then, **from the repo
+Commit the whole verified change first (`agents/finalizer.md` Step 1's commit), then, **from the repo
 root** (the patches carry `-p1` paths):
 
 ```bash
@@ -126,8 +125,8 @@ never be carried upward by this recipe.
 Keep the patches outside the repo (`/tmp`), or they land in a commit as files of their own.
 
 Each node forks from a complete, pushed parent. Once the whole chain is up, mark it ready for
-review **once** (`post-pipeline.md` Step 1b), because a node left in draft reads as unfinished
-work. The PR-changeset step of `post-pipeline.md` runs **per node**, since each has its own PR, and
+review **once** (`agents/finalizer.md` Step 1b), because a node left in draft reads as unfinished
+work. The PR-changeset step of `agents/finalizer.md` runs **per node**, since each has its own PR, and
 the tracker comment is written **once for the whole chain**.
 
 ## A `/dev:deliver` run

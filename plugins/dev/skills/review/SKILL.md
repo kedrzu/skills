@@ -249,7 +249,7 @@ a rule, a decision. Nothing else goes to chat.
 
 Then say whether review is finished, over the whole chain rather than per PR. It is when this run
 and the one before it brought him nothing blocking on any node (a recommendation is never blocking) — the memory holds each run's
-`review run <n>` line; a `/dev:deliver` milestone pass's `review M<k> pass <p>` line is not a run. Asking for nothing at all would never end: fresh
+`review run <n>` line; an unattended pass inside a pipeline run — `review pass <p>`, or `/dev:deliver`'s `review M<k> pass <p>` — is not a run. Asking for nothing at all would never end: fresh
 reviewers always find a few more things worth fixing.
 
 ## 6. Record the run

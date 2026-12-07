@@ -1,6 +1,6 @@
 # Ambiguity Finder Prompt Template
 
-Use this template when dispatching the ambiguity finder subagent during spec or plan review.
+The spec writer (`agents/spec-writer.md`) dispatches the ambiguity finder with this template. Fill in the placeholders.
 
 ```
 Agent tool (general-purpose):
@@ -10,7 +10,7 @@ Agent tool (general-purpose):
 
     ## The Spec
 
-    [FULL TEXT of the spec]
+    Read it whole from [the spec's path — .context/specs/<YYYY-MM-DD>-<topic>.md].
 
     ## Relevant Codebase Context
 

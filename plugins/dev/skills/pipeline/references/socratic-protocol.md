@@ -32,7 +32,7 @@ Ask in the user's language (the language they are writing in). Socratic dialogue
 
 Assume the user hasn't looked at the terminal in 20 minutes. Every question must stand alone with enough context to answer without scrolling up.
 
-1. **Re-ground:** Remind them where you are and what you found. "I'm in Phase 2 (Plan) for [feature]. While reviewing the plan, I found an ambiguity about [topic]. Currently the code does X via `[file:line]`."
+1. **Re-ground:** Remind them where you are and what you found. "I'm planning [feature]. While reviewing the plan, I found an ambiguity about [topic]. Currently the code does X via `[file:line]`."
 2. **Simplify:** State the question in plain terms — the user may have context-switched away.
 3. **Recommend:** State your recommendation with reasoning and how the answer changes direction. "I'm 80% confident Option A is correct based on existing patterns in `[file]`."
 4. **Options:** Provide lettered options (A, B, C) with trade-offs, so the user can respond with just a letter.
@@ -43,6 +43,6 @@ While the user considers the question, dispatch an exploration subagent in the b
 
 ## Answered questions are NOT approval
 
-Ambiguity resolution resolves specific gaps in the spec or plan. The approval loop at the end of each phase is where the user reviews the *complete artifact* and confirms it is ready. These are separate steps — never skip the approval loop because ambiguities were resolved, and never treat an ambiguity answer ("A", "yes, use the same pattern") as approval of the artifact.
+Ambiguity resolution resolves specific gaps in the spec or plan. The spec gate is where the user reviews the *complete spec* and confirms it is ready. These are separate steps — never skip the gate because ambiguities were resolved, and never treat an ambiguity answer ("A", "yes, use the same pattern") as approval of the artifact.
 
 This file is deliberately separate from the approval gate: conflating "questions answered" with "artifact approved" is the exact failure mode being prevented. Feedback is never approval — run the gate exactly as written in `approval-gate.md`.

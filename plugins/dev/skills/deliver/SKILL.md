@@ -15,8 +15,9 @@ description: >-
 # Deliver
 
 The pipeline entry point for building a design that already exists. Everything that is not
-stated here — implementer dispatch, scoped verification, `prune`, the plan completion audit, the full
-verify, finalization — runs as written in `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
+stated here — the implementer, the pruner, the plan completion audit, finalization — runs on the
+pipeline's phase-agent briefs in `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/`,
+dispatched as `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → "Dispatching" says.
 
 **Announce:** "Using /dev:deliver to build this design."
 
@@ -58,7 +59,7 @@ open" and blocks the first milestones is the first thing to talk about.
 ## Start: an overview, agreed in conversation
 
 No spec, no ambiguity finder, no Design It Twice over what the design settled — each of those re-makes
-a closed decision. Planning is a conversation (pipeline, "Planning is a conversation"): a fork goes
+a closed decision. Planning is a conversation (pipeline, "Decisions surface when they arise"): a fork goes
 to him when it arises, so the overview he finally approves holds no news.
 
 The overview is your breakdown of the whole run into steps, at the level of an outline: ordered, a
@@ -94,10 +95,12 @@ of progress.
 
 ## Each milestone
 
-1. **Plan its tasks** just before it starts: the pipeline Plan Format (Claims, Must protect, Mode)
-   in `.context/plans/`. This is your working document — it is not presented and has no gate; a fork
+1. **Plan its tasks** just before it starts: the plan format in
+   `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/planner.md` (Claims, Must protect)
+   in `.context/plans/`; the implementers read their tasks from that file. This is your working document — it is not presented and has no gate; a fork
    found while writing it goes to him as a question.
-2. **Build it** — pipeline Phase 3, then the Phase 3.5 audit over this milestone's tasks. A task
+2. **Build it** — per task the implementer, then the pruner (pipeline → "Execute"), then the auditor
+   over this milestone's tasks. A task
    the audit classifies CHANGED is a divergence candidate: if it never reached him, it does now.
    Then **commit and push** it through `git-workflow` → **checkpoint**: review reads only committed
    code, and its fixes have to land apart from the milestone's own commits.
@@ -123,8 +126,8 @@ of progress.
 
 Three kinds of stop. The first two use the shape in
 `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md` — problem and evidence, impact,
-options, recommendation. Between stops, in-boundary work stays autonomous exactly as the pipeline's
-Execution Autonomy table says; the milestone plan is the boundary.
+options, recommendation. Between stops, in-boundary work stays autonomous exactly as that file's
+table of discoveries says; the milestone plan is the boundary.
 
 - **A question the design did not settle.**
 - **A divergence or a better idea.** Once he decides, write it back into the design in this run: the
@@ -172,7 +175,9 @@ and only then.
 2. **A chain**, where the project uses stacks: squash the fixups and cut it as
    `stacked-prs.md` § "A `/dev:deliver` run" says. One PR: nothing to do here — the branch is
    already the PR, and its history stays as it is.
-3. **Finalize** per `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/post-pipeline.md`.
+3. **Finalize** per `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/finalizer.md`, run in
+   this session — a deliver run has no account, so the tracker comment is the plain-language summary
+   and the run never lands on its own.
 
 ## Coming back after a break
 
@@ -185,8 +190,9 @@ milestone is where), the design folder (what was written back), and the PR — o
 
 |File|Read when|
 |-|-|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`|Always — Phase 3, Phase 3.5, Execution Autonomy, the Plan Format|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`|Always — dispatching phase agents, reading their reports, "Execute"|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/`|The implementer, pruner and auditor briefs; the planner's plan format; the finalizer|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/approval-gate.md`|Presenting the overview|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|Any stop other than a checkpoint|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/stacked-prs.md`|Only where `git-workflow` has a **stack** section: at the start, cutting the chain, editing a node after the cut|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/post-pipeline.md`|Finalizing|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/finalizer.md`|Finalizing|

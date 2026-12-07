@@ -22,11 +22,11 @@ the contract exists to hold, and a wrong guess fails silently.
 
 Two modes. A project whose whole check is cheap may say both are the same thing.
 
-- **Scoped** — fast, covers what the current change touched. Run after each implementation task and
-  again after `prune`. Green here is not a green codebase; it exists so errors are fixed where they
+- **Scoped** — fast, covers what the current change touched. Run by each implementer before it
+  reports, and again after `prune`. Green here is not a green codebase; it exists so errors are fixed where they
   were introduced instead of being misattributed later.
-- **Full** — the authoritative protocol the run must pass before it may finish. It runs once, in
-  Phase 4. The skill owns the step list; the pipeline never second-guesses or shortens it.
+- **Full** — the authoritative protocol the run must pass before it may finish. The verifier runs it
+  once, as the run's last check, after review. The skill owns the step list; the pipeline never second-guesses or shortens it.
 
 ## `git-workflow`
 
@@ -46,11 +46,13 @@ unsupported) and says so in its final confirmation.
   - **push what is already committed** without making a new commit (`/dev:review`).
 - **publish** — the "coding is done, please review" signal: take the PR out of draft, write the PR
   description, post the comment on the tracker issue, and how the tracker issue is identified. The
-  pipeline supplies the text (`post-pipeline.md`); this section says where it goes and how.
+  pipeline supplies the text (`agents/finalizer.md`); this section says where it goes and how.
 - **stack** — turning one change into an ordered chain of dependent PRs: how to add a node on top
   of the current one, how to propagate an edit to a lower node upward without force-pushing (review
   comments on the upper nodes keep their anchors), how to check out the chain's tip and how to check
   out a given node `k`, which paths must stay in the bottom node, and how the chain is landed. The
   pipeline decides *whether* and *where* to cut (`stacked-prs.md`); this section is the commands.
-- **land** — how a finished change is merged. Irreversible and outward-facing: the pipeline never
-  runs it on its own. It mentions it in the hand-off so the user knows what lands the work.
+- **land** — how a finished change is merged. Irreversible and outward-facing, so the pipeline runs
+  it on its own **only** where this section grants it for that entry point (`/dev:fix`,
+  `/dev:task`, …), and only when the run's account holds no open decision. Without a grant the run
+  ends at ready for review, and the hand-off says what lands the work.

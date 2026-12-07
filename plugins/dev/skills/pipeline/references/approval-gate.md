@@ -1,8 +1,8 @@
 # Approval Gate — canonical whitelist and loop
 
-Single source of truth for classifying a user's reply to a presented artifact (spec, plan, findings) as approval or feedback, and for running the approval loop.
+Single source of truth for classifying a user's reply to a presented artifact as approval or feedback, and for running the approval loop. The pipeline has two such gates: the spec (`/dev:feature`, `/dev:build`) and `/dev:deliver`'s overview. A plan or a diagnosis has none — a reviewer reads it instead, and only a fork reaches the user.
 
-Consumed by: pipeline, task, feature, build, and any skill that reuses the protocol.
+Consumed by: pipeline, feature, build, deliver, and any skill that reuses the protocol.
 
 ## Why this gate is strict
 
@@ -56,12 +56,12 @@ This is the documented failure mode: you ask Socratic/ambiguity questions, the u
 
 ## The approval loop
 
-1. **Present the FULL artifact** — the complete spec/plan/findings, not a summary. On revisions, additionally note what changed since the last round.
+1. **Present the FULL artifact** — the complete spec or overview, not a summary. On revisions, additionally note what changed since the last round.
 2. **Ask for explicit approval** — e.g. "Is this [artifact] complete and ready to proceed? If you have feedback, I'll revise and re-present." This is a hard stop — word it as one, so the user can tell at a glance that the run is waiting on them rather than still working.
 3. **Classify the response** using the whitelist above:
    - Whitelist match → approved. Exit the loop; move to the next phase.
    - Anything else → feedback. Continue to step 4.
-4. **Revise** the artifact based on the feedback. If the consuming skill has a reviewer/finder subagent step and the feedback changes scope or structure, re-run it.
+4. **Revise** the artifact based on the feedback — in the pipeline, by continuing the spec writer with it. If the feedback changes scope or structure, the ambiguity finder runs again.
 5. **Go back to step 1** — re-present the FULL revised artifact (not a diff) and re-ask. The user may have new feedback after seeing the revision.
 
 ## Critical rules
