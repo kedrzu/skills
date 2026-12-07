@@ -127,6 +127,24 @@ Full lists and the decision tree: `${CLAUDE_PLUGIN_ROOT}/skills/update-packages/
 
 ## Process
 
+### Before Phase 1 — a scheduled start
+
+A schedule starts the run in a fresh worktree, where setup may still be going and last week's run
+may still be waiting for review. Settle these before any task, branch or PR exists, so a run with
+nothing to do leaves nothing behind. When the user started the run by hand, skip the last two: starting it
+was the decision to run.
+
+1. **Setup has finished.** Paseo runs the worktree's setup script in the background while the agent
+   starts. Collect the PIDs of setup processes whose working directory is this worktree once, then
+   wait until those PIDs are gone. A loop that re-runs `pgrep -f setup.sh` matches its own command
+   line and waits on itself. No `node_modules/` afterwards means setup never ran: run it once, in
+   the background with a log, and wait.
+2. **No earlier update run is open.** An open PR from an earlier update run (`gh pr list --state
+   open`, its title or branch naming a package update) → stop with one sentence naming it. Two
+   branches moving one lockfile always conflict, and the open one may wait days for the owner.
+3. **There is something to update.** `bun outdated -r` lists nothing and no `UPDATES.md` exists
+   (Phase 5 has work even when the package manager does not) → stop with one sentence.
+
 ### Phase 1 — Verify the baseline
 
 Run the full `verify` protocol. Anything red → stop, fix it, commit the fix (**checkpoint**), and only
