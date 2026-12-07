@@ -70,7 +70,7 @@ lockfile-only one, and the reviewer has to learn that from the description, not 
 |Package|Attempted|Why|
 |-|-|-|
 |`zod`|4.6.5|Tried and reverted — schema type inference regressed in two packages (`TS2589` on a deeply nested object), same as the recorded Known Issue|
-|`nuxt`, `vite`, `@nuxt/image`|4.5.2 / 8.3.0 / 2.1.0|Not attempted — the recorded blocker still holds: `@nuxt/image@2.1.0` pins a beta dependency that breaks the server build. nuxt hard-pins the builder, so vite cannot move alone|
+|`nuxt`, `vite`, `@unhead/vue`|4.5.2 / 8.3.0 / 3.3.1|Not attempted — the recorded blocker still holds: vite 8 mis-folds environment-gated branches in lazy chunks. nuxt hard-pins the builder, so vite cannot move alone|
 
 Distinguish the two cases explicitly: **tried and reverted** (with the error) versus **not attempted**
 (the recorded blocker still holds). They mean different things to whoever picks this up next week.
