@@ -54,7 +54,7 @@ state as "still being written" and skips the PR, and any automation that waits f
 signal — an orchestrator watching its task agents' PRs, a reviewer bot — never fires on a PR left
 in draft. Nothing errors; the work just stalls.
 
-- **No PR exists yet** → skip this; the "Create PR" completion option the session offers covers it.
+- **No PR exists yet** → open it the way `git-workflow` → **publish** says, then mark it ready. Never leave it to the user.
 - **Stacked chain** → mark ready **once, after the whole chain is up** (`stacked-prs.md`). The chain has ONE tracker issue, so write **one** tracker comment covering the whole chain — listing the nodes in bottom-up reading order — not one per node.
 
 ## Step 1c: Verify the push actually landed
@@ -97,7 +97,7 @@ stakeholders.
 
 ## Step 4: Update PR description
 
-If no PR exists for the current branch yet, skip this step — the "Create PR" completion option the session offers covers it. On a chain, each node has its own PR and its own changeset, describing that node's layer. Otherwise read the current body (`git-workflow` → **publish**):
+The PR exists by now (Step 1b). On a chain, each node has its own PR and its own changeset, describing that node's layer. Otherwise read the current body (`git-workflow` → **publish**):
 
 - Body contains `<!-- changeset-start -->` → insert the new entry before `<!-- changeset-end -->`
 - No changeset section → append the full changeset block after the existing body content

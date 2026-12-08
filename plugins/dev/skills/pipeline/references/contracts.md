@@ -44,7 +44,7 @@ unsupported) and says so in its final confirmation.
   - **commit only a given set of files** — selective staging, nothing else staged, so several
     groups land as one commit each (`/dev:fix-pr-comments`);
   - **push what is already committed** without making a new commit (`/dev:review`).
-- **publish** — the "coding is done, please review" signal: take the PR out of draft, write the PR
+- **publish** — the "coding is done, please review" signal: open the PR if the branch has none, take it out of draft, write the PR
   description, post the comment on the tracker issue, and how the tracker issue is identified. The
   pipeline supplies the text (`agents/finalizer.md`); this section says where it goes and how.
 - **stack** — turning one change into an ordered chain of dependent PRs: how to add a node on top

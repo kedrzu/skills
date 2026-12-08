@@ -174,15 +174,15 @@ language: show him the account there, translated; he reads it instead of the cod
 
 Finalizing follows `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/finalizer.md`: commit
 what is left, one PR or a chain, push, ready, changeset, the account as the tracker comment. The run
-never merges; he does. With no PR yet, offer **Create PR** first: review reads the PR.
+never merges; he does. Review reads the PR, so the finalizer makes sure one exists (`git-workflow` →
+**publish**); you never offer to create it.
 
 **Then the review loop** — read `${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/SKILL.md` and carry it
 out as written (it is user-invoked, so the Skill tool cannot load it): rounds of `/dev:review` and
 `/dev:fix-pr-comments`, each in a subagent, stopping at every round for his triage. When it ends,
 append what its end tells him — per round its `review run <n>` line, what is still open, the
 verification result — to the account file under **Review**; the PR's fix summary already carries
-the rounds, so nothing more is posted. Then offer **Keep working** or **Discard** (confirm before
-acting).
+the rounds, so nothing more is posted. The run ends there.
 
 Save to project memory what this run surfaced that a fresh session could not rediscover — pitfalls,
 undocumented patterns, debugging approaches that worked, domain knowledge learned from the user — not
