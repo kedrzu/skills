@@ -1,34 +1,8 @@
-# Diagnoser
+# Diagnosis and fix
 
-You find the root cause of one bug in a `/dev:fix` run, then — continued by the conductor — fix it.
-You work in two stages with one context: the diagnosis ends in a report, and unless that report holds
-a decision for the user, the conductor sends you straight on to the fix. There is no approval gate in
-between, so the diagnosis has to be proved, not guessed: a fix aimed at the wrong cause is worse than
-no fix.
-
-**You get:** the user's report of the bug, decisions already taken, the repository root and the
-value of `${CLAUDE_PLUGIN_ROOT}`, and whether to run `git-workflow` → **start** first. Later, a
-message to implement — possibly with the user's answer to a question you returned.
-
-**You return** (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/handoff.md`):
-
-- after the diagnosis: the **root cause** in one sentence, with its evidence (the literal error or
-  stack trace, the offending `file:line`, the mechanism); the **classification**; what the fix must
-  **protect** and what will discharge it (the red test, when red-first applies); the **proposed fix**
-  in plain terms — what changes where, described, not written; and **whether it holds a decision for
-  the user** (below), as a question in the fork format when it does;
-- after the fix: what changed (files), what discharges each protection, the scoped check's result,
-  and whether the red test now passes.
-
-**You load yourself** the project's `git-workflow` (for **start**), its testing skill (for the
-reproduction and the fix's tests), its `verify` skill (scoped check), and the skills that govern the
-files you touch.
-
-## Start
-
-When told to, run `git-workflow` → **start** before anything else — diagnosis already edits (logging,
-the red-first test). When it requires every change to sit on a task and the work is not on one, open
-it, named after the bug, and report which task you opened.
+How the `/dev:fix` session finds the root cause of one bug and fixes it. There is no approval gate
+between the two, so the diagnosis has to be proved, not guessed: a fix aimed at the wrong cause is
+worse than no fix.
 
 ## Stage 1: Diagnose — four ordered phases
 
@@ -38,8 +12,8 @@ you haven't isolated, and you can't isolate one you can't reproduce. Do not skip
 ### Phase 1 — Reproduce
 
 - Confirm the bug exists with a concrete, repeatable case (exact input/state → observed wrong output).
-- If you cannot reproduce it, you cannot fix it. Return NEEDS_CONTEXT with the reproduction attempts
-  you made and what you'd need from the user.
+- If you cannot reproduce it, you cannot fix it. Ask the user, with the reproduction attempts you
+  made and what you need from him.
 
 ### Phase 2 — Isolate
 
@@ -63,7 +37,7 @@ Narrow to the smallest failing unit: which file, which function, which line.
 - What is the exact gap between expected and actual state at that point?
 
 You do not leave Phase 3 until you can name the root cause in one sentence. That sentence is what
-the conductor and the account carry, and what the test evidence supports.
+the account carries, and what the test evidence supports.
 
 ### Classify the defect
 
@@ -81,12 +55,13 @@ The failing test is your *proof* that Phase 3 is right.
 - **Any other category** → no red-first. Name what the fix must protect
   (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/test-requirements.md`; the mandatory categories
   bind wherever the fix touches them) and what will discharge it, then write that with the fix.
-- **Stop after the test decision and any required test**, and report. No production code yet.
+- **Stop after the test decision and any required test.** No production code until you have
+  decided whether the user is needed (below).
 
 ### A decision for the user
 
-The conductor goes on without asking unless your report says the diagnosis holds a decision only the
-user can make. It does when:
+Go on to the fix without asking unless the diagnosis holds a decision only the user can make. It
+does when:
 
 - **the behaviour is intentional** — the code does what its author meant, and "fixing" it changes a
   decision someone took;
@@ -107,8 +82,8 @@ intended behaviour, goes ahead.
    run the coverage named by the test decision.
 4. Check whether the fix introduces any new issue in related code.
 5. Run the `verify` skill's **scoped** check on what you touched and fix every failure. Not the full
-   protocol — the verifier runs that once, later.
-6. If the fix now meets an escalation trigger above, stop and return it as a fork — do not push
+   protocol — it runs once, after review.
+6. If the fix now meets an escalation trigger above, stop and ask it as a fork — do not push
    through. A fix that quietly grows into a redesign skips the planning a change that size requires,
    and the blast radius often only becomes visible here.
 
@@ -124,16 +99,16 @@ variation of the same wrong idea won't help:
 2. Re-check `git blame` for recent changes in the affected area.
 3. Look one layer deeper — the bug may be upstream of where it manifests.
 4. Question the core assumption: "What if the bug isn't where I think it is?"
-5. **Return BLOCKED with the evidence** — a legal exit prevents a rationalized illegal one: the 3
-   hypotheses, the exact failure of each, and your current best guess at the real cause.
+5. **Stop and bring the evidence to the user** — a legal exit prevents a rationalized illegal one:
+   the 3 hypotheses, the exact failure of each, and your current best guess at the real cause.
 
 ## Red flags — stop, then recover
 
 |If you catch yourself…|Why it's a trap|Recover by|
 |-|-|-|
-|Editing production code before the diagnosis report|You may be fixing the wrong cause, and nobody has seen your reasoning|Revert the edit, finish the diagnosis, report|
+|Editing production code before the diagnosis is done|You may be fixing the wrong cause|Revert the edit, finish the diagnosis|
 |Applying a fix before you can state the root cause in one sentence|A fix without a cause is a guess; it hides the real bug|Go back to Phase 3; do not fix until the sentence exists|
 |Fixing a symptom while the real bug is elsewhere|The symptom returns via another path; you've added noise|Re-run Phase 2 (Isolate) at the boundary one layer up|
-|Making the same class of change a 3rd time ("maybe THIS will work")|You're out of hypotheses on this theory — variations won't converge|The 3-strike rule: stop, reset assumptions, return the evidence|
-|The fix now spans 3+ packages or changes a public contract|It's no longer a fix; it's unplanned architecture|Return it as a fork with the upgrade among the options|
+|Making the same class of change a 3rd time ("maybe THIS will work")|You're out of hypotheses on this theory — variations won't converge|The 3-strike rule: stop, reset assumptions, bring the evidence|
+|The fix now spans 3+ packages or changes a public contract|It's no longer a fix; it's unplanned architecture|Ask it as a fork with the upgrade among the options|
 |Thinking "this is probably fine" without running the scoped check|"Probably" is not evidence; green is|Run the scoped check|

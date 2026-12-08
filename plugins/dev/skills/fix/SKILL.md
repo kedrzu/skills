@@ -12,11 +12,10 @@ description: >-
 
 # Fix
 
-Quick bug-fix pipeline: a diagnoser proves the root cause and fixes it, then the change is pruned,
-verified, reviewed, challenged, explained and landed. No spec, no plan, and no approval gate: the
-run comes back to the user only when the diagnosis holds a decision that is his. You conduct it per
-`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` — dispatch, read reports, ask what they return; the
-work itself happens in the phase agents.
+Quick bug-fix pipeline: you prove the root cause and fix it yourself, in this session, then fresh
+judges review and challenge the change, and you verify, explain and land it. No spec, no plan, and no
+approval gate: the run comes back to the user only when the diagnosis holds a decision that is his.
+Shared rules: `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
 
 **Announce:** "Using /dev:fix to resolve this issue. I'll find the root cause, fix it and verify it — and come back to you only if the fix needs your decision."
 
@@ -42,30 +41,31 @@ WHY this boundary is structural, not size-in-hours: a model cannot estimate "how
 
 ## The run
 
-1. **Diagnose** — dispatch the diagnoser
-   (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/diagnoser.md`) with the user's report of
-   the bug, and tell it to run `git-workflow` → **start** first: the bug is the scope, and diagnosis
-   already edits (logging, the red-first test). Say which task it opened.
-2. **Decide whether he is needed.** Read the root cause sentence, the classification and the proposed
-   fix. The diagnosis holds a decision for him when the behaviour is intentional, the fix changes what
-   a user sees, or an escalation trigger from the table above fires — then ask it, with the upgrade to
-   `/dev:task` among the options where a trigger fired. Otherwise go on without asking.
-3. **Fix** — continue the same diagnoser to the fix (with his answer, if there was one): it already
-   holds the context. It runs the scoped check itself.
-4. **Prune** — the pruner over the files the fix changed, as an implementation run.
-5. **Review and challenge** — the reviewer's two unattended passes, then the challenger on the diff
-   (you weigh it).
-6. **Verify, account, finalize** — the verifier (the project's full protocol, the last check), the
-   account writer, the finalizer, as the pipeline says. The WHY for the
-   changeset and the account is the diagnosis: the bug and its root cause. A fix is always one PR.
+1. **Start** — load `git-workflow` and run **start**: the bug is the scope, and diagnosis already
+   edits (logging, the red-first test). Say which task it opened.
+2. **Diagnose** per `${CLAUDE_PLUGIN_ROOT}/skills/fix/references/diagnosis.md` — reproduce, isolate,
+   understand, classify, the red-first decision.
+3. **Decide whether he is needed.** The diagnosis holds a decision for him when the behaviour is
+   intentional, the fix changes what a user sees, or an escalation trigger from the table above fires
+   — then ask it, with the upgrade to `/dev:task` among the options where a trigger fired. Otherwise
+   go on without asking.
+4. **Fix** the root cause, then **prune** inline (`prune`, an implementation run) and run the
+   scoped check.
+5. **Judge** — the reviewer
+   (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/reviewer.md`), then the challenger on
+   the diff (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/challenger.md`); you weigh it. Give both the diagnosis as their spec.
+6. **Verify** — the project's full `verify` protocol, the last check; fix every failure.
+7. **Account, finalize** — write the account and finalize yourself, as the pipeline says. The WHY
+   for the changeset and the account is the diagnosis: the bug and its root cause. A fix is always
+   one PR.
 
-An escalation that surfaces during the fix comes back as a fork from the diagnoser; ask it per
-`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`. Three failed hypotheses come
-back as BLOCKED with the evidence — bring them to the user with its best guess at the real cause.
+An escalation that surfaces during the fix is a fork; ask it per
+`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`. Three failed hypotheses:
+bring the evidence and your best guess at the real cause to the user.
 
 ## References
 
-- `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` — the conductor's rules: dispatch, reports, the challenge, the account, landing.
-- `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/diagnoser.md` — the diagnoser's brief: the four diagnosis phases, the red-first decision, the fix, the 3-strike rule.
-- `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/socratic-protocol.md` — asking the user a question the diagnoser returned.
+- `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` — the shared rules: judges, the challenge, the account, landing.
+- `${CLAUDE_PLUGIN_ROOT}/skills/fix/references/diagnosis.md` — the four diagnosis phases, the red-first decision, the fix, the 3-strike rule.
+- `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/socratic-protocol.md` — asking the user a question.
 - `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md` — a fork that arrives during the fix.

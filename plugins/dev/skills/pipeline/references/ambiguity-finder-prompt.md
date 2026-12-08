@@ -1,6 +1,6 @@
 # Ambiguity Finder Prompt Template
 
-The spec writer (`agents/spec-writer.md`) dispatches the ambiguity finder with this template. Fill in the placeholders.
+Whoever writes the spec (`agents/spec-writer.md`) dispatches the ambiguity finder with this template. Fill in the placeholders.
 
 ```
 Agent tool (general-purpose):

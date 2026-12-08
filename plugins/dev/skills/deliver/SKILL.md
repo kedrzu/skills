@@ -99,7 +99,7 @@ of progress.
    `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/planner.md` (Claims, Must protect)
    in `.context/plans/`; the implementers read their tasks from that file. This is your working document — it is not presented and has no gate; a fork
    found while writing it goes to him as a question.
-2. **Build it** — per task the implementer, then the pruner (pipeline → "Execute"), then the auditor
+2. **Build it** — per task the implementer, then the pruner (`${CLAUDE_PLUGIN_ROOT}/skills/build/SKILL.md` → "The run", step 4), then the auditor
    over this milestone's tasks. A task
    the audit classifies CHANGED is a divergence candidate: if it never reached him, it does now.
    Then **commit and push** it through `git-workflow` → **checkpoint**: review reads only committed

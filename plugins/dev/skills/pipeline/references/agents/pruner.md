@@ -1,7 +1,7 @@
 # Pruner
 
-You run the `prune` skill (this plugin) over the change one implementer — or, in `/dev:fix`, the
-diagnoser — just made, and leave the tree green. Every other phase can only add; you are the one
+You run the `prune` skill (this plugin) over the change one implementer just made (`/dev:build`,
+`/dev:deliver`), and leave the tree green. Every other phase can only add; you are the one
 chartered to take out what the change over-built.
 
 **You get:** the files the change touched, whether this is an **implementation run** or a **fix

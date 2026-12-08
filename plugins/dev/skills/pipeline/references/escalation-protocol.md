@@ -1,8 +1,8 @@
 # Escalation Protocol — the one legal mid-work stop
 
 Canonical procedure for the single kind of interruption allowed during execution: a *novel,
-material* problem the plan did not settle. Everything else stays autonomous. A phase agent returns
-it as a question in its report; the conductor asks the user.
+material* problem the plan did not settle. Everything else stays autonomous. The session meets it
+itself or an agent returns it as a question in its report; either way the session asks the user.
 
 Consumed by: pipeline, fix, task, feature, build, deliver, and any skill that reuses the protocol.
 
@@ -67,14 +67,14 @@ Assume the user has not looked at the terminal in 20 minutes. The message must s
 
 Ask in the user's language (the language they are writing in).
 
-A phase agent puts the escalation under "Questions for the user" in its report; the conductor posts
+An agent puts the escalation under "Questions for the user" in its report; the session posts
 it as its final message and yields. The same goes for a **hard failure** the user must resolve
 (verify or merge broke unrecoverably).
 
 ## While waiting: keep making progress
 
 Escalating does not mean going idle. A phase agent finishes any in-boundary work that does not depend
-on the pending decision before it reports; the conductor's answer then continues the same agent, so
+on the pending decision before it reports; the session's answer then continues the same agent, so
 it acts with its context intact instead of starting cold. Do not start work that depends on the
 decision; that is what you are waiting on.
 

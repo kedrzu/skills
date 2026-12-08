@@ -10,10 +10,9 @@ description: >-
 
 # Task
 
-Plan → execute → verify for well-understood work with clear scope, and no spec. You conduct the
-`/dev:task` row of `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → "The run": dispatch the phase
-agents, read their reports, ask the user what they return. There is no plan approval gate — a plan
-reviewer reads the plan instead, and the user hears only the forks.
+Plan → execute → verify for well-understood work with clear scope, and no spec. You do the work
+yourself, in this session; fresh judges read the plan and the change. There is no plan approval gate
+— the user hears only the forks. Shared rules: `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
 
 **Announce:** "Using /dev:task to implement this."
 
@@ -28,26 +27,34 @@ Route by structural signal — not by estimated hours (a model can't verify hour
 |Introduces a new pattern/subsystem, or needs an architectural trade-off decision|`/dev:build`|
 |Otherwise (clear scope, existing patterns, just needs a plan)|stay here|
 
-Mid-run, the same triggers escalate: if planning surfaces >8 tasks or a design trade-off, or a task turns out to need a new pattern, a phase agent returns it as a fork — ask it per `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`, with `/dev:feature` or `/dev:build` among the options. WHY: a task that silently grows into a redesign ships unreviewed architecture — but equally, nothing stops for in-boundary work the plan already covers.
+Mid-run, the same triggers escalate: if planning surfaces >8 tasks or a design trade-off, or a task turns out to need a new pattern, it is a fork — ask it per `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`, with `/dev:feature` or `/dev:build` among the options. WHY: a task that silently grows into a redesign ships unreviewed architecture — but equally, nothing stops for in-boundary work the plan already covers.
 
 ## The run
 
-1. **Plan** — dispatch the planner with the user's request, and tell it to run `git-workflow` →
-   **start** first: the request is the scope. Say which task it opened. Then the plan review loop:
-   the plan reviewer reads, its findings go back to the same planner, repeat until a round is clean.
-   Ask each fork as it comes back.
-2. **Execute** — per task, the implementer then the pruner; after the last task, the auditor.
-3. **Review and challenge** — the reviewer's two unattended passes, then the challenger on the diff
-   (you weigh it). It is the run's one challenge: nothing runs `rightsize` at plan time.
-4. **Verify, account, finalize** — the verifier (the project's full protocol, the last check), the
-   account writer, the finalizer. The WHY for the changeset and the
-   account is the plan and the originating request. A `/dev:task` is normally one PR; the finalizer
-   cuts a two-node chain only at a clean two-part seam.
+1. **Start** — load `git-workflow` and run **start**: the request is the scope. Say which task it
+   opened.
+2. **Plan** — explore and write the plan per
+   `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/planner.md` (its steps, the plan on
+   evidence, the plan format) into `.context/plans/`.
+3. **Plan review** — the plan reviewer (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/plan-reviewer.md`), one round; a second only when
+   the first found something that changes the plan materially. Apply its corrections yourself; ask
+   each fork.
+4. **Execute** — each task under `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/implementer.md`'s Iron Laws (every `**Must protect:**`
+   entry discharged by something you can name), then **prune** inline (`prune`, an implementation
+   run) and the scoped check.
+5. **Check your plan against the diff** — `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/auditor.md` steps 2–5: every task done or changed
+   with a reason, every protection discharged by something that exists and holds. Finish what is not.
+6. **Judge** — the reviewer (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/reviewer.md`, with the plan as its spec), then the challenger on
+   the diff (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/challenger.md`); you weigh it. It is the run's one challenge.
+7. **Verify** — the project's full `verify` protocol, the last check; fix every failure.
+8. **Account, finalize** — write the account and finalize yourself, as the pipeline says. The WHY for
+   the changeset and the account is the plan and the originating request. A `/dev:task` is normally
+   one PR; cut a two-node chain only at a clean two-part seam.
 
 ## References
 
 |File|Read when|
 |-|-|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`|Always — the conductor's rules|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/socratic-protocol.md`|Asking the user a question a report returned|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`|Always — the shared rules|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/socratic-protocol.md`|Asking the user a question|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|A fork that arrives mid-work|

@@ -111,6 +111,10 @@ the lenses barely overlap — across 617 locations flagged by four agentic revie
 caught by exactly one of them. Keep their results separate to the end: do not rank or merge across
 axes, or a pass on one masks a failure on another.
 
+The one exception is the pipeline's reviewer on a small diff
+(`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/reviewer.md`): one finder carries every
+section — every lens still runs, in one context — and labels each finding with its axis.
+
 ## 3. One verifier: try to refute
 
 Hand every finding, all axes together, to a single agent running

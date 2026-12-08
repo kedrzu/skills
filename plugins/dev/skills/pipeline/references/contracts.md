@@ -22,11 +22,11 @@ the contract exists to hold, and a wrong guess fails silently.
 
 Two modes. A project whose whole check is cheap may say both are the same thing.
 
-- **Scoped** — fast, covers what the current change touched. Run by each implementer before it
-  reports, and again after `prune`. Green here is not a green codebase; it exists so errors are fixed where they
+- **Scoped** — fast, covers what the current change touched. Run after each implementation step,
+  and again after `prune`. Green here is not a green codebase; it exists so errors are fixed where they
   were introduced instead of being misattributed later.
-- **Full** — the authoritative protocol the run must pass before it may finish. The verifier runs it
-  once, as the run's last check, after review. The skill owns the step list; the pipeline never second-guesses or shortens it.
+- **Full** — the authoritative protocol the run must pass before it may finish. It runs once, as the
+  run's last check, after review — and again only if code changes after it. The skill owns the step list; the pipeline never second-guesses or shortens it.
 
 ## `git-workflow`
 

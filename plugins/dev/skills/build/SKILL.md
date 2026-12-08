@@ -15,9 +15,11 @@ description: >-
 # Build
 
 The `/dev:build` entry point of the dev pipeline: spec → plan → execute → verify, with **deep design
-work in the plan**. You conduct the `/dev:build` row of `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`
-→ "The run" exactly as `/dev:feature` does (`${CLAUDE_PLUGIN_ROOT}/skills/feature/SKILL.md` → "The
-run"); this skill holds only what `/dev:build` does differently.
+work in the plan**. Here the session is a **conductor**: it talks with the user, holds the decisions,
+dispatches one phase agent per phase, reads their short reports and brings him only what needs a
+person. A build's session would otherwise grow toward the context window (median main-context peak
+478k), where every turn's re-read costs more than an agent's start. The shared rules are
+`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
 
 **Announce:** "Using /dev:build for this major feature."
 
@@ -40,21 +42,43 @@ Also not `/dev:build`:
 - Standalone "verify / make it green" (no feature to build) → the project's `verify` skill.
 - A review of a finished PR → `/dev:review`, when the user asks. The run's own review happens inside it, unattended.
 
-## What differs from /dev:feature
+## What the conductor does, and does not
 
-- **The spec writer explores broadly** — tell it the entry point; large scope hides more edge cases,
-  and the ambiguity finder will surface more gaps.
-- **Design It Twice, divergent.** For every significant architectural decision the planner runs
-  three Plan subagents in parallel, each locked to an incompatible constraint (its brief says how),
-  and returns the comparison and its recommendation as a fork. **The user chooses the
-  architecture** — present the comparison, offer any full design on request, never pick silently.
-  When the three converge, the planner says so: convergence means the problem constrains the design,
-  not wasted work.
-- **The build-level plan review.** Tell the plan reviewer the level is `build`, so it also checks
-  that architectural decisions are surfaced with their trade-offs, that no task goes beyond the spec,
-  and which tasks depend on something outside our control. Use an opus-class model for it:
-  architecture validation needs the deeper read.
-- **ADRs** — the planner writes one per genuine architectural decision.
+You may: talk with the user; dispatch phase agents and continue them; read their reports and the
+run's artifacts (the spec, the plan, the account); ask the questions the reports return; run the spec
+gate; weigh the challenge; keep the task list; save learnings to memory.
+
+You do not explore code broadly, edit files, run verification or git, or load the project skills a
+phase agent needs. Each costs its full output in your context for the rest of the run. When something
+needs doing that no role covers, dispatch an agent with a narrow brief.
+
+## The run
+
+1. **Spec** — dispatch the spec writer with the request and the entry point: it explores broadly
+   (large scope hides more edge cases), runs the ambiguity finder, and returns the genuine questions.
+   Ask them, continue it with the answers.
+2. **Spec gate** — per the pipeline; feedback goes back to the spec writer.
+3. **Plan** — dispatch the planner with the spec's path, and tell it to run `git-workflow` → **start**
+   first. The plan reviewer, told the level is `build` (opus-class: architecture validation needs the
+   deeper read), and the challenger on the plan read it; findings go back to the same planner. When
+   the plan is settled, create the task list (TaskCreate) from its task lines.
+   - **Design It Twice, divergent.** For every significant architectural decision the planner runs
+     three Plan subagents, each locked to an incompatible constraint (its brief says how), and returns
+     the comparison as a fork. **The user chooses the architecture** — present the comparison, offer
+     any full design on request, never pick silently. Converging designs mean the problem constrains
+     the design; say so.
+   - **ADRs** — the planner writes one per genuine architectural decision.
+4. **Execute** — per task, strictly in order, the implementer (it runs the scoped check itself), then
+   the pruner over the files it changed, as an implementation run. After the last task, the auditor
+   over the plan and the change: an unfinished task or undischarged protection is a correction it
+   finishes; only a decision the plan did not settle comes back. Whether each `**Must protect:**`
+   entry is really discharged is the auditor's question — do not ask it again of a DONE report.
+5. **Review** — the reviewer.
+6. **Verify** — the verifier (the project's full protocol), then the spec checker: one row per
+   acceptance criterion. Any FAIL goes back to an implementer, then the verifier and the spec checker
+   again.
+7. **Account, finalize** — the account writer, then the finalizer. The WHY is the spec's Problem and
+   Scope.
 
 ## Splitting a large build
 
@@ -84,7 +108,7 @@ one run is the likeliest thing in this pipeline to have a real seam.
 
 |File|Read when|
 |-|-|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`|Always — the conductor's rules|
-|`${CLAUDE_PLUGIN_ROOT}/skills/feature/SKILL.md`|The run's steps, shared with `/dev:feature`|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`|Always — the shared rules|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/`|The phase agents' briefs — pass the path|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/approval-gate.md`|At the spec gate — before classifying ANY user reply|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|A fork that arrives mid-work|

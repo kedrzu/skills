@@ -1,7 +1,7 @@
 # What a phase agent hands back
 
-Every phase agent of the dev pipeline ends with this report, and it is the only thing the
-conductor — the session talking with the user — reads of its work. The conductor keeps its context
+Every agent of the dev pipeline ends with this report, and it is the only thing the
+session talking with the user reads of its work. The session keeps its context
 for the conversation with the user, so the report carries results and decisions, not the road to
 them: no command output, no file dumps, no narrative of what you tried unless you are blocked.
 
@@ -39,4 +39,4 @@ Each question stands alone, because he may not have looked at the terminal for a
 What counts as material enough to ask, and the same format at length, is
 `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`.
 
-Write the report in English; the conductor speaks to the user in his own language.
+Write the report in English; the session speaks to the user in his own language.

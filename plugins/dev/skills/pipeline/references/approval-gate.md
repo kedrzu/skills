@@ -61,7 +61,7 @@ This is the documented failure mode: you ask Socratic/ambiguity questions, the u
 3. **Classify the response** using the whitelist above:
    - Whitelist match → approved. Exit the loop; move to the next phase.
    - Anything else → feedback. Continue to step 4.
-4. **Revise** the artifact based on the feedback — in the pipeline, by continuing the spec writer with it. If the feedback changes scope or structure, the ambiguity finder runs again.
+4. **Revise** the artifact based on the feedback — in the pipeline, by whoever wrote the spec (`/dev:build`: continue the spec writer with it). If the feedback changes scope or structure, the ambiguity finder runs again.
 5. **Go back to step 1** — re-present the FULL revised artifact (not a diff) and re-ask. The user may have new feedback after seeing the revision.
 
 ## Critical rules

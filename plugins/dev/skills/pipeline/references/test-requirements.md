@@ -2,7 +2,7 @@
 
 What a change must protect, and what is allowed to discharge it. **HOW** to write a high-signal test — harnesses, file patterns, runners, quality examples — is the project's: its testing skill (`testing` by convention) if it has one, otherwise its `CLAUDE.md`. Whether a test that already exists still earns its maintenance is decided by the **prune** skill (this plugin), using the criteria at the bottom of this file.
 
-Consumed by: the pipeline's planner (`**Must protect:**` entries), implementer, diagnoser and auditor, and `prune`.
+Consumed by: the pipeline's planner (`**Must protect:**` entries), implementer and auditor, a fix's diagnosis (`fix/references/diagnosis.md`), and `prune`.
 
 ## The plan owns the obligation; the code owns the instrument
 

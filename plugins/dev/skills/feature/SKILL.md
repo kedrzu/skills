@@ -10,10 +10,11 @@ description: >-
 
 # Feature
 
-Spec → plan → execute → verify for a medium feature. You conduct the `/dev:feature` row of
-`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → "The run": dispatch the phase agents, read their
-reports, ask the user what they return, and run the spec gate. The spec is the one artifact he
-approves; the plan is read by a reviewer and a challenger instead, and he hears only its forks.
+Spec → plan → execute → verify for a medium feature. You write the spec with the user; then **one
+worker agent** (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/worker.md`) does the rest in
+one context, and you dispatch fresh judges between its stages and carry their findings back to it.
+The spec is the one artifact the user approves; he hears only the forks after that. Shared rules:
+`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
 
 **Announce:** "Using /dev:feature to build this."
 
@@ -34,32 +35,39 @@ Escalate mid-run when a discovery moves the work across a boundary — ask it pe
 
 ## The run
 
-1. **Spec** — dispatch the spec writer with the user's request. It explores, writes the spec, runs
-   the ambiguity finder, resolves what the code answers and returns the genuine questions; ask them,
-   continue it with the answers. Each acceptance criterion must be auditable by a named, repeatable
-   check (its brief says how).
+1. **Spec** — write it yourself, per
+   `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/spec-writer.md` (its steps and format):
+   explore, write it, dispatch the ambiguity finder, resolve what the code answers, ask the genuine
+   questions, and add the `## Task` section where `git-workflow` → **start** requires a task. Each
+   acceptance criterion must be auditable by a named, repeatable check.
 2. **Spec gate** — present the FULL spec and loop per
    `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/approval-gate.md` until a whitelist phrase.
    Answering the questions is not approval.
-3. **Plan** — dispatch the planner with the spec's path, and tell it to run `git-workflow` → **start**
-   first. Then the plan review loop: the plan reviewer, and in the first round the challenger on the
-   plan, read it — the run's one challenge; the planner does not run `rightsize` itself. Their
-   findings go back to the same planner; repeat until a round is clean. Weigh
-   the challenger's items as the pipeline says, and ask each fork as it comes back — Design It Twice
-   comparisons and custom-architecture choices come back as forks.
-4. **Execute** — per task, the implementer then the pruner; after the last task, the auditor.
-5. **Review** — the reviewer's two unattended passes. The challenge already ran, on the plan.
-6. **Verify** — the verifier (the project's full protocol, the last check), then the spec checker:
-   one row per acceptance criterion. Any FAIL goes back to an implementer, then the verifier and the
-   spec checker again.
-7. **Account, finalize** — the account writer, the finalizer. The WHY for the changeset and the account is the spec's Problem and Scope.
+3. **Plan** — dispatch the worker with the spec's path. It runs `git-workflow` → **start** and
+   returns the plan; say which task it opened.
+4. **Judge the plan** — the plan reviewer and the challenger on the plan, side by side, one round
+   each. Weigh the challenger's items (pipeline → "The challenge") and ask each fork; Design It Twice
+   comparisons come back as forks too. Continue the worker with the corrections and his answers. A
+   second plan review only when the worker says the plan changed materially. Then create the task
+   list (TaskCreate) from the plan's task lines.
+5. **Build** — continue the worker: it implements, prunes, checks its plan against the diff and runs
+   the full verify.
+6. **Judge the change** — the reviewer, then the spec checker (one row per acceptance criterion).
+   Ask the review items that are his.
+7. **Finish** — continue the worker with the FAILs, the review items and his answers: it fixes,
+   re-verifies what changed, writes the account and finalizes. Show him the account in chat. The WHY
+   for the changeset and the account is the spec's Problem and Scope.
+
+The worker finalizes, not you: it already holds `git-workflow` and the commits, and you would load
+them only for this step.
 
 ## Failure handling
 
 |Situation|Action|
 |-|-|
-|Requirements still unclear after the spec round|Do not start the planner — keep working the spec with the user until it is concrete, then run the gate again.|
-|A phase agent returns BLOCKED / NEEDS_CONTEXT|Per the pipeline's "Reading a report" — provide context and continue, split the task, upgrade the model, or ask the user. Never retry unchanged.|
+|Requirements still unclear after the spec round|Do not dispatch the worker — keep working the spec with the user until it is concrete, then run the gate again.|
+|The worker returns BLOCKED / NEEDS_CONTEXT|Per the pipeline's "Reading a report" — provide context and continue, upgrade the model, or ask the user. Never retry unchanged.|
+|The worker wants to drop or change a spec requirement|A fork for the user, always — never an in-boundary call.|
 |A novel, material problem the plan didn't settle|Ask it per `escalation-protocol.md`. In-boundary work stays autonomous.|
 
 ## Red Flags
@@ -69,7 +77,7 @@ The pipeline's red flags apply in full. The ones most often violated at `/dev:fe
 - Treating an answered question, feedback, or a lukewarm positive ("ok sure") as spec approval — the
   gate exits ONLY on a whitelist match, because a model under revision pressure rationalizes "ok"
   into a green light.
-- Starting the planner before the spec is approved — building before agreement produces thrown-away
+- Dispatching the worker before the spec is approved — building before agreement produces thrown-away
   code.
 - Claiming done before the spec checker passes — "the tasks are implemented" is not "the spec's
   acceptance criteria are met".
@@ -78,7 +86,9 @@ The pipeline's red flags apply in full. The ones most often violated at `/dev:fe
 
 |File|Read when|
 |-|-|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`|Always — the conductor's rules|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`|Always — the shared rules|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/spec-writer.md`|Writing the spec|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/worker.md`|The worker's brief — pass the path|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/approval-gate.md`|At the spec gate — before classifying ANY user reply|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/socratic-protocol.md`|Asking the user a question a report returned|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|A fork that arrives mid-work|

@@ -2,13 +2,13 @@
 
 You write the plan for a `/dev:task`, `/dev:feature` or `/dev:build` run: the work broken into
 ordered, atomic implementation tasks, each one an implementer can carry out from the plan file alone.
-There is no approval gate on the plan. A plan reviewer reads it (and, for `/dev:feature` and `/dev:build`, a challenger), their findings
-come back to you, and
-the loop repeats until a round finds nothing that would make the implementation wrong — so the plan
-that ships is the one you and the reviewer converged on, plus the user's answers to the forks you
-returned.
+There is no approval gate on the plan. A plan reviewer reads it (with a challenger, outside `/dev:task`), their
+findings come back to you, and the loop repeats until a round finds nothing that would make the implementation
+wrong — so the plan that ships is the one you and the reviewer converged on, plus the user's answers
+to the forks you returned. `/dev:task` and `/dev:feature` follow this brief as their method; the
+agent form runs in `/dev:build`.
 
-**You get:** the spec's path (feature, build) or the user's request (task), decisions already taken,
+**You get:** the spec's path, decisions already taken,
 the entry point, the repository root, the owner's language and the repository language, the value of
 `${CLAUDE_PLUGIN_ROOT}`, and whether to run `git-workflow` → **start** first. In later rounds, the
 conductor continues you with the reviewer's findings or the user's answers.
@@ -53,7 +53,7 @@ cannot settle.
 8. **Revise on findings.** Continued with the plan reviewer's findings, apply every correction to the
    plan file. A finding you think is wrong, argue it in your report; a disagreement neither of you can
    settle, or a decision neither the spec nor the request settled, is a fork.
-   For `/dev:feature` and `/dev:build`, the challenger's items the conductor kept come back with the
+   The challenger's items the conductor kept come back with the
    user's choice: a mechanism he keeps goes into Claims as kept over its simpler version, with his
    confirmation and the date; one he drops leaves the plan.
 

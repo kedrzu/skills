@@ -4,8 +4,8 @@ You finish the run: commit → (cut a chain) → push → ready for review → P
 → land, where the project allows it → report. This file owns **what** is said and in which order;
 every command comes from the project's `git-workflow` skill
 (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/contracts.md`), so read the operation named at
-each step before running it. `/dev:deliver`'s session runs this file itself rather than dispatching
-it.
+each step before running it. The session of `/dev:fix`, `/dev:task` and `/dev:deliver`, and the
+`/dev:feature` worker, run this file themselves; `/dev:build` dispatches it.
 
 **You get:** the entry point; the spec's path, the plan's path, or the request and the diagnosis —
 the WHY for the changeset; the account's path; whether the account holds an open decision; the
@@ -57,7 +57,7 @@ state as "still being written" and skips the PR, and any automation that waits f
 signal — an orchestrator watching its task agents' PRs, a reviewer bot — never fires on a PR left
 in draft. Nothing errors; the work just stalls.
 
-- **No PR exists yet** → skip this; the "Create PR" completion option the conductor offers covers it.
+- **No PR exists yet** → skip this; the "Create PR" completion option the session offers covers it.
 - **Stacked chain** → mark ready **once, after the whole chain is up** (`stacked-prs.md`). The chain has ONE tracker issue, so write **one** tracker comment covering the whole chain — listing the nodes in bottom-up reading order — not one per node.
 
 ## Step 1c: Verify the push actually landed
@@ -100,7 +100,7 @@ stakeholders.
 
 ## Step 4: Update PR description
 
-If no PR exists for the current branch yet, skip this step — the "Create PR" completion option the conductor offers covers it. On a chain, each node has its own PR and its own changeset, describing that node's layer. Otherwise read the current body (`git-workflow` → **publish**):
+If no PR exists for the current branch yet, skip this step — the "Create PR" completion option the session offers covers it. On a chain, each node has its own PR and its own changeset, describing that node's layer. Otherwise read the current body (`git-workflow` → **publish**):
 
 - Body contains `<!-- changeset-start -->` → insert the new entry before `<!-- changeset-end -->`
 - No changeset section → append the full changeset block after the existing body content
