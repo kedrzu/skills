@@ -2,7 +2,7 @@
 
 What a change must protect, and what is allowed to discharge it. **HOW** to write a high-signal test — harnesses, file patterns, runners, quality examples — is the project's: its testing skill (`testing` by convention) if it has one, otherwise its `CLAUDE.md`. Whether a test that already exists still earns its maintenance is decided by the **prune** skill (this plugin), using the criteria at the bottom of this file.
 
-Consumed by: `pipeline` (`**Must protect:**` entries and the Phase 3.5 audit), `feature`, `build`, `fix`, the implementer prompt, and `prune`.
+Consumed by: the pipeline's planner (`**Must protect:**` entries), implementer and auditor, a fix's diagnosis (`fix/references/diagnosis.md`), and `prune`.
 
 ## The plan owns the obligation; the code owns the instrument
 
@@ -10,7 +10,7 @@ The plan says **what must still hold** after the change — this behaviour, this
 
 That split exists because the older shape did not work. A list of test files written at plan time is a guess made at the moment of least information, and it then binds — so an implementer who found the planned test worthless was penalised for saying so. Naming the obligation makes *"no new test: the type makes this state unrepresentable, here it is"* a correct answer rather than a deviation, and it keeps the thing that actually matters — that the invariant is protected — in the plan where the user reads it.
 
-Whatever the implementer names, it reports **per protection**, and Phase 3.5 opens that thing and checks it holds.
+Whatever the implementer names, it reports **per protection**, and the auditor opens that thing and checks it holds.
 
 ## Mandatory protections — the instrument is not free
 
@@ -56,7 +56,7 @@ Current-PR defects, greenfield capability gaps and historical defects in unshipp
 
 ## What makes a test worth keeping
 
-Read at **phase 3** (`prune`), which is the first point at which the test exists and can be read. These criteria are sound and were ineffective anyway, across two prior tasks and three retro findings, because they were applied at plan time: there you know what the code should do, not what it looks like or what already covers it.
+Read by `prune`, which runs at the first point at which the test exists and can be read. These criteria are sound and were ineffective anyway, across two prior tasks and three retro findings, because they were applied at plan time: there you know what the code should do, not what it looks like or what already covers it.
 
 For each test the change added:
 

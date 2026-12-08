@@ -1,7 +1,7 @@
 ---
 name: prune
 description: >-
-    Phase 3 of the dev pipeline — a subtractive self-review of the change just made. Removes the
+    The dev pipeline's prune phase — a subtractive self-review of the change just made. Removes the
     helper that duplicates an existing one, the single-caller indirection, the abstraction with no
     producer, the code the change orphaned, and — after implementation only — the test that carries
     no signal. It may delete code, repoint call sites at code that already exists, and move an
@@ -107,7 +107,7 @@ type-enforced structure answers neither question — but check rather than assum
 shape occasionally does own a real invariant.
 
 The mandatory categories — security, privacy, authorization, compliance, data integrity — keep
-their test at the boundary that owns the invariant, whatever it looks like. Phase 3.5 opens those
+their test at the boundary that owns the invariant, whatever it looks like. The plan audit opens those
 right after you and checks they still exist.
 
 **After a fix run, leave the tests entirely alone.** By then every test in the change was written in

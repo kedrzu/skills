@@ -1,6 +1,6 @@
 # Ambiguity Finder Prompt Template
 
-Use this template when dispatching the ambiguity finder subagent during spec or plan review.
+Whoever writes the spec (`agents/spec-writer.md`) dispatches the ambiguity finder with this template. Fill in the placeholders.
 
 ```
 Agent tool (general-purpose):
@@ -10,7 +10,7 @@ Agent tool (general-purpose):
 
     ## The Spec
 
-    [FULL TEXT of the spec]
+    Read it whole from [the spec's path — .context/specs/<YYYY-MM-DD>-<topic>.md].
 
     ## Relevant Codebase Context
 
@@ -35,20 +35,20 @@ Agent tool (general-purpose):
 
     ### Step 2: If the codebase can't answer it
 
-    This is a genuine ambiguity that needs the user's decision. Formulate a question using
-    the Socratic method:
+    This is a genuine ambiguity that needs a decision. Whoever wrote the spec takes it or brings
+    it to the user, so state it neutrally:
 
     - **One question only** — don't bundle multiple questions
     - **Ground in existing code** — reference what the codebase currently does
       Example: "Currently `src/chat/UnreadChatsEndpoint.ts`
       requires an authenticated staff member via `requireStaff()`. Should this new
       endpoint follow the same pattern, or does it need different access control?"
-    - **Offer concrete options** — with trade-offs when possible
+    - **Offer concrete options** — each with its consequences, and no preference between them
       Example: "Option A: Same staff assertion (consistent, simpler). Option B: A
       narrower role check (more granular, needs a new access rule)."
     - **Explain why it matters** — what goes wrong if we guess
 
-    Classify as: "Needs user decision"
+    Classify as: "Needs a decision"
 
     ## What to Look For
 
@@ -67,12 +67,12 @@ Agent tool (general-purpose):
     1. **Ambiguity:** [what was unclear]
        **Answer:** [what the codebase says, with file:line reference]
 
-    ### Needs User Decision
-    1. **Question:** [Socratic question — one at a time, grounded in code, concrete options]
+    ### Needs a Decision
+    1. **Question:** [one question, grounded in code]
        **Why it matters:** [what goes wrong if we guess]
        **Options:**
-       - A: [option with trade-off]
-       - B: [option with trade-off]
+       - A: [option and its consequences]
+       - B: [option and its consequences]
 
     If no ambiguities found: "✅ Spec is clear — no ambiguities found."
 ```

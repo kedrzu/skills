@@ -3,8 +3,8 @@ name: deliver
 description: >-
     Build a closed design from `docs/design/<slug>/` in one run on one tracker issue: agree a
     high-level overview of the work, implement it milestone by milestone — each milestone
-    something the user can see and try, not read — stop to bring back every gap, divergence or
-    better idea the design did not settle, and land the whole thing as one PR (a stacked chain only
+    something the user can see and try, not read — take the reversible decisions the design did not
+    settle, stop for the ones that are hard to undo or that reopen what the design decided, and land the whole thing as one PR (a stacked chain only
     where the project's `git-workflow` uses stacks). Use whenever the user wants a design folder
     built — "implement design X", "roll out X from the design", "build docs/design/<slug>", "do what we have in the design", a handoff
     from /dev:design — even if they do not name this skill. Do NOT use to write or change a design
@@ -15,8 +15,9 @@ description: >-
 # Deliver
 
 The pipeline entry point for building a design that already exists. Everything that is not
-stated here — implementer dispatch, scoped verification, `prune`, the plan completion audit, the full
-verify, finalization — runs as written in `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
+stated here — the implementer, the pruner, the plan completion audit, finalization — runs on the
+pipeline's phase-agent briefs in `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/`,
+dispatched as `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → "Dispatching" says.
 
 **Announce:** "Using /dev:deliver to build this design."
 
@@ -28,10 +29,13 @@ feature, not one that matches the document — and building always turns up what
 the design: a question it did not settle, a place where the code or a service contradicts it, a
 better way that only shows once the code exists.
 
-So you come back with every one of those. Never diverge silently, and never knowingly build something
-you believe is wrong because it is written down. The opposite holds too: `DECISIONS.md` records what
-was rejected and why, so reopening a settled decision needs new information — its premise changed, or
-the code proved it wrong. Code is evidence of what exists; the design is the intent; neither is law.
+Each of those is a decision, judged by its door
+(`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`). A two-way one you take
+and report at the checkpoint; a one-way one stops the run. Reopening what `DECISIONS.md` settled goes
+against what he decided, so it is always his, and needs new information — its premise changed, or
+the code proved it wrong. Never diverge silently, and never knowingly build something you believe is
+wrong because it is written down. Code is evidence of what exists; the design is the intent; neither
+is law.
 
 ## What a milestone is
 
@@ -58,8 +62,9 @@ open" and blocks the first milestones is the first thing to talk about.
 ## Start: an overview, agreed in conversation
 
 No spec, no ambiguity finder, no Design It Twice over what the design settled — each of those re-makes
-a closed decision. Planning is a conversation (pipeline, "Planning is a conversation"): a fork goes
-to him when it arises, so the overview he finally approves holds no news.
+a closed decision. Planning is a conversation (pipeline, "Decisions: one-way and two-way doors"): a
+one-way door goes to him when it arises and the overview names the two-way ones taken, so the
+overview he finally approves holds no news.
 
 The overview is your breakdown of the whole run into steps, at the level of an outline: ordered, a
 line or two each — what changes and why it comes at that point — with the milestones marked, saying
@@ -94,11 +99,14 @@ of progress.
 
 ## Each milestone
 
-1. **Plan its tasks** just before it starts: the pipeline Plan Format (Claims, Must protect, Mode)
-   in `.context/plans/`. This is your working document — it is not presented and has no gate; a fork
-   found while writing it goes to him as a question.
-2. **Build it** — pipeline Phase 3, then the Phase 3.5 audit over this milestone's tasks. A task
-   the audit classifies CHANGED is a divergence candidate: if it never reached him, it does now.
+1. **Plan its tasks** just before it starts: the plan format in
+   `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/planner.md` (Claims, Must protect)
+   in `.context/plans/`; the implementers read their tasks from that file. This is your working
+   document — it is not presented and has no gate; a fork found while writing it is judged by its
+   door.
+2. **Build it** — per task the implementer, then the pruner (`${CLAUDE_PLUGIN_ROOT}/skills/build/SKILL.md` → "The run", step 4), then the auditor
+   over this milestone's tasks. A task the audit classifies CHANGED is a divergence: judge it like
+   any other, and list it at the checkpoint either way.
    Then **commit and push** it through `git-workflow` → **checkpoint**: review reads only committed
    code, and its fixes have to land apart from the milestone's own commits.
 3. **Review it, twice, unattended** — `/dev:review`'s steps 2 to 4 and 6
@@ -121,22 +129,21 @@ of progress.
 
 ## When you stop
 
-Three kinds of stop. The first two use the shape in
-`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md` — problem and evidence, impact,
-options, recommendation. Between stops, in-boundary work stays autonomous exactly as the pipeline's
-Execution Autonomy table says; the milestone plan is the boundary.
+Two kinds of stop. Between them the work stays autonomous; the milestone plan is the boundary.
 
-- **A question the design did not settle.**
-- **A divergence or a better idea.** Once he decides, write it back into the design in this run: the
-  `DECISIONS.md` change `/dev:design` prescribes in its `references/decision-record.md` —
-  a replaced decision's text moves to `history/` and the old answer becomes a Rejected line, links
-  repointed — plus the edit to the chapter or README prose that described it. Only what a stop
-  settled — never an audit of the diff against the design.
+- **A decision that is his** — a one-way door, or reopening what `DECISIONS.md` settled — as a
+  decision brief (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`).
+
+  Whatever changes the design — his answer, or a two-way gap or better idea you took — is written
+  back into it in this run: the `DECISIONS.md` change `/dev:design` prescribes in its
+  `references/decision-record.md` — a replaced decision's text moves to `history/` and the old answer
+  becomes a Rejected line, links repointed — plus the edit to the chapter or README prose that
+  described it. Only what a decision settled — never an audit of the diff against the design.
 - **The milestone checkpoint.** It has to stand alone; assume he has not looked at the terminal for an
-  hour. How to see and try it, and what to pay attention to; what you decided on your own that he
-  would want to know; the divergences settled since the last one; what review fixed without him, one
-  line each, and what it brings him, each as a question he can answer in a line, with its
-  recommendations apart, as proposals he may take or leave; a specific piece
+  hour. How to see and try it, and what to pay attention to; the decisions taken since the last one,
+  each with why and how to reverse it, divergences first; what review fixed without him, one line
+  each, and what it brings him that is his by the door judgment, each as a question he can answer in
+  a line, with its recommendations apart, as proposals he may take or leave; a specific piece
   of code worth his eyes and why, only if there is one; what comes next. Then yield.
 
   His answers to review's questions go into the review memory. Chat has no rule that silence means
@@ -172,7 +179,9 @@ and only then.
 2. **A chain**, where the project uses stacks: squash the fixups and cut it as
    `stacked-prs.md` § "A `/dev:deliver` run" says. One PR: nothing to do here — the branch is
    already the PR, and its history stays as it is.
-3. **Finalize** per `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/post-pipeline.md`.
+3. **Finalize** per `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/finalizer.md`, run in
+   this session — a deliver run has no account, so the tracker comment is the plain-language summary
+   and the run never lands on its own.
 
 ## Coming back after a break
 
@@ -185,8 +194,9 @@ milestone is where), the design folder (what was written back), and the PR — o
 
 |File|Read when|
 |-|-|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`|Always — Phase 3, Phase 3.5, Execution Autonomy, the Plan Format|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`|Always — dispatching phase agents, reading their reports, "Execute"|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/`|The implementer, pruner and auditor briefs; the planner's plan format; the finalizer|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/approval-gate.md`|Presenting the overview|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|Any stop other than a checkpoint|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|Judging a decision's door; any stop other than a checkpoint|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/stacked-prs.md`|Only where `git-workflow` has a **stack** section: at the start, cutting the chain, editing a node after the cut|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/post-pipeline.md`|Finalizing|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/finalizer.md`|Finalizing|
