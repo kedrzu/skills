@@ -35,7 +35,7 @@ the memory of what the owner decided before — and take it. Do what is best; do
   decider handed a preference tends to return it.
 
 Every two-way decision goes into the account under **Decisions taken**: what, why, and how to
-reverse it. It never stops the run and never holds the landing.
+reverse it. It never stops the run.
 
 ## A one-way door: the owner decides
 
@@ -49,7 +49,7 @@ terminal for an hour and will open nothing else:
 4. **Recommendation** — which one and why.
 
 Ask in his language. An agent puts the brief under "One-way decisions" in its report and the session
-asks it. An open one-way decision holds the landing until he answers.
+asks it.
 
 ## Two cases that are not judged by reversibility
 

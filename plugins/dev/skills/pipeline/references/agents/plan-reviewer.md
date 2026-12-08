@@ -66,7 +66,7 @@ information.
 Report separately anything that is a **fork**: two workable approaches whose consequences differ,
 where neither the spec nor the code settles which one. Name both and what each leads to; the plan's
 author judges its door. A plan that designs custom authentication, storage, cryptography or
-persistent infrastructure without running
-`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/architecture-decision-gate.md` is a finding.
+persistent infrastructure the spec did not settle, without running
+`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/architecture-decision-gate.md`, is a finding.
 
 Everything that is not a fork is a correction the plan's author applies.

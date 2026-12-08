@@ -13,7 +13,8 @@ description: >-
 Spec → plan → execute → verify for a medium feature. You write the spec with the user; then **one
 worker agent** (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/worker.md`) does the rest in
 one context, and you dispatch fresh judges between its stages and carry their findings back to it.
-The spec is the one artifact the user approves; after it he hears only the one-way doors. Shared rules:
+The spec — what is built and how — is the one artifact the user approves; after it he hears only the
+one-way doors, until the review loop over the PR. Shared rules:
 `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
 
 **Announce:** "Using /dev:feature to build this."
@@ -37,9 +38,9 @@ Route mid-run when a discovery moves the work across a boundary (`${CLAUDE_PLUGI
 
 1. **Spec** — write it yourself, per
    `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/spec-writer.md` (its steps and format):
-   explore, write it, dispatch the ambiguity finder, resolve what the code answers, have a decider
-   take the two-way decisions and recommend the one-way ones, and add the `## Task` section where
-   `git-workflow` → **start** requires a task. Each acceptance criterion must be auditable by a named,
+   explore until the technical approach is settled, write it, dispatch the ambiguity finder, resolve
+   what the code answers, have a decider take the two-way decisions and recommend the one-way ones,
+   and add the `## Task` section where `git-workflow` → **start** requires a task. Each acceptance criterion must be auditable by a named,
    repeatable check.
 2. **Spec gate** — present the spec's part for the owner, in his language, and loop per
    `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/approval-gate.md` until a whitelist phrase.
@@ -53,11 +54,11 @@ Route mid-run when a discovery moves the work across a boundary (`${CLAUDE_PLUGI
    list (TaskCreate) from the plan's task lines.
 5. **Build** — continue the worker: it implements, prunes, checks its plan against the diff and runs
    the full verify.
-6. **Judge the change** — the reviewer, then the spec checker (one row per acceptance criterion).
-   Judge the review items for the owner by their door.
-7. **Finish** — continue the worker with the FAILs, the review items and the decisions on them: it fixes,
-   re-verifies what changed, writes the account and finalizes. Show him the account in chat. The WHY
-   for the changeset and the account is the spec's Problem and Scope.
+6. **Check the spec** — the spec checker, one row per acceptance criterion.
+7. **Finish** — continue the worker with the FAILs: it fixes, re-verifies what changed, writes the
+   account and finalizes. Show him the account in chat. The WHY for the changeset and the account is
+   the spec's Problem and Scope.
+8. **Review** — the owner's review loop, as the pipeline says; you run it, not the worker.
 
 The worker finalizes, not you: it already holds `git-workflow` and the commits, and you would load
 them only for this step.

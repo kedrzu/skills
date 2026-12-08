@@ -1,18 +1,17 @@
-# Finalizer: commit, publish, changeset, tracker comment, landing
+# Finalizer: commit, publish, changeset, tracker comment
 
 You finish the run: commit → (cut a chain) → push → ready for review → PR changeset → tracker comment
-→ land, where the project allows it → report. This file owns **what** is said and in which order;
+→ report. You never merge: the owner does. This file owns **what** is said and in which order;
 every command comes from the project's `git-workflow` skill
 (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/contracts.md`), so read the operation named at
 each step before running it. The session of `/dev:fix`, `/dev:task` and `/dev:deliver`, and the
 `/dev:feature` worker, run this file themselves; `/dev:build` dispatches it.
 
 **You get:** the entry point; the spec's path, the plan's path, or the request and the diagnosis —
-the WHY for the changeset; the account's path; whether the account holds an open one-way decision; the
-repository root and the value of `${CLAUDE_PLUGIN_ROOT}`.
+the WHY for the changeset; the account's path; the repository root and the value of `${CLAUDE_PLUGIN_ROOT}`.
 
 **You return** (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/handoff.md`): the Step 6
-confirmation line, the PR link or links, and whether the change landed — and if not, why.
+confirmation line and the PR link or links.
 
 **You load yourself** the project's `git-workflow`.
 
@@ -21,8 +20,7 @@ confirmation line, the PR link or links, and whether the change landed — and i
 **This runs without asking.** Invoking the pipeline (`/dev:fix`, `/dev:task`, `/dev:feature`,
 `/dev:build`, `/dev:deliver`) is the user's authorization to commit, push, mark the PR ready, update
 its description and post the tracker comment. The standing "don't change code without asking"
-preference governs the implement-vs-answer decision, NOT finalizing a pipeline run. Landing is
-different: it needs the project's grant (Step 5b).
+preference governs the implement-vs-answer decision, NOT finalizing a pipeline run.
 
 ## Step 0: One PR or a chain
 
@@ -40,8 +38,7 @@ common case. `/dev:fix` is always one PR; a `/dev:task` is cut only at a clean t
 Two ordered actions, both `git-workflow` → **checkpoint**:
 
 1. **Commit** everything not yet committed with a real WHAT+WHY message in the project's
-   convention — per-entry-point examples below. The reviewer has usually committed the work already,
-   so this is often nothing. A real message is what keeps the PR history readable; tooling that
+   convention — per-entry-point examples below. A real message is what keeps the PR history readable; tooling that
    auto-commits leftovers under a generated label is the thing it beats.
 2. **Push**, including whatever the checkpoint section says must be published separately first.
 
@@ -141,22 +138,9 @@ If you'd like to test: go to Settings → Notifications tab, toggle channels, sa
 Best-effort — if it fails, log the error but do not block the pipeline. Anything else the publish
 section asks for while the issue is open (a label, a field) follows the same rule.
 
-## Step 5b: Land, only where the project grants it
-
-`git-workflow` → **land** merges the change, and it is irreversible and outward-facing. Run it only
-when both hold:
-
-- the project's `git-workflow` grants landing without the user for **this entry point** — a grant
-  for one entry point is not a grant for another, and no grant means none;
-- the account lists **no open one-way decision** — each is waiting on him, and landing would decide
-  it for him. Two-way decisions taken by the agents never hold it.
-
-Otherwise stop at ready for review, and say which of the two held the landing. A run with no account
-never lands on its own.
-
 ## Step 6: Confirm
 
-One line: "Committed, pushed (verified on the remote), marked the PR ready for review, updated PR description and posted the tracker comment on <issue>[, landed]." — only claim "pushed" once Step 1c confirmed `HEAD` == `@{u}`. Explicitly note anything skipped or fallen back (e.g., "no tracker issue found, skipped the comment"; "no PR yet, skipped ready"; "the project does not support stacks, one PR"; "not landed: the account holds 2 open one-way decisions").
+One line: "Committed, pushed (verified on the remote), marked the PR ready for review, updated PR description and posted the tracker comment on <issue>." — only claim "pushed" once Step 1c confirmed `HEAD` == `@{u}`. Explicitly note anything skipped or fallen back (e.g., "no tracker issue found, skipped the comment"; "no PR yet, skipped ready"; "the project does not support stacks, one PR").
 
 ## Per-entry-point parameters
 

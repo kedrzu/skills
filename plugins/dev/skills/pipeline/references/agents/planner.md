@@ -30,12 +30,13 @@ cannot settle that turns out one-way.
 2. **Read the spec** (or the request) and explore the relevant code.
 3. **Check memory** — search project memory for learnings about the affected files, patterns or
    domain from past runs; fold relevant ones into planning.
-4. **Surface durable architectural decisions first** — routes, schema shapes, key models, auth
-   approach, service boundaries. They go into the plan's "Durable Decisions" section; individual
+4. **Surface durable architectural decisions first**, within the spec's approach — routes, schema
+   shapes, key models, auth approach, service boundaries. They go into the plan's "Durable Decisions" section; individual
    tasks reference them instead of re-deriving them (re-derivation is how two tasks silently pick two
    different schemas).
-   - Run `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/architecture-decision-gate.md` whenever it
-     triggers, before writing dependent tasks. The choice it ends in is a decision judged by its door.
+   - A significant architectural choice the spec did not settle runs
+     `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/architecture-decision-gate.md` before you write
+     dependent tasks. The choice it ends in is a decision judged by its door.
    - Where several approaches are genuinely viable, design it twice (below) before writing the tasks
      that depend on the decision. Skip it where the codebase already dictates the pattern.
 5. **Assess the blast radius** and fold it into the plan: how many files and packages it touches
@@ -69,8 +70,8 @@ that split instead of a plan, as a decision judged by its door: separate `/dev:f
 For `/dev:feature`, the light form: two meaningfully different designs for the decision, with
 trade-offs and a recommendation.
 
-For `/dev:build`, every significant architectural decision gets **three Plan subagents in
-parallel**, each locked to a different constraint so their designs genuinely diverge:
+For `/dev:build`, every significant architectural decision the spec left to the plan gets **three
+Plan subagents in parallel**, each locked to a different constraint so their designs genuinely diverge:
 
 - **A — minimize the interface:** fewest entry points, smallest public API surface, most hidden.
 - **B — maximize flexibility:** support extension and future or unknown use cases; more seams.

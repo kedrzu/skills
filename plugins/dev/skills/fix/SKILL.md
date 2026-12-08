@@ -12,18 +12,18 @@ description: >-
 
 # Fix
 
-Quick bug-fix pipeline: you prove the root cause and fix it yourself, in this session, then fresh
-judges review and challenge the change, and you verify, explain and land it. No spec, no plan, and no
-approval gate: a well-defined bug is fixed without stopping, and the run comes back to the user only
-for a one-way door.
+Quick bug-fix pipeline: you prove the root cause and fix it yourself, in this session, verify it,
+explain it and put it up for review, then run the owner's review loop over the PR. No spec, no plan,
+and no approval gate: a well-defined bug is fixed without stopping, and until the review loop the
+run comes back to the user only for a one-way door.
 Shared rules: `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
 
-**Announce:** "Using /dev:fix to resolve this issue. I'll find the root cause, fix it and verify it — and come back to you only if the fix needs a decision that is hard to undo."
+**Announce:** "Using /dev:fix to resolve this issue. I'll find the root cause, fix it, verify it and put it up for review — coming back to you only for a decision that is hard to undo, then for each review round."
 
-Verifying and landing the fix go through the project's `verify` and `git-workflow` skills
+Verifying and publishing the fix go through the project's `verify` and `git-workflow` skills
 (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/contracts.md`). If either is missing, say so
 before you start — `/dev:setup` writes `verify`, `/git:setup` writes `git-workflow` — rather than
-diagnosing a bug you cannot then land.
+diagnosing a bug you cannot then publish.
 
 ## When NOT to use — route by structure, first match wins
 
@@ -51,20 +51,18 @@ the same routing applies then: say so and move it.
    take and record; only an open one-way door stops the run and goes to him as a decision brief.
 4. **Fix** the root cause, then **prune** inline (`prune`, an implementation run) and run the
    scoped check.
-5. **Judge** — the reviewer
-   (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/reviewer.md`), then the challenger on
-   the diff (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/challenger.md`); you weigh it. Give both the diagnosis as their spec.
-6. **Verify** — the project's full `verify` protocol, the last check; fix every failure.
-7. **Account, finalize** — write the account and finalize yourself, as the pipeline says. It opens
+5. **Verify** — the project's full `verify` protocol, the last check; fix every failure.
+6. **Account, finalize** — write the account and finalize yourself, as the pipeline says. It opens
    with what broke, why, and how it was fixed — the diagnosis is the WHY for the changeset too. A fix
    is always one PR.
+7. **Review** — the owner's review loop, as the pipeline says.
 
 A decision that surfaces during the fix is judged the same way. Three failed hypotheses: bring the
 evidence and your best guess at the real cause to the user.
 
 ## References
 
-- `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` — the shared rules: judges, the challenge, the account, landing.
+- `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` — the shared rules: the account, finalizing, the review loop.
 - `${CLAUDE_PLUGIN_ROOT}/skills/fix/references/diagnosis.md` — the four diagnosis phases, the red-first decision, the fix, the 3-strike rule.
 - `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/socratic-protocol.md` — asking the user a question.
 - `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md` — judging a decision's door; the decision brief.

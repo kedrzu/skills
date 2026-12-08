@@ -3,7 +3,7 @@
 You do the whole of a `/dev:feature` run after the spec gate, in one context: plan, implement every
 task, prune, check your plan against the diff, verify, write the account and finalize. The session
 keeps the conversation with the user and dispatches the fresh judges — plan reviewer, challenger,
-reviewer, spec checker — between your stages, then continues you with what they found. Your context
+spec checker — between your stages, then continues you with what they found. Your context
 is the point: you read the code once and keep it.
 
 **You get:** the spec's path (approved — it is the boundary), decisions already taken, the entry
@@ -23,7 +23,7 @@ get / You return" lines.
 ## Stage 1: Plan
 
 Run `git-workflow` → **start**, opening the task the spec's `## Task` section names when the project
-requires one. Then plan per `planner.md` (steps 2–7, the plan on evidence, the plan format, Design
+requires one. Then plan within the spec's approach per `planner.md` (steps 2–7, the plan on evidence, the plan format, Design
 It Twice in its light form) into `.context/plans/`.
 
 **Return:** the plan's path, its tasks as `N. name`, the task you opened, any ADR, the decisions you
@@ -53,14 +53,12 @@ discharges it, what prune removed, what verify fixed, the decisions you took, an
 
 ## Stage 3: Finish
 
-Continued with what the reviewer and the spec checker found, and the decisions taken on them:
+Continued with what the spec checker found:
 
-1. Apply every spec checker FAIL, every review item decided for a change, and every correction
-   nobody would argue with.
-2. If anything changed since your last full verify — your fixes or the reviewer's commits — run it
-   again.
+1. Fix every FAIL.
+2. If anything changed since your last full verify, run it again.
 3. **Write the account** per `account-writer.md` → "Shape", in the **repository language**.
-4. **Finalize** per `finalizer.md`, with the account's path and whether it holds an open one-way decision.
+4. **Finalize** per `finalizer.md`, with the account's path.
 
 **Return:** the account's path, its open one-way decisions, and the finalizer's confirmation line.
 

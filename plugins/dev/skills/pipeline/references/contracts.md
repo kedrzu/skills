@@ -26,7 +26,7 @@ Two modes. A project whose whole check is cheap may say both are the same thing.
   and again after `prune`. Green here is not a green codebase; it exists so errors are fixed where they
   were introduced instead of being misattributed later.
 - **Full** — the authoritative protocol the run must pass before it may finish. It runs once, as the
-  run's last check, after review — and again only if code changes after it. The skill owns the step list; the pipeline never second-guesses or shortens it.
+  run's last check before the PR goes up for review — and again only if code changes after it. The skill owns the step list; the pipeline never second-guesses or shortens it.
 
 ## `git-workflow`
 
@@ -52,7 +52,6 @@ unsupported) and says so in its final confirmation.
   comments on the upper nodes keep their anchors), how to check out the chain's tip and how to check
   out a given node `k`, which paths must stay in the bottom node, and how the chain is landed. The
   pipeline decides *whether* and *where* to cut (`stacked-prs.md`); this section is the commands.
-- **land** — how a finished change is merged. Irreversible and outward-facing, so the pipeline runs
-  it on its own **only** where this section grants it for that entry point (`/dev:fix`,
-  `/dev:task`, …), and only when no one-way decision is open in the run's account. Without a grant the run
-  ends at ready for review, and the hand-off says what lands the work.
+- **land** — how a finished change is merged. Irreversible and outward-facing, so it runs only on
+  the owner's request (a chain: `stacked-prs.md` → "Land the chain"); a run ends at ready for
+  review.

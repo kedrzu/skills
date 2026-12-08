@@ -59,5 +59,4 @@ answers the questions itself. Give each one the whole subject, this file and
 `${CLAUDE_PLUGIN_ROOT}/skills/rightsize/references/cases.md`, both by expanded path (a subagent
 cannot resolve the variable). The cases are five mechanisms from one real feature and what each
 turned into once someone asked. One pass over a large change sees part of it, and a different part
-each time. The pipeline's challenger on a small diff runs it in one pass itself
-(`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/challenger.md`).
+each time.

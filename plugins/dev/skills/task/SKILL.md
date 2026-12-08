@@ -11,8 +11,9 @@ description: >-
 # Task
 
 Plan → execute → verify for well-understood work with clear scope, and no spec. You do the work
-yourself, in this session; fresh judges read the plan and the change. There is no plan approval gate
-— the user hears only the one-way doors. Shared rules: `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
+yourself, in this session; a fresh judge reads the plan, and the owner's review loop reads the PR.
+There is no plan approval gate — until the review loop the user hears only the one-way doors.
+Shared rules: `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
 
 **Announce:** "Using /dev:task to implement this."
 
@@ -44,12 +45,11 @@ Mid-run, the same signals route: if planning surfaces >8 tasks, or a task turns 
    run) and the scoped check.
 5. **Check your plan against the diff** — `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/auditor.md` steps 2–5: every task done or changed
    with a reason, every protection discharged by something that exists and holds. Finish what is not.
-6. **Judge** — the reviewer (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/reviewer.md`, with the plan as its spec), then the challenger on
-   the diff (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/challenger.md`); you weigh it. It is the run's one challenge.
-7. **Verify** — the project's full `verify` protocol, the last check; fix every failure.
-8. **Account, finalize** — write the account and finalize yourself, as the pipeline says. The WHY for
+6. **Verify** — the project's full `verify` protocol, the last check; fix every failure.
+7. **Account, finalize** — write the account and finalize yourself, as the pipeline says. The WHY for
    the changeset and the account is the plan and the originating request. A `/dev:task` is normally
    one PR; cut a two-node chain only at a clean two-part seam.
+8. **Review** — the owner's review loop, as the pipeline says.
 
 ## References
 

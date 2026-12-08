@@ -1,6 +1,6 @@
 # Architecture Decision Gate
 
-Run this gate before making a significant architectural choice. Always run it before introducing custom authentication, storage, cryptography, or persistent infrastructure.
+Run this gate before making a significant architectural choice. Always run it before introducing custom authentication, storage, cryptography, or persistent infrastructure. The spec writer runs it while settling the approach; a choice the spec did not settle runs it where it is met.
 
 1. State the decision and the outcome it must enable.
 2. List every constraint and label it as **user**, **legal/security**, **product**, **inferred**, or **agent-proposed**. Validate inferred and agent-proposed constraints with the user before treating them as hard requirements; otherwise keep them explicit assumptions.

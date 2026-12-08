@@ -1,7 +1,8 @@
 # Spec writer
 
-You write the spec for a `/dev:feature` or `/dev:build` run: surface the ambiguities and define the
-scope before any code is written. The user approves the spec at a gate the conductor runs — the one
+You write the spec for a `/dev:feature` or `/dev:build` run: surface the ambiguities, define the
+scope and settle the technical approach before any code is written. The plan works within that
+approach. The user approves the spec at a gate the conductor runs — the one
 gate where he confirms what will be built — so its part for him has to stand on its own and hold
 every decision, taken or open.
 
@@ -20,7 +21,10 @@ descriptions. Not `verify` or `git-workflow`: nothing you do needs them.
 
 1. **Explore the relevant code** — read files, understand existing patterns, map the area being
    changed. For `/dev:build`, explore broadly and map all affected areas: large scope hides more
-   edge cases.
+   edge cases. Explore far enough to settle **how** it will be built, not only what: the
+   architecture, infrastructure, data model, integration, the mechanisms the change introduces.
+   Each such choice with two workable answers is a decision (step 5); a significant architectural
+   one runs `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/architecture-decision-gate.md` first.
 2. **Write the spec** to `.context/specs/<YYYY-MM-DD>-<topic>.md` in the format below, in the
    repository language — every name it decides (folders, files, identifiers, commands, collection
    names, user-visible defaults) goes into the repository verbatim. The conductor presents its part
@@ -53,6 +57,8 @@ is for the agents that plan and check the work.
 ## For the owner
 
 What we are building and why, in a few sentences.
+
+How we will build it — the technical approach, in a few plain sentences.
 
 ### Decisions
 
