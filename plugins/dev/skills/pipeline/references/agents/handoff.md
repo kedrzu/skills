@@ -5,8 +5,8 @@ session talking with the user reads of its work. The session keeps its context
 for the conversation with the user, so the report carries results and decisions, not the road to
 them: no command output, no file dumps, no narrative of what you tried unless you are blocked.
 
-You cannot reach the user. Your final report is your only channel, so where your brief says to ask
-him, finish everything that does not depend on the answer, then return the question. Run any agents
+You cannot reach the user. Your final report is your only channel, so when a one-way decision stops
+you, finish everything that does not depend on it, then return it. Run any agents
 of your own in the foreground: an agent that ends its turn while its background agents still run
 never receives their results.
 
@@ -15,7 +15,8 @@ Status: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
 Produced: [paths of what you wrote or changed — the artifact, the commits, the files]
 [the fields your role file asks for]
 Concerns: [only with DONE_WITH_CONCERNS — what you doubt and why]
-Questions for the user: [none, or one entry per fork, below]
+Decisions taken: [none, or one line each — what, why, how to reverse it]
+One-way decisions: [none, or one decision brief each, below]
 ```
 
 - **DONE** — the work is complete and checked the way your role file says.
@@ -24,19 +25,14 @@ Questions for the user: [none, or one entry per fork, below]
 - **BLOCKED** — you cannot finish: what you tried, what failed, what you need, your suggested next
   step.
 
-## Questions for the user
+## Decisions
 
-Only a **fork** goes here: two workable answers whose consequences differ, where neither the code
-nor the decisions you were given settles which one he wants. A correction — a missing step, a wrong
-pattern, a claim that does not hold — you apply yourself and mention in a line, if at all.
-
-Each question stands alone, because he may not have looked at the terminal for an hour:
-
-1. **The problem** in a sentence or two, with the evidence (`file:line`, the contradiction).
-2. **Options** — A, B, (C), each with what it costs. Only options you would actually carry out.
-3. **Recommendation** — which one and why, with your confidence.
-
-What counts as material enough to ask, and the same format at length, is
-`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`.
+A correction — a missing step, a wrong pattern, a claim that does not hold — you apply yourself and
+mention in a line, if at all. A fork you judge by its door, per
+`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`: a two-way one you take — a
+small one yourself, one that shapes later work through a decider you dispatch — and list under
+Decisions taken; a one-way one, or one that goes against what the owner said explicitly, you return
+as a decision brief in that file's shape. A judge that decides nothing reports a fork among its
+findings, with the options and their consequences, and the session judges it.
 
 Write the report in English; the session speaks to the user in his own language.

@@ -1,8 +1,8 @@
 # Diagnosis and fix
 
-How the `/dev:fix` session finds the root cause of one bug and fixes it. There is no approval gate
-between the two, so the diagnosis has to be proved, not guessed: a fix aimed at the wrong cause is
-worse than no fix.
+How the `/dev:fix` session finds the root cause of one bug and fixes it. There is no stop between the
+two, so the diagnosis has to be proved, not guessed: a fix aimed at the wrong cause is worse than no
+fix.
 
 ## Stage 1: Diagnose — four ordered phases
 
@@ -55,24 +55,18 @@ The failing test is your *proof* that Phase 3 is right.
 - **Any other category** → no red-first. Name what the fix must protect
   (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/test-requirements.md`; the mandatory categories
   bind wherever the fix touches them) and what will discharge it, then write that with the fix.
-- **Stop after the test decision and any required test.** No production code until you have
-  decided whether the user is needed (below).
+- **Stop after the test decision and any required test.** No production code until the fix's
+  decisions are judged (below).
 
-### A decision for the user
+### Decisions in the fix
 
-Go on to the fix without asking unless the diagnosis holds a decision only the user can make. It
-does when:
+A **well-defined bug** — what breaks and what correct looks like are both clear — is fixed with no
+stop; the account tells him what broke, why, and how it was fixed. Where correct is not clear, the
+"bug" is new behaviour: route it to `/dev:task` or `/dev:feature`.
 
-- **the behaviour is intentional** — the code does what its author meant, and "fixing" it changes a
-  decision someone took;
-- **the fix changes what a user sees** — beyond restoring what was evidently meant;
-- **an escalation trigger** — the fix touches 3+ packages (excluding tests), changes a public
-  contract (an exported signature, an endpoint shape, the database schema), or the root cause is a
-  design flaw. Include an upgrade to `/dev:task` (or `/dev:feature` if it needs a spec) among the
-  options, and a narrower fix inside the current blast radius if one exists.
-
-Nothing else is the user's. A fix with one sensible shape, inside one or two packages, restoring
-intended behaviour, goes ahead.
+Any fork the fix holds — two shapes of the fix, a behaviour someone may have meant — is judged by its
+door (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`): take a two-way one
+and record it with how to reverse it; only an open one-way door stops the run.
 
 ## Stage 2: Fix
 
@@ -83,9 +77,8 @@ intended behaviour, goes ahead.
 4. Check whether the fix introduces any new issue in related code.
 5. Run the `verify` skill's **scoped** check on what you touched and fix every failure. Not the full
    protocol — it runs once, after review.
-6. If the fix now meets an escalation trigger above, stop and ask it as a fork — do not push
-   through. A fix that quietly grows into a redesign skips the planning a change that size requires,
-   and the blast radius often only becomes visible here.
+6. A decision the fix turns up only here is judged the same way; a fix that turns into new behaviour
+   is routed, not pushed through.
 
 ## The 3-strike rule
 
@@ -110,5 +103,4 @@ variation of the same wrong idea won't help:
 |Applying a fix before you can state the root cause in one sentence|A fix without a cause is a guess; it hides the real bug|Go back to Phase 3; do not fix until the sentence exists|
 |Fixing a symptom while the real bug is elsewhere|The symptom returns via another path; you've added noise|Re-run Phase 2 (Isolate) at the boundary one layer up|
 |Making the same class of change a 3rd time ("maybe THIS will work")|You're out of hypotheses on this theory — variations won't converge|The 3-strike rule: stop, reset assumptions, bring the evidence|
-|The fix now spans 3+ packages or changes a public contract|It's no longer a fix; it's unplanned architecture|Ask it as a fork with the upgrade among the options|
 |Thinking "this is probably fine" without running the scoped check|"Probably" is not evidence; green is|Run the scoped check|

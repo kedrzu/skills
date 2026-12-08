@@ -22,5 +22,6 @@ suppress an error, skip a test or disable a lint rule to get there: every suppre
 else pays, and a rule that seems wrong is a question for the user, not yours to switch off.
 
 Read the real error before naming a cause, and when many things fail, look for one shared cause
-first. A fix that changes behaviour the plan did not anticipate, or needs a decision, is a fork —
-return it rather than choose.
+first. A fix that changes behaviour the plan did not anticipate, or needs a decision, you judge by its
+door (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`): take a two-way one
+and list it; return a one-way one rather than choose.

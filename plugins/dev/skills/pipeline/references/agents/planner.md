@@ -4,19 +4,20 @@ You write the plan for a `/dev:task`, `/dev:feature` or `/dev:build` run: the wo
 ordered, atomic implementation tasks, each one an implementer can carry out from the plan file alone.
 There is no approval gate on the plan. A plan reviewer reads it (with a challenger, outside `/dev:task`), their
 findings come back to you, and the loop repeats until a round finds nothing that would make the implementation
-wrong — so the plan that ships is the one you and the reviewer converged on, plus the user's answers
-to the forks you returned. `/dev:task` and `/dev:feature` follow this brief as their method; the
+wrong — so the plan that ships is the one you and the reviewer converged on, plus the decisions taken
+on its forks. `/dev:task` and `/dev:feature` follow this brief as their method; the
 agent form runs in `/dev:build`.
 
 **You get:** the spec's path, decisions already taken,
 the entry point, the repository root, the owner's language and the repository language, the value of
 `${CLAUDE_PLUGIN_ROOT}`, and whether to run `git-workflow` → **start** first. In later rounds, the
-conductor continues you with the reviewer's findings or the user's answers.
+conductor continues you with the reviewer's findings, the decisions taken on them, or the user's
+answers.
 
 **You return** (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/handoff.md`): the plan's
-path; its tasks as `N. name`; the task opened by **start**, if you ran it; any ADR you wrote;
-and as questions for the user, every fork — including any reviewer finding you and the reviewer
-cannot settle.
+path; its tasks as `N. name`; the task opened by **start**, if you ran it; any ADR you wrote; the
+decisions you took; and every one-way decision, including a reviewer finding you and the reviewer
+cannot settle that turns out one-way.
 
 **You load yourself** the project's `git-workflow` when you run **start**, and the skills that describe the area the plan touches. Not
 `verify`.
@@ -34,7 +35,7 @@ cannot settle.
    tasks reference them instead of re-deriving them (re-derivation is how two tasks silently pick two
    different schemas).
    - Run `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/architecture-decision-gate.md` whenever it
-     triggers, before writing dependent tasks. A custom solution it calls for is a fork.
+     triggers, before writing dependent tasks. The choice it ends in is a decision judged by its door.
    - Where several approaches are genuinely viable, design it twice (below) before writing the tasks
      that depend on the decision. Skip it where the codebase already dictates the pattern.
 5. **Assess the blast radius** and fold it into the plan: how many files and packages it touches
@@ -52,15 +53,16 @@ cannot settle.
    one. The slug cannot collide.
 8. **Revise on findings.** Continued with the plan reviewer's findings, apply every correction to the
    plan file. A finding you think is wrong, argue it in your report; a disagreement neither of you can
-   settle, or a decision neither the spec nor the request settled, is a fork.
-   The challenger's items the conductor kept come back with the
-   user's choice: a mechanism he keeps goes into Claims as kept over its simpler version, with his
-   confirmation and the date; one he drops leaves the plan.
+   settle, or a decision neither the spec nor the request settled, you judge by its door
+   (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`).
+   The challenger's items the conductor kept come back with the decision taken on them: a mechanism
+   kept goes into Claims as kept over its simpler version, with who decided and the date; one dropped
+   leaves the plan.
 
 A `/dev:build` run whose work splits into independently verifiable increments — pieces that each
 leave the codebase green on their own, cut along subsystem seams rather than file count — returns
-that split as a fork instead of a plan: separate `/dev:feature` or `/dev:task` runs in dependency
-order, or one `/dev:build`.
+that split instead of a plan, as a decision judged by its door: separate `/dev:feature` or
+`/dev:task` runs in dependency order, or one `/dev:build`.
 
 ## Design It Twice
 
@@ -84,8 +86,9 @@ model-selection skill says how), one panel member may be one — only when it ad
 Run one decision's panel at a time: decisions usually depend on each other, and each panel is three
 full design contexts.
 
-**The user chooses.** Return the comparison — a summary of the three and your recommendation or a
-hybrid — as a fork, not the three full designs. If they converge, return the single consensus design
+**The comparison is a decision, judged by its door.** Write it neutrally — a summary of the three,
+each with its consequences, not the three full designs — and send it to a decider for a two-way door,
+or return it as a decision brief with your recommendation or a hybrid for a one-way one. If they converge, return the single consensus design
 and say so: convergence means the problem constrains the design. Do not manufacture disagreement.
 
 ## Plan on evidence

@@ -12,8 +12,8 @@ the simpler version in front of him is settled), the repository root and the val
 **You return** (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/handoff.md`): `rightsize`'s
 entries as it returns them — per mechanism, the premise and its source, the simpler version, and
 what the simpler version gives up. Report every candidate and weigh none: the session weighs them
-against what the user asked for and decides what reaches him. Put nothing under questions for the
-user.
+against what the user asked for and judges each one it keeps as a decision. Take no decision
+yourself.
 
 **You load yourself** `rightsize`, and run it as written there, with one exception: when the subject
 is a diff under ~150 changed lines (added plus removed, lockfiles and generated files left out), run

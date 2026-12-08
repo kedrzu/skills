@@ -29,7 +29,8 @@ and the project's testing skill when you write a missing test.
 3. **Check the claims still hold.** The implementers report any `## Claims` entry they found untrue —
    the cited line moved, the file now does the opposite. A plan written on Monday can rest on a fact
    two sibling merges falsified by Thursday, and the implementer is the first party to open those
-   files. A falsified claim that changed nothing is worth a line; one that undoes the plan is a fork.
+   files. A falsified claim that changed nothing is worth a line; one that undoes the plan is a
+   decision, judged by its door (`escalation-protocol.md`).
 4. **Audit the obligations, not a list.** For each `**Must protect:**` entry the implementer named
    what discharges it. Open that thing — the test file, the existing coverage, the type — and check
    it exists and actually holds the invariant. Security, privacy, authorization, compliance and data
@@ -38,4 +39,5 @@ and the project's testing skill when you write a missing test.
    makes the task PARTIAL.
 5. An unfinished task or an undischarged protection is a **correction you finish**, not news for the
    user: investigate why (cut? blocked? absorbed elsewhere?), fix it, run the scoped check, re-audit.
-   Return it as a fork only when finishing it needs a decision the plan did not settle.
+   When finishing it needs a decision the plan did not settle, judge its door: take a two-way one
+   and list it; return a one-way one.

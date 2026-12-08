@@ -54,5 +54,5 @@ unsupported) and says so in its final confirmation.
   pipeline decides *whether* and *where* to cut (`stacked-prs.md`); this section is the commands.
 - **land** — how a finished change is merged. Irreversible and outward-facing, so the pipeline runs
   it on its own **only** where this section grants it for that entry point (`/dev:fix`,
-  `/dev:task`, …), and only when the run's account holds no open decision. Without a grant the run
+  `/dev:task`, …), and only when no one-way decision is open in the run's account. Without a grant the run
   ends at ready for review, and the hand-off says what lands the work.

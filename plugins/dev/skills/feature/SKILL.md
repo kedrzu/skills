@@ -13,7 +13,7 @@ description: >-
 Spec → plan → execute → verify for a medium feature. You write the spec with the user; then **one
 worker agent** (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/worker.md`) does the rest in
 one context, and you dispatch fresh judges between its stages and carry their findings back to it.
-The spec is the one artifact the user approves; he hears only the forks after that. Shared rules:
+The spec is the one artifact the user approves; after it he hears only the one-way doors. Shared rules:
 `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
 
 **Announce:** "Using /dev:feature to build this."
@@ -31,30 +31,31 @@ Pick the entry point by the smallest one whose trigger you actually hit — chec
 |Just run checks and make the repo green, no feature work|the project's `verify` skill|
 |A researched, sourced answer with no implementation|a research skill, if the project has one|
 
-Escalate mid-run when a discovery moves the work across a boundary — ask it per `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md` (problem + options + recommendation): spec turns out trivial → offer `/dev:task`; spec covers multiple independent subsystems or introduces new architectural patterns → offer `/dev:build` (or split into separate `/dev:feature` runs). This is only for genuinely new problems the plan didn't settle — in-boundary work runs autonomously.
+Route mid-run when a discovery moves the work across a boundary (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md` → "Wrong altitude"): spec turns out trivial → `/dev:task`; spec covers multiple independent subsystems or introduces new architectural patterns → `/dev:build` (or separate `/dev:feature` runs).
 
 ## The run
 
 1. **Spec** — write it yourself, per
    `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/spec-writer.md` (its steps and format):
-   explore, write it, dispatch the ambiguity finder, resolve what the code answers, ask the genuine
-   questions, and add the `## Task` section where `git-workflow` → **start** requires a task. Each
-   acceptance criterion must be auditable by a named, repeatable check.
-2. **Spec gate** — present the FULL spec and loop per
+   explore, write it, dispatch the ambiguity finder, resolve what the code answers, have a decider
+   take the two-way decisions and recommend the one-way ones, and add the `## Task` section where
+   `git-workflow` → **start** requires a task. Each acceptance criterion must be auditable by a named,
+   repeatable check.
+2. **Spec gate** — present the spec's part for the owner, in his language, and loop per
    `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/approval-gate.md` until a whitelist phrase.
    Answering the questions is not approval.
 3. **Plan** — dispatch the worker with the spec's path. It runs `git-workflow` → **start** and
    returns the plan; say which task it opened.
 4. **Judge the plan** — the plan reviewer and the challenger on the plan, side by side, one round
-   each. Weigh the challenger's items (pipeline → "The challenge") and ask each fork; Design It Twice
-   comparisons come back as forks too. Continue the worker with the corrections and his answers. A
+   each. Weigh the challenger's items (pipeline → "The challenge") and judge each fork by its door;
+   Design It Twice comparisons too. Continue the worker with the corrections and the decisions. A
    second plan review only when the worker says the plan changed materially. Then create the task
    list (TaskCreate) from the plan's task lines.
 5. **Build** — continue the worker: it implements, prunes, checks its plan against the diff and runs
    the full verify.
 6. **Judge the change** — the reviewer, then the spec checker (one row per acceptance criterion).
-   Ask the review items that are his.
-7. **Finish** — continue the worker with the FAILs, the review items and his answers: it fixes,
+   Judge the review items for the owner by their door.
+7. **Finish** — continue the worker with the FAILs, the review items and the decisions on them: it fixes,
    re-verifies what changed, writes the account and finalizes. Show him the account in chat. The WHY
    for the changeset and the account is the spec's Problem and Scope.
 
@@ -67,8 +68,8 @@ them only for this step.
 |-|-|
 |Requirements still unclear after the spec round|Do not dispatch the worker — keep working the spec with the user until it is concrete, then run the gate again.|
 |The worker returns BLOCKED / NEEDS_CONTEXT|Per the pipeline's "Reading a report" — provide context and continue, upgrade the model, or ask the user. Never retry unchanged.|
-|The worker wants to drop or change a spec requirement|A fork for the user, always — never an in-boundary call.|
-|A novel, material problem the plan didn't settle|Ask it per `escalation-protocol.md`. In-boundary work stays autonomous.|
+|The worker drops or changes a spec requirement|Judged like any door; when taken, listed first under Decisions taken.|
+|A one-way door the plan didn't settle|Ask it as a decision brief per `escalation-protocol.md`. Two-way ones are taken and the run goes on.|
 
 ## Red Flags
 
@@ -91,4 +92,4 @@ The pipeline's red flags apply in full. The ones most often violated at `/dev:fe
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/worker.md`|The worker's brief — pass the path|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/approval-gate.md`|At the spec gate — before classifying ANY user reply|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/socratic-protocol.md`|Asking the user a question a report returned|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|A fork that arrives mid-work|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|Any fork — judging its door, the decision brief|

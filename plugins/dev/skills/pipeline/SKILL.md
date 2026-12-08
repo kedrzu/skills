@@ -3,8 +3,8 @@ name: pipeline
 description: >-
     The shared rules behind the dev pipeline entry points (/dev:fix, /dev:task, /dev:feature,
     /dev:build, /dev:deliver): who does the work and which fresh agents judge it, how agents are
-    dispatched and their reports read, the spec gate, decisions versus corrections, escalation, the
-    account and landing, and the project contracts (`verify`, `git-workflow`) it relies on. Load it
+    dispatched and their reports read, the spec gate, decisions by reversibility (one-way and two-way
+    doors), escalation, the account and landing, and the project contracts (`verify`, `git-workflow`) it relies on. Load it
     when an entry point tells you to, or when another skill reuses one of its protocols — an agent's
     brief, the approval gate, the Socratic protocol, the escalation protocol, the test requirements,
     stacked PRs. Not an entry point: with work to do and no entry point chosen, ask which one. Do
@@ -96,49 +96,46 @@ resumes it with its context intact.
 ### Reading a report
 
 Every report has the shape in `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/handoff.md`:
-what it produced, a status, its role's fields, and questions for the user in the fork format.
+what it produced, a status, its role's fields, the decisions it took and any one-way decision it
+brings.
 
 |Status|Action|
 |-|-|
 |**DONE**|Take it at face value.|
 |**DONE_WITH_CONCERNS**|Read the concerns. Correctness or scope → address now. Pure observations → note for the account and proceed.|
 |**NEEDS_CONTEXT**|Provide the missing information — from what you hold, or the user's answer — and continue the same agent.|
-|**BLOCKED**|Context problem → provide it and continue. Needs more reasoning → re-dispatch with a more capable model. Task too large → split it. Plan is wrong → a fork for the user.|
+|**BLOCKED**|Context problem → provide it and continue. Needs more reasoning → re-dispatch with a more capable model. Task too large → split it. Plan is wrong → a decision, judged by its door.|
 
 Never force a retry without changing something — an unchanged retry reproduces the same failure.
 
-Keep what the account will need: decisions taken inside the boundary, what prune removed, what
-verify and review fixed, the open questions.
+Keep what the account will need: the decisions taken, what prune removed, what verify and review
+fixed, the open one-way decisions.
 
-## Decisions surface when they arise
+## Decisions: one-way and two-way doors
 
-The user must never learn what was decided by reading a document. A decision reaches him **when it
-arises**: one or two sentences, the fork named, an option recommended — the register of an ordinary
-conversation. The split that matters is **correction versus fork**, not severity:
+A correction is applied by whoever found it. A **fork** — two workable answers whose consequences
+differ — is a decision, and who takes it depends on its door, which the agent judges itself: what
+would undoing it cost, for whom, once it lands
+(`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`).
 
-- A **correction** — a missing step, the wrong pattern, a claim that does not hold — is applied by
-  whoever found it or whoever does the work. Reporting it costs attention and changes nothing. A
-  reviewer's fix nobody would argue with is a correction too: apply it, never ask him.
-- A **fork** — two workable approaches whose consequences differ — is asked at once, never batched
-  into a document read afterwards.
+- **Two-way door** — the agents gather what it needs and take it. A small one the doer settles; one
+  that shapes later work goes to a fresh decider
+  (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/decider.md`). It goes into the account
+  under Decisions taken, with how to reverse it, and never holds the landing.
+- **One-way door** — the run stops and brings him a decision brief, in his language. It holds the
+  landing until he answers.
 
-Always a fork, however well measured the reason:
-
-- **dropping or changing a requirement of an approved spec** — the spec is what he approved; a
-  requirement leaves it only with his answer;
-- **a challenger's simpler version that removes something nobody asked for** — a new package,
-  infrastructure resource, mechanism or helper, or a requirement with no source. Ask it as the built
-  version against the simpler one and what the simpler one gives up. It is an open decision until he
-  answers, never a note.
-
-What this conserves is not the number of questions. Questions are cheap and welcome; discovering a
-decision buried in a finished artifact is what is expensive. Ask per
-`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/socratic-protocol.md`, in his language. His answer
-becomes part of the boundary.
+Going against something he said explicitly is raised with him, whatever the door. A deviation from
+the approved spec is judged like any other door and, when taken, listed first under Decisions taken.
+Every item a judge returns — a review item for the owner, a challenger's simpler version, a plan
+reviewer's fork — goes through the same judgment. His answer becomes part of the boundary.
 
 ### The spec gate (`/dev:feature`, `/dev:build`)
 
-Ask the spec's genuine questions, fold in the answers. Then present the FULL spec and ask for
+The one gate where he confirms what will be built. The spec opens with a part for him — what is built
+and why, then every decision with its context, options and consequences, one-way first — and the
+two-way ones are already taken by a decider when he sees it. Present that part in his language, and
+say that approving takes every decision as written, the one-way recommendations included. Ask for
 explicit approval, classifying the reply exactly as written in
 `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/approval-gate.md` — answered questions and feedback
 are never approval. Revise on feedback and re-present. Only a whitelist match moves on. Building
@@ -151,13 +148,14 @@ round only when the first found something that changes the plan materially. `/de
 a round is clean. In `/dev:feature` and
 `/dev:build` the challenger reads the plan alongside it — the run's one challenge. Corrections go
 into the plan; a disagreement nobody can settle, or a decision the spec or request did not settle,
-is a fork.
+is a decision judged by its door.
 
 ### The challenge
 
-The challenger runs `rightsize` and decides nothing. **You weigh what it returns**: what removes
-something nobody asked for is a fork (above); everything else you drop, or note in the account. A
-simpler version he chooses once the code exists is built, pruned and verified before the run ends.
+The challenger runs `rightsize` and decides nothing. **You weigh what it returns**: a simpler
+version worth having is a fork — the built version against the simpler one and what the simpler one
+gives up — judged by its door; the rest you drop. A simpler version chosen once the code exists is
+built, pruned and verified before the run ends.
 
 ## Verify last
 
@@ -168,15 +166,15 @@ a spec checker FAIL — runs it again. Fix every failure; never suppress one to 
 ## The account and landing
 
 The account is the end of every run, written per
-`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/account-writer.md` → "Shape": what was done
-and why, where the changes that matter are, risks, and the open decisions. **The file is in the
+`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/account-writer.md` → "Shape": what was done,
+the decisions taken, the open one-way decisions, risks, and where the changes are. **The file is in the
 repository language** — it is posted to the tracker. Only what you say in chat is in the owner's
 language: show him the account there, translated; he reads it instead of the code.
 
 Finalizing follows `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/finalizer.md`: commit
 what is left, one PR or a chain, push, ready, changeset, the account as the tracker comment. It lands
-the change only where the project's `git-workflow` grants landing for this entry point **and** the
-account holds no open decision; otherwise the run ends at ready for review. Then offer the
+the change only where the project's `git-workflow` grants landing for this entry point **and** no
+one-way decision is open; otherwise the run ends at ready for review. Then offer the
 completion options: **Create PR** (no PR yet), **Keep working**, or **Discard** (confirm before
 acting).
 
@@ -192,10 +190,9 @@ The settled plan (for `/dev:fix`, the diagnosis) is the **decision boundary**. I
 to completion without stopping: no in-boundary progress reports, no asking the user to bless work the
 plan anticipated.
 
-The **only** legal mid-work stop is a *novel, material* problem the plan did not settle — ask it per
-`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`, which also classifies
-discoveries into in- and out-of-boundary and lists when to offer a different entry point. Never
-invent an answer to a material decision, and never stop for in-boundary trivia.
+The **only** legal mid-work stop is a one-way door the plan did not settle, or a hard failure — per
+`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`, which also says when the
+work belongs to a different entry point. A two-way door is taken and the run goes on.
 
 ## Model selection
 
@@ -219,11 +216,11 @@ shared-code or public-contract work.** Where the project states its own model-se
   write the code.
 - Pasting the plan or spec into a dispatch instead of its path.
 - Treating answered questions, feedback or a lukewarm positive as spec approval.
-- Asking the user to approve the plan or the diagnosis — only a fork reaches him.
-- Noting a fork in the account instead of asking it — a dropped spec requirement, a simpler version
-  that removes something nobody asked for.
+- Stopping for a two-way door — or asking him to approve the plan or the diagnosis.
+- Deciding a one-way door alone, or going against what he said explicitly without asking.
+- A two-way decision missing from the account, or listed without how to reverse it.
 - Writing the account file in the owner's language.
-- Landing without the project's grant for this entry point, or with an open decision in the account.
+- Landing without the project's grant for this entry point, or with a one-way decision open.
 - Claiming done without the full verify green — scoped greens do not compose into a green codebase.
 
 **If stuck:** describe the issue clearly, show what was tried, ask the user for guidance. A legal exit
@@ -238,6 +235,6 @@ beats an improvised shortcut.
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/handoff.md`|What every report holds|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/approval-gate.md`|At the spec gate — before classifying ANY user reply|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/socratic-protocol.md`|Before asking the user any question|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|A fork that arrives mid-work; whether a discovery is in-boundary|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|Any fork — judging its door, the decision brief, the wrong entry point|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/test-requirements.md`|What a change must protect and what may discharge it|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/stacked-prs.md`|Finalizing, where `git-workflow` uses stacks|

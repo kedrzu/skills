@@ -1,92 +1,86 @@
-# Escalation Protocol — the one legal mid-work stop
+# Escalation Protocol — decisions by their door
 
-Canonical procedure for the single kind of interruption allowed during execution: a *novel,
-material* problem the plan did not settle. Everything else stays autonomous. The session meets it
-itself or an agent returns it as a question in its report; either way the session asks the user.
+How every decision met during a run is taken: by the agents, or by the owner. The split is not
+severity and not whether the plan listed the file. It is **reversibility** — a two-way door the
+agents walk through on their own, a one-way door the owner decides.
 
 Consumed by: pipeline, fix, task, feature, build, deliver, and any skill that reuses the protocol.
 
-## Why this exists
+## A correction is not a decision
 
-The pipeline runs autonomously inside the plan — that is the point, and it is what keeps
-the user out of babysitting and keeps token cost down (every mid-work round-trip re-injects the
-whole accumulated context). But two failures sit on either side of that autonomy:
+A missing step, the wrong pattern, a claim that does not hold, a reviewer's fix nobody would argue
+with — whoever found it or whoever does the work applies it. Reporting it costs attention and
+changes nothing.
 
-- **Babysitting** — stopping to ask about work the plan already anticipated, or about trivial,
-  reversible choices. This trains the user to ignore you and wastes their attention.
-- **Thin-air decisions** — silently picking an answer to a consequential question the plan never
-  settled (which schema, which contract shape, a user-visible behavior). The user discovers the
-  guess later, when it is expensive to unwind.
+## Judging the door
 
-This protocol is the narrow path between them: stay silent on in-boundary and trivial work; stop
-*only* for a genuinely new, material decision — and when you stop, hand the user a real choice, not
-a guess dressed up as a question.
+A **fork** — two workable answers whose consequences differ — needs a decision. Before taking it,
+judge its door: what would it take to undo this once it has landed, for whom, at what cost? A door is
+one-way when undoing it costs far more than doing it, or cannot be done — it acts on something
+outside the change, or others come to depend on it. That is a judgment about the case in front of
+you, not a lookup: weigh it, and write the reasoning down with the decision.
 
-## When to invoke (and when not)
+Either way the decision needs all the information that settles it. What differs is who gathers it
+and who takes it.
 
-Classify every mid-work discovery:
+## A two-way door: the agents take it
 
-|Discovery|Bucket|Action|
-|-|-|-|
-|Files/behaviors the plan anticipated|In-boundary|Proceed silently|
-|Out-of-plan but clearly in service of the plan, low-risk and reversible (helper rename, import fix, obvious local refactor)|In-boundary|Proceed; note it for the account|
-|A material decision the plan did not settle (which schema/contract/pattern to adopt, a user-visible behavior choice)|Out-of-boundary|Stop — escalate with options|
-|A newly discovered problem (design flaw is the real root cause; fix now spans 3+ packages; a public contract must change; requirements contradict; a blast radius the plan did not anticipate)|Out-of-boundary|Stop — escalate with options|
-|A finding that is a new feature, not needed for the plan|Out-of-boundary|Record it for the user; never auto-implement|
+Gather what the decision needs — the code, the project's ADRs and `CLAUDE.md`, any design folder,
+the memory of what the owner decided before — and take it. Do what is best; do not agonise.
 
-The test is **consequence and reversibility, not whether the exact file was listed.** Would a wrong
-silent choice here be expensive to unwind, change a public contract, or surprise the user? If yes,
-it is material — surface it. If it is mechanical and reversible, stay autonomous.
+- **A small fork** — a name, where a file goes — whoever does the work settles.
+- **A fork whose choice shapes later work** goes to a fresh **decider**
+  (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/decider.md`), dispatched by whoever met
+  it. Describe the options neutrally, each with its consequences, and leave your preference out: a
+  decider handed a preference tends to return it.
 
-When the discovery means the whole task is at the wrong altitude, include an entry-point change
-among the options:
+Every two-way decision goes into the account under **Decisions taken**: what, why, and how to
+reverse it. It never stops the run and never holds the landing.
 
-|Current|Discovery|Option to offer|
-|-|-|-|
-|`/dev:fix`|Touches 3+ packages (excluding tests), changes a public contract, or root cause is a design flaw|Upgrade to `/dev:task` (or `/dev:feature` if it needs a spec)|
-|`/dev:task`|Needs >8 tasks or surfaces architectural trade-offs|Upgrade to `/dev:feature`|
-|`/dev:feature`|Spans multiple independent subsystems or introduces new patterns|Upgrade to `/dev:build`, or split into separate `/dev:feature` runs|
-|`/dev:build`|Too large for a single pipeline run|Split into independent sub-features|
+## A one-way door: the owner decides
 
-## The format (4 parts, in order)
+The run stops on that decision and brings him a **decision brief**. Assume he has not looked at the
+terminal for an hour and will open nothing else:
 
-Assume the user has not looked at the terminal in 20 minutes. The message must stand alone.
+1. **Context** — in plain language, everything he needs to decide: what was being done, what
+   surfaced, the evidence.
+2. **Options** — A, B, (C), each with its consequences. Only options you would carry out.
+3. **What makes it hard to reverse.**
+4. **Recommendation** — which one and why.
 
-1. **Problem + evidence:** what new problem surfaced, and the concrete evidence — the file, the
-   failing assumption, the contradiction. "While implementing Task 3 I found `X` at `[file:line]`
-   assumes `Y`, but the plan's approach requires `Z`." Name why the plan did not cover it
-   (it is genuinely new information, not a re-litigation of a settled decision).
-2. **Impact:** what is blocked or at risk if this is decided wrong — blast radius, reversibility,
-   who is affected. This is how the user weights the options.
-3. **Options:** 2–3 concrete options (A, B, C) with trade-offs, so the user can reply with a
-   letter. Include an entry-point change (`/dev:task`, `/dev:feature`, `/dev:build`) when the discovery means
-   the task is at the wrong altitude. Do not pad with straw options — every option must be one you
-   would actually be willing to execute.
-4. **Recommendation:** which option you would take and why, with your confidence. "I lean B (80%)
-   — it matches the existing pattern in `[file]` and stays inside the current blast radius."
+Ask in his language. An agent puts the brief under "One-way decisions" in its report and the session
+asks it. An open one-way decision holds the landing until he answers.
 
-Ask in the user's language (the language they are writing in).
+## Two cases that are not judged by reversibility
 
-An agent puts the escalation under "Questions for the user" in its report; the session posts
-it as its final message and yields. The same goes for a **hard failure** the user must resolve
-(verify or merge broke unrecoverably).
+- **Going against something the owner said explicitly** — in the request, the spec, a design
+  decision, an earlier answer — is raised with him as a question in the brief's shape, whatever its
+  door.
+- **A deviation from the approved spec** is judged like any other door; when the agents take it, it is
+  listed first under Decisions taken.
+
+## Wrong altitude is routing
+
+When a discovery shows the work sits at the wrong entry point — a "bug" that turns out to be new
+behaviour, a task that needs a spec or an architecture choice, a build that is several independent
+pieces — move it to the one that fits (`/dev:task`, `/dev:feature`, `/dev:build`, or separate runs)
+and say so. A larger entry point brings its own spec gate.
+
+A **hard failure** he must resolve — verify or a merge broke unrecoverably — stops the run the same
+way as a one-way door.
 
 ## While waiting: keep making progress
 
-Escalating does not mean going idle. A phase agent finishes any in-boundary work that does not depend
-on the pending decision before it reports; the session's answer then continues the same agent, so
-it acts with its context intact instead of starting cold. Do not start work that depends on the
-decision; that is what you are waiting on.
+Finish the work that does not depend on the pending decision; do not start what does. The answer
+continues the same agent, so it acts with its context intact instead of starting cold.
 
 ## After the answer
 
-The user's chosen option becomes part of the boundary — proceed autonomously from there; do not
-re-ask to confirm the same decision. If the answer materially reshapes the plan (new tasks,
-changed approach), update the plan artifact so the boundary stays accurate, then continue.
+His chosen option becomes part of the boundary — do not re-ask it. If it reshapes the plan, update
+the plan file so the boundary stays accurate, then continue.
 
 ## This is not the approval gate
 
-The approval gate (`approval-gate.md`) is the *upfront* whitelist-classified sign-off on the whole
-spec. This protocol is a *mid-execution* stop for a single new decision. They are different
-tools: a chosen option here (a letter, a "do B") is not a spec approval, and an approval is not a
-standing licence to guess at material decisions the plan never mentioned.
+The approval gate (`approval-gate.md`) is the upfront, whitelist-classified sign-off on the whole
+spec. A letter chosen here is not a spec approval, and an approved spec is not a licence to decide a
+one-way door it never mentioned.

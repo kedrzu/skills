@@ -12,7 +12,7 @@ description: >-
 
 Plan → execute → verify for well-understood work with clear scope, and no spec. You do the work
 yourself, in this session; fresh judges read the plan and the change. There is no plan approval gate
-— the user hears only the forks. Shared rules: `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
+— the user hears only the one-way doors. Shared rules: `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
 
 **Announce:** "Using /dev:task to implement this."
 
@@ -27,7 +27,7 @@ Route by structural signal — not by estimated hours (a model can't verify hour
 |Introduces a new pattern/subsystem, or needs an architectural trade-off decision|`/dev:build`|
 |Otherwise (clear scope, existing patterns, just needs a plan)|stay here|
 
-Mid-run, the same triggers escalate: if planning surfaces >8 tasks or a design trade-off, or a task turns out to need a new pattern, it is a fork — ask it per `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`, with `/dev:feature` or `/dev:build` among the options. WHY: a task that silently grows into a redesign ships unreviewed architecture — but equally, nothing stops for in-boundary work the plan already covers.
+Mid-run, the same signals route: if planning surfaces >8 tasks, or a task turns out to need a new pattern or an architecture choice, move the work to `/dev:feature` or `/dev:build` and say so — routing, not a question (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`). A task that silently grows into a redesign ships unreviewed architecture.
 
 ## The run
 
@@ -37,8 +37,8 @@ Mid-run, the same triggers escalate: if planning surfaces >8 tasks or a design t
    `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/planner.md` (its steps, the plan on
    evidence, the plan format) into `.context/plans/`.
 3. **Plan review** — the plan reviewer (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/plan-reviewer.md`), one round; a second only when
-   the first found something that changes the plan materially. Apply its corrections yourself; ask
-   each fork.
+   the first found something that changes the plan materially. Apply its corrections yourself; judge
+   each fork by its door.
 4. **Execute** — each task under `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/implementer.md`'s Iron Laws (every `**Must protect:**`
    entry discharged by something you can name), then **prune** inline (`prune`, an implementation
    run) and the scoped check.
@@ -57,4 +57,4 @@ Mid-run, the same triggers escalate: if planning surfaces >8 tasks or a design t
 |-|-|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`|Always — the shared rules|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/socratic-protocol.md`|Asking the user a question|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|A fork that arrives mid-work|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|Any fork — judging its door|

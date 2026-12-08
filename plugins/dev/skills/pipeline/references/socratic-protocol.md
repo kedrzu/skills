@@ -1,6 +1,6 @@
 # Socratic Protocol
 
-Canonical procedure for resolving ambiguities that surface during any pipeline phase — explore first, resolve everything the codebase answers, then batch the genuine remainder into ONE upfront round.
+Canonical procedure for resolving ambiguities that surface during any pipeline phase — explore first, resolve everything the codebase answers, take the two-way decisions, then batch the one-way remainder into ONE upfront round.
 
 Consumed by: pipeline, task, feature, build, and any skill that reuses the protocol.
 
@@ -12,30 +12,22 @@ Most "ambiguities" are answered by the code. If the question is about current sy
 - If found: resolve autonomously and note the code reference in the artifact (spec/plan: under "What We Already Know" or equivalent)
 - Example: "How should auth work for this endpoint?" → read existing endpoints in the same domain first (e.g. `src/chat/UnreadChatsEndpoint.ts` calls `requireStaff()`)
 
-Only questions the codebase genuinely cannot answer — user intent, product decisions, trade-offs between valid options — pass this gate.
+Only questions the codebase genuinely cannot answer — user intent, product decisions, trade-offs between valid options — pass this gate. Each is a decision.
 
-## Gate 2: Batch the genuine remainder into ONE upfront round
+## Gate 2: Judge the door
 
-After the codebase-first gate, only real gaps remain — user intent, product decisions, trade-offs between valid options. Ask them **together, once**, before work starts, rather than dripping them out one at a time across the session. The drip is its own form of babysitting: it turns one decision point into many, and each round-trip re-injects the whole accumulated context (the dominant token cost). One upfront round lets the user answer everything in a single sitting and then step away while the agent runs autonomously.
+Judge each decision's door per `escalation-protocol.md`. A two-way one the agents take — the doer when it is small, a decider when it shapes the work — and record with how to reverse it. Asking the user something the agents could decide and he could later undo is babysitting.
 
-Batching only works if each question stands on its own — otherwise multiple questions get partial answers and anchor the user toward whatever you listed first. So:
+## Gate 3: Batch the one-way remainder into ONE upfront round
 
-- Give every question its own full 4-part treatment (below): re-ground, simplify, recommend, options. A batched question is not a terse list — it is several well-formed standalone questions presented together.
-- Ask only what genuinely needs the user. If exploration can still answer it, answer it — do not pad the batch.
-- Number them so the user can reply per-item ("1: B, 2: A, 3: your call").
+What reaches the user — a one-way door, or going against something he said — is asked **together, once**, before work starts, rather than dripped out across the session. Each round-trip re-injects the whole accumulated context, and one round lets him answer in a single sitting and step away.
 
-Once answered, move on — don't re-ask or over-clarify. If an answer opens a genuinely new gap that could not have been foreseen, it is fine to ask a short follow-up round — but the goal is one round, not a running dialogue.
+- Every question is a full decision brief (`escalation-protocol.md`) — context, options with consequences, what makes it hard to reverse, recommendation — so it stands alone and the batch does not anchor him on whatever came first.
+- Number them so he can reply per item ("1: B, 2: A").
 
-Ask in the user's language (the language they are writing in). Socratic dialogue is natural conversation — a question in a foreign language adds friction exactly when you need a considered answer.
+Once answered, move on — don't re-ask. A short follow-up round is fine only for a genuinely new gap the answers opened.
 
-## Question format (4 parts, in order)
-
-Assume the user hasn't looked at the terminal in 20 minutes. Every question must stand alone with enough context to answer without scrolling up.
-
-1. **Re-ground:** Remind them where you are and what you found. "I'm planning [feature]. While reviewing the plan, I found an ambiguity about [topic]. Currently the code does X via `[file:line]`."
-2. **Simplify:** State the question in plain terms — the user may have context-switched away.
-3. **Recommend:** State your recommendation with reasoning and how the answer changes direction. "I'm 80% confident Option A is correct based on existing patterns in `[file]`."
-4. **Options:** Provide lettered options (A, B, C) with trade-offs, so the user can respond with just a letter.
+Ask in the user's language (the language they are writing in) — a question in a foreign language adds friction exactly when you need a considered answer.
 
 ## While waiting: background exploration
 

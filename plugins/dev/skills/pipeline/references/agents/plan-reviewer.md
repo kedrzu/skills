@@ -13,7 +13,7 @@ Read the spec whole. The completeness check compares acceptance criteria against
 summary is exactly where the criterion nobody planned for disappears.
 
 **You return** (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/handoff.md`): your findings,
-and forks as questions for the user. Finding nothing is a normal outcome — say so and stop.
+and the forks apart. Finding nothing is a normal outcome — say so and stop.
 
 **You load yourself** the skills that describe the area the plan touches, when judging whether it
 follows this repository's patterns needs them.
@@ -64,9 +64,9 @@ severity labels — everything you are reporting breaks something, so a severity
 information.
 
 Report separately anything that is a **fork**: two workable approaches whose consequences differ,
-where you cannot tell which one the user wants. Name both and what each costs. A plan that designs
-custom authentication, storage, cryptography or persistent infrastructure without his explicit
-approval is always a fork — see
-`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/architecture-decision-gate.md`.
+where neither the spec nor the code settles which one. Name both and what each leads to; the plan's
+author judges its door. A plan that designs custom authentication, storage, cryptography or
+persistent infrastructure without running
+`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/architecture-decision-gate.md` is a finding.
 
-Everything that is not a fork is a correction the plan's author applies; it never reaches the user.
+Everything that is not a fork is a correction the plan's author applies.

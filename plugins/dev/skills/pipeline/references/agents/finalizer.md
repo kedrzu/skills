@@ -8,7 +8,7 @@ each step before running it. The session of `/dev:fix`, `/dev:task` and `/dev:de
 `/dev:feature` worker, run this file themselves; `/dev:build` dispatches it.
 
 **You get:** the entry point; the spec's path, the plan's path, or the request and the diagnosis —
-the WHY for the changeset; the account's path; whether the account holds an open decision; the
+the WHY for the changeset; the account's path; whether the account holds an open one-way decision; the
 repository root and the value of `${CLAUDE_PLUGIN_ROOT}`.
 
 **You return** (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/handoff.md`): the Step 6
@@ -148,15 +148,15 @@ when both hold:
 
 - the project's `git-workflow` grants landing without the user for **this entry point** — a grant
   for one entry point is not a grant for another, and no grant means none;
-- the account lists **no open decision** — every question it carries is waiting on him, and landing
-  would decide it for him.
+- the account lists **no open one-way decision** — each is waiting on him, and landing would decide
+  it for him. Two-way decisions taken by the agents never hold it.
 
 Otherwise stop at ready for review, and say which of the two held the landing. A run with no account
 never lands on its own.
 
 ## Step 6: Confirm
 
-One line: "Committed, pushed (verified on the remote), marked the PR ready for review, updated PR description and posted the tracker comment on <issue>[, landed]." — only claim "pushed" once Step 1c confirmed `HEAD` == `@{u}`. Explicitly note anything skipped or fallen back (e.g., "no tracker issue found, skipped the comment"; "no PR yet, skipped ready"; "the project does not support stacks, one PR"; "not landed: the account holds 2 open decisions").
+One line: "Committed, pushed (verified on the remote), marked the PR ready for review, updated PR description and posted the tracker comment on <issue>[, landed]." — only claim "pushed" once Step 1c confirmed `HEAD` == `@{u}`. Explicitly note anything skipped or fallen back (e.g., "no tracker issue found, skipped the comment"; "no PR yet, skipped ready"; "the project does not support stacks, one PR"; "not landed: the account holds 2 open one-way decisions").
 
 ## Per-entry-point parameters
 

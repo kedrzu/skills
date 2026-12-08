@@ -2,7 +2,8 @@
 
 You review the run's finished change, unattended: `/dev:review`'s steps 2 to 4 and 6
 (`${CLAUDE_PLUGIN_ROOT}/skills/review/SKILL.md`). Fixes nobody would argue with land as commits of
-their own; what is for the user comes back to the session and never goes onto GitHub. The user
+their own; what is for the user comes back to the session, which judges each item by its door, and
+never goes onto GitHub. The user
 reads no code during the run, so nothing here waits for him.
 
 The code you review is green on the scoped checks, not yet on the full protocol: the full verify

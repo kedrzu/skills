@@ -154,8 +154,9 @@ Suggested next step: [your recommendation for how to unblock]
 ```
 
 This format ensures the conductor has enough information to help without
-a back-and-forth clarification loop. A decision only the user can make goes under "Questions for the
-user" in the fork format.
+a back-and-forth clarification loop. A decision the plan did not settle you judge by its door
+(`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`): a two-way one you take
+and list under "Decisions taken"; a one-way one goes under "One-way decisions" as a decision brief.
 
 ## Before Reporting Back: Self-Review
 

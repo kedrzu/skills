@@ -16,8 +16,8 @@ description: >-
 
 The `/dev:build` entry point of the dev pipeline: spec → plan → execute → verify, with **deep design
 work in the plan**. Here the session is a **conductor**: it talks with the user, holds the decisions,
-dispatches one phase agent per phase, reads their short reports and brings him only what needs a
-person. A build's session would otherwise grow toward the context window (median main-context peak
+dispatches one phase agent per phase, reads their short reports and brings him only the one-way
+doors. A build's session would otherwise grow toward the context window (median main-context peak
 478k), where every turn's re-read costs more than an agent's start. The shared rules are
 `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
 
@@ -44,9 +44,9 @@ Also not `/dev:build`:
 
 ## What the conductor does, and does not
 
-You may: talk with the user; dispatch phase agents and continue them; read their reports and the
-run's artifacts (the spec, the plan, the account); ask the questions the reports return; run the spec
-gate; weigh the challenge; keep the task list; save learnings to memory.
+You may: talk with the user; dispatch phase agents, deciders among them, and continue them; read their
+reports and the run's artifacts (the spec, the plan, the account); judge the forks they return and ask
+the one-way ones; run the spec gate; weigh the challenge; keep the task list; save learnings to memory.
 
 You do not explore code broadly, edit files, run verification or git, or load the project skills a
 phase agent needs. Each costs its full output in your context for the rest of the run. When something
@@ -55,8 +55,8 @@ needs doing that no role covers, dispatch an agent with a narrow brief.
 ## The run
 
 1. **Spec** — dispatch the spec writer with the request and the entry point: it explores broadly
-   (large scope hides more edge cases), runs the ambiguity finder, and returns the genuine questions.
-   Ask them, continue it with the answers.
+   (large scope hides more edge cases), runs the ambiguity finder, takes the two-way decisions through
+   a decider and writes them into the spec with the one-way ones it recommends.
 2. **Spec gate** — per the pipeline; feedback goes back to the spec writer.
 3. **Plan** — dispatch the planner with the spec's path, and tell it to run `git-workflow` → **start**
    first. The plan reviewer, told the level is `build` (opus-class: architecture validation needs the
@@ -64,9 +64,9 @@ needs doing that no role covers, dispatch an agent with a narrow brief.
    the plan is settled, create the task list (TaskCreate) from its task lines.
    - **Design It Twice, divergent.** For every significant architectural decision the planner runs
      three Plan subagents, each locked to an incompatible constraint (its brief says how), and returns
-     the comparison as a fork. **The user chooses the architecture** — present the comparison, offer
-     any full design on request, never pick silently. Converging designs mean the problem constrains
-     the design; say so.
+     the comparison as a decision judged by its door: a decider takes a two-way one; a one-way one he
+     chooses from the comparison, any full design on request. Converging designs mean the problem
+     constrains the design; say so.
    - **ADRs** — the planner writes one per genuine architectural decision.
 4. **Execute** — per task, strictly in order, the implementer (it runs the scoped check itself), then
    the pruner over the files it changed, as an implementation run. After the last task, the auditor
@@ -84,12 +84,9 @@ needs doing that no role covers, dispatch an agent with a narrow brief.
 
 A build whose work splits into **independently verifiable increments** — pieces that each leave the
 codebase green on their own, cut along subsystem seams, not file count — comes back from the planner
-as a fork. Ask it with the concrete split:
-
-> "This is large enough to split into N independently shippable pieces: (1) …, (2) …, (3) …. Each leaves the codebase green on its own. Run them as separate pipeline passes (`/dev:feature` or `/dev:task` each), then a final integration verification across all of them? Or keep it as one `/dev:build`?"
-
-If he agrees, run each piece through `/dev:feature` or `/dev:task` in dependency order, then a final
-verification across all of them. Otherwise proceed as one `/dev:build`.
+with the concrete split, as a decision judged by its door. Split, each piece runs through
+`/dev:feature` or `/dev:task` in dependency order, then a final verification across all of them;
+otherwise it proceeds as one `/dev:build`.
 
 **Splitting the run is not splitting the PR.** Whether one run lands as one PR or a stacked chain is
 decided after the full verify, on the finished code, by the finalizer
@@ -98,10 +95,9 @@ one run is the likeliest thing in this pipeline to have a real seam.
 
 ## Red flags — STOP
 
-- **Picking a design silently.** The user chooses the architecture; you present the comparison and a
-  recommendation.
+- **Picking a design without a decider, or deciding a one-way one without him.** The comparison goes
+  to whoever its door names, and the choice into the account.
 - **Manufacturing fake disagreement when the designs converge.** Present the consensus and say so.
-- **Splitting a large build without asking.** He may have a different seam in mind.
 - **Starting the planner before the spec is approved.** The spec gate loops until a whitelist phrase.
 
 ## References
@@ -111,4 +107,4 @@ one run is the likeliest thing in this pipeline to have a real seam.
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`|Always — the shared rules|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/`|The phase agents' briefs — pass the path|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/approval-gate.md`|At the spec gate — before classifying ANY user reply|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|A fork that arrives mid-work|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|Any fork — judging its door, the decision brief|
