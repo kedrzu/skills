@@ -1,0 +1,7 @@
+{
+  "name": "gmail",
+  "description": "Gmail for agents in any repository through the @nzyme/gmail-cli binary: search and read threads as Markdown, Markdown drafts with attachments, labels under project rules. Never sends and never permanently deletes",
+  "version": "0.1.0",
+  "author": { "name": "Michał Kędrzyński" },
+  "keywords": ["gmail", "email", "drafts", "cli"]
+}
