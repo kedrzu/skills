@@ -89,7 +89,10 @@ def matches(row: sqlite3.Row, query: str) -> bool:
 
 def resolve(con: sqlite3.Connection, query: str) -> sqlite3.Row:
     rows = [r for r in chat_rows(con) if matches(r, query)]
-    exact = [r for r in rows if fold(r["ZPARTNERNAME"] or "") == fold(query)]
+    # An exact JID wins over chats whose JID only starts with the same digits, such as an old-style group
+    # (`<creator phone>-<timestamp>@g.us`) the person created
+    exact = ([r for r in rows if r["ZCONTACTJID"] == query]
+             or [r for r in rows if fold(r["ZPARTNERNAME"] or "") == fold(query)])
     if len(exact) == 1 or len(rows) == 1:
         return (exact or rows)[0]
     print(f"{'No chat matches' if not rows else 'Several chats match'} {query!r}.", file=sys.stderr)
