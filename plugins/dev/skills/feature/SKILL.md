@@ -1,11 +1,6 @@
 ---
 name: feature
-description: >-
-    Use for a medium feature that spans multiple files or layers and benefits from
-    a spec and plan before implementation. Examples: adding a new domain flow end-to-end,
-    building a multi-step UI wizard, integrating a third-party service, or any work
-    where requirements need to be clarified before coding starts.
-    Do NOT use for bug fixes (/dev:fix), simple tasks (/dev:task), or large architecture changes (/dev:build).
+description: Build a medium feature that spans several files or layers and needs a spec and plan first — a domain flow end to end, a multi-step UI, a third-party integration.
 ---
 
 # Feature

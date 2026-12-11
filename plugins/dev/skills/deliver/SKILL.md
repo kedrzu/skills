@@ -1,15 +1,7 @@
 ---
 name: deliver
-description: >-
-    Build a closed design from `docs/design/<slug>/` in one run on one tracker issue: agree a
-    high-level overview of the work, implement it milestone by milestone — each milestone
-    something the user can see and try, not read — take the reversible decisions the design did not
-    settle, stop for the ones that are hard to undo or that reopen what the design decided, and land the whole thing as one PR (a stacked chain only
-    where the project's `git-workflow` uses stacks). Use whenever the user wants a design folder
-    built — "implement design X", "roll out X from the design", "build docs/design/<slug>", "do what we have in the design", a handoff
-    from /dev:design — even if they do not name this skill. Do NOT use to write or change a design
-    (/dev:design), for large work with no design folder (/dev:build designs it itself), to turn a design
-    into tracker issues, or to fan many tasks out across worktrees.
+description: Build a closed design from docs/design/<slug>/ milestone by milestone and land it as one PR.
+disable-model-invocation: true
 ---
 
 # Deliver

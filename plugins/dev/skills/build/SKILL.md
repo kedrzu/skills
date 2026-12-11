@@ -1,15 +1,6 @@
 ---
 name: build
-description: >-
-    Use for large features, new subsystems, architectural changes, or cross-cutting work
-    that introduces new patterns or requires significant design decisions. Examples:
-    adding a new actor system, redesigning the auth layer, building a new app module
-    from scratch, or any work spanning 8+ files with architectural trade-offs.
-    Do NOT use for: bug fixes or one-file tweaks (/dev:fix), a well-scoped single unit of
-    work with no spec needed (/dev:task), a medium multi-file feature that fits one
-    spec+plan without architecture-level design (/dev:feature), or building a closed design
-    from docs/design/<slug>/ (/dev:deliver). When unsure between
-    /dev:feature and /dev:build, the deciding signal is architectural design work, not file count.
+description: Build large or architectural work — a new subsystem, a new pattern, a cross-cutting change that needs a choice between architectures before any code.
 ---
 
 # Build

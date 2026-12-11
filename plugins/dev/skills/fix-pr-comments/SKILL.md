@@ -113,7 +113,7 @@ unactionable without it. Then the brief:
   fix needs a choice between workable ways that the comment does not make, if it reaches code outside
   this change for more than that removal** — whether it becomes a separate task is his call — **or if
   the fix would add a new mechanism**, something the system did not have and other code would rely
-  on. Then run the `rightsize` skill over that mechanism and come back with what it reports, the two
+  on. Then run `rightsize` (`${CLAUDE_PLUGIN_ROOT}/skills/rightsize/SKILL.md`) over that mechanism and come back with what it reports, the two
   versions, for him to pick. His
   preference is authoritative; his claim about the code is a claim like any other and you may
   contradict it with evidence. If you do stop, first revert your own edits — `git checkout` over the
@@ -140,7 +140,7 @@ what diagnosing a collision needs.
 
 ## 5. Prune
 
-Run the `dev:prune` skill — the pipeline's phase 3 — over the fixes, before anything is published.
+Run `prune` (`${CLAUDE_PLUGIN_ROOT}/skills/prune/SKILL.md`) — the pipeline's phase 3 — over the fixes, before anything is published.
 Hand it **the files the fixers changed** (step 3 collected them) and tell it **this is a fix run**;
 it scopes itself to what you name, and its behaviour on tests depends on being told. Submodule fixes
 count: name those files too, or the submodule's fixes are never pruned. It removes what the fixes

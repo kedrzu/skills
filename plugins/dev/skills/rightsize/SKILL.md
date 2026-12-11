@@ -1,14 +1,7 @@
 ---
 name: rightsize
-description: >-
-    Reports where a solution is bigger than its problem. For every new mechanism a design, plan or
-    change brings, it asks what requirement the mechanism buys, where that requirement came from,
-    and whether a pattern borrowed from elsewhere still has its reason here, and it names the
-    simpler version and what that version gives up. Invoked by /dev:design before a design closes,
-    by the pipeline's plan phase, by /dev:review and by a fix about to add a mechanism. Use it
-    directly when asked "is this over-engineered", "isn't this overcomplicated", "find
-    over-engineering in this PR" or "what here is more than we need". Not for code with no caller
-    (prune) or for bugs (a review).
+description: Report where a design, plan or change is bigger than its problem, and name the simpler version.
+disable-model-invocation: true
 ---
 
 # Rightsize

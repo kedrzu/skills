@@ -1,6 +1,6 @@
 ---
 name: browser
-description: Drive a browser from the command line with agent-browser — open pages, read them through accessibility snapshots, click, type, fill forms, take screenshots, read console errors and network requests. Picks the browser for the job, a clean headless Chromium for the project's own app (localhost, Storybook, a preview deploy) or the flaneur stealth Chrome for real websites. Use whenever a task needs a live page, to check UI work, debug a front-end, or to read a site that blocks bots, shows a CAPTCHA, needs a login kept between sessions, or has prices only a browser sees. Not for a plain URL whose text a web fetch already returns.
+description: Drive a browser with agent-browser — open pages, read them, click, fill forms, take screenshots, read console and network. Use whenever a task needs a live page, the project's own app or a real site that blocks bots or needs a login, but not for a URL a web fetch already reads.
 ---
 
 # Browser

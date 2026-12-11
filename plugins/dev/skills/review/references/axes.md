@@ -93,12 +93,12 @@ nothing exercises is a finding like any other.
 privately inside another file, which no index can see. Search by what the new code does, not by its
 name. Code with no caller is not dead until you have looked for its use further up: in the nodes above
 on a chain, which the working tree shows, and in any plan you were given for work still to come.
-Phase 3 (`dev:prune`) has already removed what it could find; you get what it missed.
+Phase 3 (`prune`) has already removed what it could find; you get what it missed.
 
 ## Over-building
 
 A mechanism much bigger than its problem: one that works, has a caller at every layer, and still is
-not needed. Run the `rightsize` skill over the change as it says, and pass on every entry it reports
+not needed. Read [`rightsize`](../../rightsize/SKILL.md) (the path is relative to this file), run it over the change as it says, and pass on every entry it reports
 as a finding, unchanged: the mechanism, its premise and where that came from, the simpler version,
 what it gives up. Do not judge them; the verifier does.
 

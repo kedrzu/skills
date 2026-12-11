@@ -1,16 +1,7 @@
 ---
 name: prune
-description: >-
-    The dev pipeline's prune phase — a subtractive self-review of the change just made. Removes the
-    helper that duplicates an existing one, the single-caller indirection, the abstraction with no
-    producer, the code the change orphaned, and — after implementation only — the test that carries
-    no signal. It may delete code, repoint call sites at code that already exists, and move an
-    existing helper to where the code index can find it; it never adds.
-    Runs after implementation and again after a fix run, between the scoped check and the full
-    verify. Invoked by the pipeline and by whatever applies review fixes; use it directly when asked to "prune
-    this", "shrink the diff", "remove the unneeded code", or to strip what a change over-built. Do NOT use to
-    judge whether a mechanism is too big for its problem (rightsize), to hunt bugs (a review), to run checks (the project's verify skill), or for any cleanup whose fix is to write
-    more code — an extraction, a rename or an efficiency rewrite is not this phase.
+description: Subtractive self-review of the change just made — remove what it over-built, never add.
+disable-model-invocation: true
 ---
 
 # Prune

@@ -1,11 +1,6 @@
 ---
 name: task
-description: >-
-    Use for a well-scoped implementation task: adding an endpoint, creating a component,
-    refactoring a module, wiring up a new service, or any clearly-defined unit of work
-    that benefits from a lightweight plan but doesn't need a full spec.
-    Do NOT use for bug fixes (/dev:fix), medium features needing a spec (/dev:feature),
-    or large/architectural work (/dev:build).
+description: Implement one well-scoped unit of work with a light plan and no spec — an endpoint, a component, a refactor, wiring a service.
 ---
 
 # Task

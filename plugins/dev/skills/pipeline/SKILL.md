@@ -1,15 +1,7 @@
 ---
 name: pipeline
-description: >-
-    The shared rules behind the dev pipeline entry points (/dev:fix, /dev:task, /dev:feature,
-    /dev:build, /dev:deliver): who does the work and which fresh agents judge it, how agents are
-    dispatched and their reports read, the spec gate, decisions by reversibility (one-way and two-way
-    doors), escalation, the account and the owner's review loop, and the project contracts (`verify`, `git-workflow`) it relies on. Load it
-    when an entry point tells you to, or when another skill reuses one of its protocols — an agent's
-    brief, the approval gate, the Socratic protocol, the escalation protocol, the test requirements,
-    stacked PRs. Not an entry point: with work to do and no entry point chosen, ask which one. Do
-    NOT use for standalone verification (the project's verify skill) or a review the user asks for on
-    a PR (`/dev:review`).
+description: The shared rules behind the /dev entry points, which read this file by path.
+disable-model-invocation: true
 user-invocable: false
 ---
 
@@ -61,7 +53,7 @@ After finalizing, each runs the owner's review loop over the PR. Each agent's br
 itself, it follows the same brief as its method — the steps and formats, not the "You get / You
 return" lines.
 
-Run `prune` inline — load it and run it over the change as an implementation run — then the scoped
+Run `prune` inline — read `${CLAUDE_PLUGIN_ROOT}/skills/prune/SKILL.md` and run it over the change as an implementation run — then the scoped
 check. Run the full verify the way the project's `verify` says (through its quiet wrapper, if it
 names one), so the log stays out of the context.
 
@@ -154,7 +146,7 @@ is a decision judged by its door.
 
 ### The challenge
 
-The challenger runs `rightsize` and decides nothing. **You weigh what it returns**: a simpler
+The challenger runs `rightsize` (`${CLAUDE_PLUGIN_ROOT}/skills/rightsize/SKILL.md`) and decides nothing. **You weigh what it returns**: a simpler
 version worth having is a fork — the planned version against the simpler one and what the simpler one
 gives up — judged by its door; the rest you drop.
 

@@ -380,7 +380,7 @@ plausible guess. What comes back gets recorded in the form above, including when
 
 Done when the blocking questions are closed, the risks are named, and the first slice is buildable.
 
-**Before you propose closing, run the `rightsize` skill over the design.** It is the gate for
+**Before you propose closing, read `${CLAUDE_PLUGIN_ROOT}/skills/rightsize/SKILL.md` and run it over the design.** It is the gate for
 "reaching for the more general solution" above: by now the mechanisms exist and can be questioned
 one by one. It only reports; weighing each item is yours. Drop what the user already chose with the
 simpler version in front of them, and put every other item to them as the two versions with your
