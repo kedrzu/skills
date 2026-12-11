@@ -14,6 +14,7 @@ WA="python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/whatsapp/scripts/wa.py"
 $WA chats [QUERY]                                    # find a chat: name, kind, message count, JID
 $WA messages --chat "Anna" --since 2026-10-01       # read a conversation, oldest first
 $WA messages --grep "faktura" [--chat …] [-n 50]     # search, across all chats without --chat
+$WA messages --chat "Anna" --json                   # one JSON object a line (id, time, sender…), for scripts
 $WA media --chat "Anna" --kind document             # attachments with their paths on disk
 $WA media --chat "Anna" --since 2026-09-01 --copy ~/Downloads/wa   # copy them out, named by date
 ```

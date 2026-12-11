@@ -2,13 +2,15 @@
 """Read WhatsApp chats from the macOS desktop app's local database - read-only.
 
     wa.py chats [QUERY] [-n N]                        chats, most recent first
-    wa.py messages [--chat C] [--grep T] [--since D] [--until D] [-n N]
+    wa.py messages [--chat C] [--grep T] [--since D] [--until D] [-n N] [--json]
                                                       messages, oldest first (the last N)
     wa.py media --chat C [--kind K] [--since D] [--until D] [-n N] [--copy DIR]
                                                       attachments with their file paths
 
 C is a chat name (case- and accent-insensitive substring), a JID, or a phone number. An
 ambiguous C prints the candidates and exits 2. Dates are YYYY-MM-DD[ HH:MM], local time.
+`messages --json` prints one JSON object a line instead, for scripts: the message's id (its
+WhatsApp stanza id), Unix time in seconds, chat name and JID, whether it is from me, sender, text.
 
 The app keeps everything in ChatStorage.sqlite under its group container; attachments live
 under Message/ next to it, at the path ZWAMEDIAITEM.ZMEDIALOCALPATH holds. The database is
@@ -23,6 +25,7 @@ Python 3 stdlib only.
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
 import sqlite3
 import sys
@@ -116,8 +119,8 @@ def message_query(args, extra_where: str = "") -> tuple[str, list]:
         where.append("m.ZMESSAGEDATE < ?")
         params.append(to_apple(args.until))
     sql = (
-        "SELECT * FROM (SELECT m.Z_PK, m.ZMESSAGEDATE, m.ZISFROMME, m.ZMESSAGETYPE, m.ZTEXT, "
-        "pn.ZPUSHNAME AS pushname, s.ZPARTNERNAME AS chat, s.ZSESSIONTYPE, gm.ZCONTACTNAME AS member, "
+        "SELECT * FROM (SELECT m.Z_PK, m.ZSTANZAID, m.ZMESSAGEDATE, m.ZISFROMME, m.ZMESSAGETYPE, m.ZTEXT, "
+        "pn.ZPUSHNAME AS pushname, s.ZPARTNERNAME AS chat, s.ZCONTACTJID AS chat_jid, s.ZSESSIONTYPE, gm.ZCONTACTNAME AS member, "
         "gm.ZMEMBERJID, mi.ZMEDIALOCALPATH, mi.ZFILESIZE, mi.ZTITLE, mi.ZVCARDNAME, "
         "mi.ZLATITUDE, mi.ZLONGITUDE "
         "FROM ZWAMESSAGE m JOIN ZWACHATSESSION s ON s.Z_PK = m.ZCHATSESSION "
@@ -169,6 +172,17 @@ def cmd_chats(con, args) -> None:
 def cmd_messages(con, args) -> None:
     sql, params = message_query(args)
     for r in con.execute(sql, params):
+        if args.json:
+            print(json.dumps({
+                "id": r["ZSTANZAID"] or str(r["Z_PK"]),
+                "time": r["ZMESSAGEDATE"] + APPLE_EPOCH,
+                "chat": r["chat"],
+                "jid": r["chat_jid"],
+                "fromMe": bool(r["ZISFROMME"]),
+                "sender": sender(r),
+                "text": body(r),
+            }, ensure_ascii=False))
+            continue
         where = "" if args.chat else f"[{r['chat'] or '?'}] "
         print(f"{stamp(r['ZMESSAGEDATE'])}  {where}{sender(r)}: {body(r)}".replace("\n", "\n    "))
 
@@ -207,6 +221,7 @@ def main() -> None:
         s.add_argument("-n", type=int, default=200 if name == "messages" else 50)
         if name == "messages":
             s.add_argument("--grep")
+            s.add_argument("--json", action="store_true")
         else:
             s.add_argument("--kind", choices=["image", "video", "audio", "document", "sticker"])
             s.add_argument("--copy", metavar="DIR")
