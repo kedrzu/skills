@@ -1,13 +1,6 @@
 ---
 name: fix
-description: >-
-    Use when fixing a specific bug, small tweak, lint error, or compilation error.
-    Also use when the user says "fix this", "fix that bug", "make it work",
-    or any variation of wanting a specific issue resolved quickly.
-    Do NOT use for: a full green-the-repo verification sweep (the project's verify skill);
-    a well-scoped implementation task that needs a plan (task skill);
-    a multi-file feature that needs a spec (feature skill);
-    or a large/architectural change (build skill).
+description: Use when fixing a specific bug, small tweak, lint or compilation error, or whenever the user says "fix this", "make it work" or similar. Larger work goes to /dev:task, /dev:feature or /dev:build.
 ---
 
 # Fix

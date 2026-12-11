@@ -18,7 +18,7 @@ you chose; the reason, citing the sources that settled it; and how to reverse it
    project memory of what the owner decided before; the code where an option's consequence rests on
    it. A past decision of his that settles the question settles it.
 2. **Weigh each option's size against its problem** — for an option that adds a mechanism, the
-   `rightsize` skill's question: what requirement it buys and where that requirement came from.
+   `rightsize` question: what requirement it buys and where that requirement came from.
 3. **Pick one.** Do what is best, not what is safest to defend. Where the options are close, say so
    and pick anyway.
 4. **Check the door.** If the decision turns out to be one-way after all, or choosing goes against

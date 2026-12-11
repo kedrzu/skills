@@ -53,11 +53,14 @@ with no manifest and no marketplace entry.
   absolute path from this machine.
 - **Decide who invokes a skill.** A model-invoked skill's `description` sits in the context of
   every session of every project that installs the plugin, so it pays its way only when the
-  model, or another skill, has to reach the skill on its own. Otherwise set
+  model has to reach the skill on its own, from what the user says. Otherwise set
   `disable-model-invocation: true`: the description then shows only in the `/` menu, so one
-  human-facing line is enough. Such a skill is out of reach of other skills too; point to it as
-  "tell the user to run `/x`". For a model-invoked one, write one trigger per distinct case, and
-  leave out what the body already says.
+  human-facing line is enough. The Skill tool refuses such a skill, so another skill that needs it
+  has the agent read it by path — `${CLAUDE_PLUGIN_ROOT}/skills/<x>/SKILL.md`, or a relative link
+  from a reference file whose reader cannot expand the variable. That is why a skill reached only by
+  other skills (`dev`'s `pipeline`, `prune`, `rightsize`) carries the flag too, and why the reference
+  check fails a file that tells the agent to load or run such a skill by name. For a model-invoked
+  one, write one trigger per distinct case, and leave out what the body already says.
 - **A skill that needs a secret never asks for it in chat or as an argument** — the
   value would stay in the session transcript. It collects it with `secret.py set` from
   the `secrets` plugin (a masked dialog the agent cannot read), lets its own scripts read

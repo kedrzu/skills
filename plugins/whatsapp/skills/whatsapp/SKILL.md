@@ -1,7 +1,6 @@
 ---
 name: whatsapp
-description: Read the user's WhatsApp chats and attachments on this Mac, straight from the WhatsApp desktop app's local database — list chats, read a conversation, search messages, find and copy the files someone sent. Use when the user says "check my WhatsApp chat with X", "what did X write to me", "find on WhatsApp…", "what was said in group Y", "get the file / PDF / photo X sent", or otherwise asks about something said or sent on WhatsApp. Read-only — it cannot send messages.
-disable-model-invocation: true
+description: Read the user's WhatsApp chats and the files sent in them, from the WhatsApp desktop app on this Mac (read-only). Use whenever the user asks what someone wrote or sent on WhatsApp, or wants a message or attachment found there.
 ---
 
 # WhatsApp — reading local chats

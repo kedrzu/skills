@@ -159,6 +159,12 @@ MCP_REF = re.compile(r"mcp__plugin_([a-z0-9-]+)_")
 # `plugin:skill` reached by the model. A slash command (`/plugin:skill`) is excluded: pointing the
 # user at another plugin's command is allowed without depending on it.
 SKILL_REF = re.compile(r"(?<![\w/.:-])([a-z0-9-]+):([a-z0-9-]+)\b")
+# The agent told to load or run a skill by name ("load `x`", "the `x` skill"), which goes through the
+# Skill tool. The tool refuses a skill with `disable-model-invocation`, so such a skill is read by path,
+# and a file that names one must also give that path.
+SKILL_BY_NAME = re.compile(
+    r"\b(?:[Ll]oad|[Rr]un|[Ii]nvoke)s?\s+(?:yourself\s+)?(?:the\s+)?`([a-z0-9-]+(?::[a-z0-9-]+)?)`"
+    r"|`([a-z0-9-]+(?::[a-z0-9-]+)?)`\s+skill\b")
 
 
 def line_of(text: str, pos: int) -> int:
@@ -178,7 +184,31 @@ def outside_code(text: str) -> str:
     return re.sub(r"`[^`]*`", lambda m: re.sub(r"[^\n]", " ", m.group()), "\n".join(out))
 
 
-def check_references(name: str, plugins: list[str], skills: dict[str, set[str]]) -> None:
+def without_fences(text: str) -> str:
+    """The text with fenced blocks blanked out, line numbers kept; inline code stays."""
+    out, fenced = [], False
+    for line in text.split("\n"):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            out.append("")
+        else:
+            out.append("" if fenced else line)
+    return "\n".join(out)
+
+
+def manual_skills(plugins: list[str]) -> set[tuple[str, str]]:
+    """Every (plugin, skill) whose frontmatter sets `disable-model-invocation: true`."""
+    found = set()
+    for p in plugins:
+        for skill_md in (PLUGINS / p).glob("skills/*/SKILL.md"):
+            front = re.match(r"---\n(.*?)\n---", skill_md.read_text(encoding="utf-8"), re.S)
+            if front and re.search(r"^disable-model-invocation:\s*true\s*$", front.group(1), re.M):
+                found.add((p, skill_md.parent.name))
+    return found
+
+
+def check_references(name: str, plugins: list[str], skills: dict[str, set[str]],
+                     manual: set[tuple[str, str]]) -> None:
     root = PLUGINS / name
     deps = {d if isinstance(d, str) else d.get("name") for d in manifest(name).get("dependencies", [])}
     home = str(Path.home()) + "/"
@@ -207,6 +237,16 @@ def check_references(name: str, plugins: list[str], skills: dict[str, set[str]])
 
         if f.name == "README.md":
             continue  # a README talks about other plugins to a human; it reaches none of them
+        if f.suffix == ".md":
+            body = without_fences(text)
+            for m in SKILL_BY_NAME.finditer(body):
+                ref = m.group(1) or m.group(2)
+                other, skill = ref.split(":") if ":" in ref else (name, ref)
+                # A file that also gives the path to the skill's SKILL.md says how to reach it.
+                if (other, skill) in manual and f"{skill}/SKILL.md" not in text:
+                    fail(f"tells the agent to load {other}:{skill} by name, but it has disable-model-invocation, "
+                         f"so the Skill tool refuses it — have the agent read its SKILL.md by path",
+                         f, line_of(body, m.start()))
         for m in MCP_REF.finditer(text):
             other = m.group(1)
             if other != name and other in plugins and other not in deps:
@@ -247,6 +287,7 @@ def main() -> int:
 
     plugins = all_plugins()
     skills = {p: {s.parent.name for s in (PLUGINS / p).glob("skills/*/SKILL.md")} for p in plugins}
+    manual = manual_skills(plugins)
     base = resolve_base(args.base)
     changed = changed_paths(base) if base else set()
     touched = {p for p in plugins if any(c.startswith(f"plugins/{p}/") for c in changed)}
@@ -270,7 +311,7 @@ def main() -> int:
     for name in scope:
         with group(name):
             validate(f"./plugins/{name}")
-            check_references(name, plugins, skills)
+            check_references(name, plugins, skills, manual)
             if (PLUGINS / name / "server" / "package.json").exists():
                 check_server(name)
             check_python_tests(name)

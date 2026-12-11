@@ -1,6 +1,6 @@
 ---
 name: web-search
-description: How to search the web so that the answer is actually found and negative claims are actually true — engine selection (Exa, WebSearch, browser automation, curl), query hygiene, graded negative verdicts, effort budgeting, and going to the primary source when the open web comes up empty. Load this before the first search of any research task, and again before writing any sentence claiming that something does not exist, is unavailable, was discontinued or is not offered. Use it whenever repeated searches return the same domains or nothing useful, when verifying that a specific part number, model variant, package version, API or spec is real, when a site answers 403 / CAPTCHA / empty body, when a PDF datasheet or catalog has to be read, and whenever a research subagent reports it could not find something. Applies to the main agent and to every research subagent alike.
+description: How to search the web so the answer is found and a negative claim holds — engine choice, query hygiene, primary sources, sites that block bots. Load before the first search of any research task and before claiming that something does not exist or is unavailable.
 ---
 
 # Web search protocol

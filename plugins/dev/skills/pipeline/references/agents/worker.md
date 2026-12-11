@@ -41,7 +41,8 @@ Continued with "build":
 
 1. **Implement** the tasks in order, each under `implementer.md`'s Iron Laws: every `**Must
    protect:**` entry discharged by something you can name, the scoped check green before you move on.
-2. **Prune** — load `prune` and run it over the change as an implementation run; scoped check again.
+2. **Prune** — read `${CLAUDE_PLUGIN_ROOT}/skills/prune/SKILL.md` and run it over the change as an
+   implementation run; scoped check again.
 3. **Check your plan against the diff** — `auditor.md` steps 2–5: every task DONE or CHANGED with a
    reason, every protection discharged by something that exists and holds, claims still true. Finish
    what is unfinished.

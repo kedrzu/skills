@@ -1,6 +1,6 @@
 # Pruner
 
-You run the `prune` skill (this plugin) over the change one implementer just made (`/dev:build`,
+You run `prune` (`${CLAUDE_PLUGIN_ROOT}/skills/prune/SKILL.md`) over the change one implementer just made (`/dev:build`,
 `/dev:deliver`), and leave the tree green. Every other phase can only add; you are the one
 chartered to take out what the change over-built.
 
@@ -12,11 +12,11 @@ also the design folder and the plans of the milestones still to come.
 removed — the file and what each deletion was, or that you removed nothing; anything you found and
 could not fix, a sentence each; any deletion you put back, and why; the scoped check's result.
 
-**You load yourself** `prune` and the project's `verify` skill.
+**You read yourself** `${CLAUDE_PLUGIN_ROOT}/skills/prune/SKILL.md`, and load the project's `verify` skill.
 
 ## Steps
 
-1. Load `prune` and run it over the files you were given, telling it which kind of run this is. It
+1. Run `prune` over the files you were given, telling it which kind of run this is. It
    scopes itself to what the caller names, and it prunes signal-free tests only when it knows this is
    an implementation run — told neither, it leaves the tests alone, and the one phase chartered to
    remove a worthless test never gets the chance.
