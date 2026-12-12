@@ -6,10 +6,11 @@ description: Read the user's WhatsApp chats and the files sent in them, from the
 # WhatsApp — reading local chats
 
 WhatsApp has no API for a personal account, and none is needed: the macOS desktop app keeps
-the whole history in a plain SQLite database, and `scripts/wa.py` reads it read-only.
+the whole history in a plain SQLite database, and the `whatsapp` CLI (`@nzyme/whatsapp-cli`) reads it
+read-only. It runs through `npx` and needs Node 22.13 or newer.
 
 ```bash
-WA="python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/whatsapp/scripts/wa.py"
+WA="npx -y @nzyme/whatsapp-cli@latest"
 $WA chats [QUERY]                                    # find a chat: name, kind, message count, JID
 $WA messages --chat "Anna" --since 2026-10-01       # read a conversation, oldest first
 $WA messages --grep "faktura" [--chat …] [-n 50]     # search, across all chats without --chat
@@ -20,8 +21,9 @@ $WA media --chat "Anna" --since 2026-09-01 --copy ~/Downloads/wa   # copy them o
 
 `--chat` takes a name fragment (case- and accent-insensitive), a JID or a phone number. A JID
 (anything with `@`) matches only the chat with exactly that JID, none when it is gone. When it
-matches several chats the script lists them and exits 2: pick the right one, or ask the
-user if the names don't settle it. `messages` returns the **last** `-n` messages in the range
+matches no chat the CLI exits 2; when it matches several it lists them on stderr and exits 3: pick
+the right one, or ask the user if the names don't settle it. Exit 1 is a bad argument or an
+unreadable database, with the reason on stderr. `messages` returns the **last** `-n` messages in the range
 (200 by default), so narrow with `--since`/`--until` rather than raising `-n`.
 
 Read only what the question needs. Everything printed stays in the session transcript,
@@ -35,9 +37,9 @@ Read it in place, or `--copy` it out, which restores a document's original name.
 downloaded` means the app never fetched it on this Mac. The CDN copy is encrypted and expires,
 so the fix is for the user to open the chat in WhatsApp and download the file, then rerun.
 
-## Beyond the script
+## Beyond the CLI
 
-For anything the script doesn't answer (counts, who wrote most, starred messages), query the
+For anything the CLI doesn't answer (counts, who wrote most, starred messages), query the
 database directly:
 
 - Database: `~/Library/Group Containers/group.net.whatsapp.WhatsApp.shared/ChatStorage.sqlite`.
@@ -61,4 +63,5 @@ database directly:
 | `No WhatsApp database` | The desktop app is not installed or never logged in on this Mac. The phone's history is not reachable from here. |
 | `authorization denied` | macOS blocks the terminal from other apps' data. The user grants Full Disk Access to the terminal app in System Settings → Privacy & Security. |
 | A chat or old messages missing | The desktop app only holds what it synced when it was linked. |
+| `needs node:sqlite, in Node 22.13 or newer` | The Node on `PATH` is too old. The user installs Node 22.13 or newer. |
 | A request to send or reply | Not possible here. The unofficial linked-device bridges risk a ban of the account, so tell the user rather than reaching for one. |

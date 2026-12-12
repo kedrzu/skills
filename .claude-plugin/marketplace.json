@@ -113,7 +113,7 @@
       "name": "whatsapp",
       "source": "./plugins/whatsapp",
       "description": "Read WhatsApp chats and attachments straight from the macOS desktop app's local database — list chats, read or search messages, find and copy files. Read-only, no API, no linked device",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "category": "productivity"
     },
     {
