@@ -12,8 +12,8 @@ $GMAIL --help              # every command; `$GMAIL <command> --help` for its op
 
 The CLI reads `.gmail-cli.json`, the nearest one from the working directory upwards (normally the project
 root), or the file named by `GMAIL_CLI_CONFIG`. Refresh tokens live in the OS keychain. A command that fails
-with "No .gmail-cli.json found", a `not signed in` or an `invalid_grant` error needs setup:
-[references/setup.md](references/setup.md).
+with "No .gmail-cli.json found", a `not signed in`, an `invalid_grant` or an `invalid_client` error needs
+setup: the `gmail:setup` skill.
 
 ## Commands
 
@@ -41,5 +41,5 @@ with "No .gmail-cli.json found", a `not signed in` or an `invalid_grant` error n
   wants.
 - **Never run `$GMAIL auth` yourself.** It opens a browser for the user. Ask them to run it in their
   terminal (`! bunx @nzyme/gmail-cli@latest auth`), then retry.
-- **Never ask for the client secret in chat** and never print `.gmail-cli.json`. The user writes the secret
-  into the file themselves.
+- **Never print `.gmail-cli.json`** or a downloaded client JSON; `gmail:setup` fills the config without
+  the secret passing through the transcript.

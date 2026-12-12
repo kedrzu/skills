@@ -35,8 +35,8 @@
     {
       "name": "gmail",
       "source": "./plugins/gmail",
-      "description": "Gmail for agents in any repository through the @nzyme/gmail-cli binary: search and read threads as Markdown, Markdown drafts with attachments, labels under project rules. Never sends and never permanently deletes",
-      "version": "0.1.0",
+      "description": "Gmail for agents in any repository through the @nzyme/gmail-cli binary: search and read threads as Markdown, Markdown drafts with attachments, labels under project rules, and /gmail:setup to connect a mailbox. Never sends and never permanently deletes",
+      "version": "0.2.0",
       "category": "productivity"
     },
     {
