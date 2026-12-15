@@ -129,13 +129,13 @@ warning, as above.
 
 **Blocks**, in a session Paseo runs: `git worktree add`, found wherever the guards above find their
 calls (`shellparse.walk()`) and behind git's global options (`git -C dir`, `git -c k=v`,
-`--git-dir`/`--work-tree`); Claude Code's `EnterWorktree` tool; an `Agent` call with
-`isolation: "worktree"`. One script registered under three `PreToolUse` matchers: `Bash`,
-`EnterWorktree`, `Agent`.
+`--git-dir`/`--work-tree`); Claude Code's `EnterWorktree` tool when it creates a worktree (`name` or
+no input); an `Agent` call with `isolation: "worktree"`. One script registered under three
+`PreToolUse` matchers: `Bash`, `EnterWorktree`, `Agent`.
 
-**Allows** `git worktree list|remove|prune|move|lock`, an `Agent` call without isolation or with
-`"remote"`, text that only mentions `git worktree add` (`echo`, `grep`, commit messages), and
-everything outside Paseo.
+**Allows** `git worktree list|remove|prune|move|lock`, `EnterWorktree` with `path` (it only switches
+into a worktree that already exists), an `Agent` call without isolation or with `"remote"`, text
+that only mentions `git worktree add` (`echo`, `grep`, commit messages), and everything outside Paseo.
 
 **Why.** A worktree created that way lands in some folder next to the user's projects, outside
 Paseo's worktrees, and never becomes a Paseo workspace: the work is invisible in Paseo.

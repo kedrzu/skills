@@ -63,6 +63,7 @@ class BlockedTests(unittest.TestCase):
 
     def test_enter_worktree(self):
         self.assertBlocked(ENTER)
+        self.assertBlocked({"tool_name": "EnterWorktree", "tool_input": {}})
 
     def test_agent_with_worktree_isolation(self):
         self.assertBlocked(agent(isolation="worktree"))
@@ -95,6 +96,9 @@ class AllowedTests(unittest.TestCase):
             for payload in [bash("git worktree add x"), ENTER, agent(isolation="worktree")]:
                 with self.subTest(value=value, payload=payload):
                     self.assertAllowed(payload, {**PASEO, OPTION: value})
+
+    def test_enter_existing_worktree(self):
+        self.assertAllowed({"tool_name": "EnterWorktree", "tool_input": {"path": "/some/worktree"}})
 
     def test_agent_without_worktree_isolation(self):
         self.assertAllowed(agent())

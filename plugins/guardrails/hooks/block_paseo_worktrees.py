@@ -8,8 +8,9 @@ user cannot see or reach the work in Paseo. The agent is told to create it throu
 
 Blocked (exit 2, the reason goes back to the agent): `git … worktree add` wherever `shellparse.walk`
 reaches (chains, wrappers, `bash -c`, `eval`), with git's global options before the subcommand
-(`-C dir`, `-c k=v`, `--git-dir=…`); the `EnterWorktree` tool; the `Agent` tool with
-`isolation: "worktree"`. Other `git worktree` subcommands pass.
+(`-C dir`, `-c k=v`, `--git-dir=…`); the `EnterWorktree` tool when it creates a worktree; the `Agent`
+tool with `isolation: "worktree"`. Other `git worktree` subcommands pass, and so does `EnterWorktree`
+with `path`, which only switches into a worktree that already exists.
 
 Active only when `PASEO_AGENT_ID` is set, and the `paseo_worktrees` plugin option is not off
 (`CLAUDE_PLUGIN_OPTION_PASEO_WORKTREES` = `false`, `0`, `off` or `no`; unset counts as on).
@@ -62,7 +63,7 @@ def check(data: dict) -> str | None:
     if tool == "Bash":
         command = tool_input.get("command")
         return walk(command, worktree_add) if isinstance(command, str) else None
-    if tool == "EnterWorktree":
+    if tool == "EnterWorktree" and not tool_input.get("path"):
         return refusal("`EnterWorktree`")
     if tool == "Agent" and tool_input.get("isolation") == "worktree":
         return refusal('a subagent with `isolation: "worktree"`')
