@@ -1,7 +1,15 @@
 {
   "name": "guardrails",
-  "description": "Mechanical safety guards for agents: hooks that refuse a dangerous command and tell the agent what to do instead. Guards: no inline node/bun eval (-e, -p), which turns any library that forks with execArgv into a fork bomb; no package install inside a git submodule whose packages are workspaces of the superproject, which shadows its dependencies; no command that prints a secret value into the transcript (an env dump under secrets run, a keychain read, the store token, bws secret get)",
-  "version": "0.3.1",
+  "description": "Mechanical safety guards for agents: hooks that refuse a dangerous command and tell the agent what to do instead. Guards: no inline node/bun eval (-e, -p), which turns any library that forks with execArgv into a fork bomb; no package install inside a git submodule whose packages are workspaces of the superproject, which shadows its dependencies; no command that prints a secret value into the transcript (an env dump under secrets run, a keychain read, the store token, bws secret get); in a session Paseo runs, no git worktree created behind Paseo's back (git worktree add, EnterWorktree, a subagent with worktree isolation): the agent is told to create it through Paseo, so it shows up as a workspace (a /config switch turns this one off)",
+  "version": "0.4.0",
   "author": { "name": "Michał Kędrzyński" },
-  "keywords": ["hooks", "guardrails", "safety", "node", "bun", "fork-bomb", "git-submodule", "workspaces", "secrets"]
+  "keywords": ["hooks", "guardrails", "safety", "node", "bun", "fork-bomb", "git-submodule", "workspaces", "secrets", "paseo", "worktree"],
+  "userConfig": {
+    "paseo_worktrees": {
+      "type": "boolean",
+      "title": "Paseo worktrees guard",
+      "description": "In a session Paseo runs, refuse git worktree add, EnterWorktree and worktree-isolated subagents, and tell the agent to create the worktree through Paseo",
+      "default": true
+    }
+  }
 }

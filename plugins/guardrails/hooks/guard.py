@@ -1,10 +1,13 @@
-"""The runner shared by the Bash guards of this plugin: hook input in, exit code out.
+"""The runner shared by the guards of this plugin: hook input in, exit code out.
 
-`run_guard(check, seconds, what)` reads the PreToolUse hook input as JSON from stdin and calls
-`check(command, cwd)` under a `seconds` alarm. A returned reason is printed on stderr and the call
-is refused (exit 2); `None` allows it (exit 0). Any exception allows it too, with a
+`run_tool_guard(check, seconds, what)` reads the PreToolUse hook input as JSON from stdin and calls
+`check(data)` with the whole input under a `seconds` alarm. A returned reason is printed on stderr
+and the call is refused (exit 2); `None` allows it (exit 0). Any exception allows it too, with a
 `{"systemMessage": …}` warning on stdout naming `what` was being checked: a guard that crashes
-must never block every command.
+must never block every call.
+
+`run_guard(check, seconds, what)` is the same for a Bash guard: `check(command, cwd)` gets the
+command line and the hook input's `cwd`, and is not called when there is no command string.
 """
 
 from __future__ import annotations
@@ -19,21 +22,19 @@ def _timeout(*_: object) -> None:
     raise TimeoutError("the command took too long to check")
 
 
-def run_guard(check: Callable[[str, object], str | None], seconds: int, what: str) -> int:
+def run_tool_guard(check: Callable[[dict], str | None], seconds: int, what: str) -> int:
     try:
         data = json.load(sys.stdin)
-        command = (data.get("tool_input") or {}).get("command") if isinstance(data, dict) else None
-        cwd = data.get("cwd") if isinstance(data, dict) else None
     except ValueError:
         return 0
-    if not isinstance(command, str):
+    if not isinstance(data, dict):
         return 0
     if hasattr(signal, "SIGALRM"):
         signal.signal(signal.SIGALRM, _timeout)
         signal.alarm(seconds)
     try:
-        found = check(command, cwd)
-    except Exception as error:  # fail open: one odd string must not block every command
+        found = check(data)
+    except Exception as error:  # fail open: one odd input must not block every call
         message = f"guardrails: could not check this command for {what} ({error}); allowed it."
         print(json.dumps({"systemMessage": message}))
         return 0
@@ -41,3 +42,11 @@ def run_guard(check: Callable[[str, object], str | None], seconds: int, what: st
         print(found, file=sys.stderr)
         return 2
     return 0
+
+
+def run_guard(check: Callable[[str, object], str | None], seconds: int, what: str) -> int:
+    def check_command(data: dict) -> str | None:
+        command = (data.get("tool_input") or {}).get("command")
+        return check(command, data.get("cwd")) if isinstance(command, str) else None
+
+    return run_tool_guard(check_command, seconds, what)
