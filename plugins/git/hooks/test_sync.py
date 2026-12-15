@@ -678,6 +678,28 @@ class OpenSpaceWorktreeTest(SyncTestCase):
         self.assertIsNone(self.output(self.wt, "stop"))
         self.assertEqual(self.remote_head("paseo-task"), self.head(self.wt))
 
+    def test_landed_branch_is_never_pushed_back(self):
+        self.own_commit()
+        self.assertIsNone(self.output(self.wt, "stop"))
+        self.assertEqual(self.remote_head("paseo-task"), self.head(self.wt))
+        # Squash-merged and deleted on origin, as `gh pr merge --squash --delete-branch` does.
+        sh(self.partner, "git", "fetch", "--quiet", "origin")
+        sh(self.partner, "git", "checkout", "--quiet", "-B", "main", "origin/main")
+        sh(self.partner, "git", "merge", "--quiet", "--squash", "origin/paseo-task")
+        sh(self.partner, "git", "commit", "--quiet", "-m", "Own work (#1)")
+        sh(self.partner, "git", "push", "--quiet", "origin", "main", ":paseo-task")
+        head = self.head(self.wt)
+        os.remove(os.path.join(self.git_dir(self.wt), "claude-git-sync-last"))
+        self.assertIn("has landed and this worktree is done", self.hook(self.wt, "prompt"))
+        self.own_commit("after.md")
+        self.assertIsNone(self.output(self.wt, "stop"))
+        self.assertIn("has landed", self.hook(self.wt, "prompt"))  # deferred from Stop
+        sh(self.wt, "git", "fetch", "--quiet", "--prune", "origin")  # the tracking ref gone too: no -u push
+        self.assertIsNone(self.output(self.wt, "stop"))
+        self.assertIsNone(self.output(self.wt, "session-end"))
+        self.assertEqual(self.remote_head("paseo-task"), "")
+        self.assertEqual(sh(self.wt, "git", "rev-list", "--count", f"{head}..HEAD"), "1")  # nothing merged in
+
     def test_session_end_autosave_is_pushed_to_the_branch(self):
         self.make_stale(self.wt, "sketch.md", "sketch\n")
         self.assertIsNone(self.output(self.wt, "session-end"))
@@ -721,8 +743,7 @@ class OptInTest(SyncTestCase):
     def test_push_branch_skips_a_branch_with_no_upstream(self):
         self.on_feature()
         self.configure({"sync": {"push": "branch"}})
-        self.assertIsNone(self.output(self.me, "stop", gh=pr("main")))
-        self.forget_last_refresh()
+        self.assertIsNone(self.output(self.me, "stop", gh=pr("main")))  # tracks the base: nothing to sync
         self.assertEqual(self.hook(self.me, gh=pr("main")), "")
         self.assertEqual(sh(self.me, "git", "ls-remote", "origin", "feature"), "")
 
@@ -754,6 +775,21 @@ class OptInTest(SyncTestCase):
         main = self.remote_head("main")
         self.configure({"sync": {"base": "main", "push": "branch"}})
         self.assertIsNone(self.output(self.me, "stop"))
+        self.assertEqual(self.remote_head("main"), main)
+        self.assertEqual(self.remote_head("feature"), "")
+
+    def test_upstream_named_like_the_base_is_not_pushed_to_without_a_refresh(self):
+        sh(self.me, "git", "checkout", "--quiet", "--track", "-b", "feature", "origin/main")
+        self.write(self.me, "feature.md", "own\n")
+        self.commit(self.me, "Own work on feature")
+        main = self.remote_head("main")
+        self.configure({"sync": {"base": "main", "push": "branch", "refresh": False}})
+        self.assertIsNone(self.output(self.me, "stop"))
+        self.assertEqual(self.hook(self.me, "prompt"), "")
+        self.assertEqual(self.remote_head("main"), main)
+        self.configure({"sync": {"push": "branch", "refresh": False}})  # no base anywhere: say why
+        self.forget_last_refresh()
+        self.assertIn("were NOT pushed", self.hook(self.me, "prompt"))
         self.assertEqual(self.remote_head("main"), main)
         self.assertEqual(self.remote_head("feature"), "")
 

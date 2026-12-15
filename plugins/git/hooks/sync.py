@@ -195,6 +195,19 @@ def current_branch() -> str:
     return out("symbolic-ref", "--quiet", "--short", "HEAD")
 
 
+def upstream_branch(branch: str) -> str | None:
+    """The branch on origin that `branch` tracks, read from its config: still known once origin deleted it."""
+    merge = out("config", f"branch.{branch}.merge")
+    if out("config", f"branch.{branch}.remote") != REMOTE or not merge.startswith("refs/heads/"):
+        return None
+    return merge[len("refs/heads/"):]
+
+
+def gone(branch: str) -> bool:
+    """`origin/<branch>` no longer exists on origin (False when origin cannot be asked)."""
+    return git("ls-remote", "--exit-code", "--heads", REMOTE, f"refs/heads/{branch}", timeout=20).returncode == 2
+
+
 def ahead(target: str) -> int:
     """Commits on HEAD that `origin/<target>` lacks (0 when that ref is unknown)."""
     ref = f"refs/remotes/{REMOTE}/{target}"
@@ -300,6 +313,15 @@ def sync(config: dict, force: bool = False, after_update: bool = True) -> tuple[
         if not held or in_progress() or not (force or due(config["interval"])):
             return "skipped", []
         try:
+            branch = current_branch()
+            upstream = upstream_branch(branch) if config["push"] == "branch" and branch else None
+            if upstream and gone(upstream):
+                return "landed", [
+                    f"`{REMOTE}/{upstream}`, which `{branch}` pushes to, no longer exists on {REMOTE} (merged or "
+                    "deleted): nothing was refreshed or pushed. If its pull request was merged, the work on "
+                    f"`{branch}` has landed and this worktree is done; commits made on it now reach nobody, so "
+                    "start new work on a new branch."
+                ]
             base, source = detect_base(config) if config["refresh"] or config["push"] == "base" else (None, None)
             status, messages = refresh(config, base, source, after_update=after_update) if config["refresh"] else ("current", [])
         finally:
@@ -313,21 +335,24 @@ def sync(config: dict, force: bool = False, after_update: bool = True) -> tuple[
         return status, messages
 
 
-def push_target(config: dict, branch: str, base: str | None) -> tuple[str | None, bool]:
-    """Where HEAD is pushed, and whether that branch is new on origin (pushed with `-u`).
+def push_target(config: dict, branch: str, base: str | None) -> tuple[str | None, bool, str | None]:
+    """Where HEAD is pushed, whether that branch is new on origin (pushed with `-u`), and the base.
 
     `push: "branch"` pushes to the upstream on origin, except an upstream named like the base while the
     branch is not the base (a branch cut from `origin/main` tracks it by default): that is no upstream.
+    An upstream named unlike the branch is pushed to only once the base is known and differs from it.
     With no upstream, `setUpstream` pushes to `origin/<branch>`, never the base or a protected branch."""
     if config["push"] == "base":
-        return base, False
-    upstream = out("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}")
-    target = upstream[len(REMOTE) + 1:] if upstream.startswith(REMOTE + "/") else None
-    if target and not (base and target == base and branch != base):
-        return target, False
+        return base, False, base
+    upstream = upstream_branch(branch)
+    if upstream == branch:
+        return upstream, False, base
+    base = base or detect_base(config)[0]
+    if upstream and base != upstream:
+        return (upstream if base else None), False, base
     if config["setUpstream"] and branch != base and branch not in config["protectedBranches"]:
-        return branch, True
-    return None, False
+        return branch, True, base
+    return None, False, base
 
 
 def unpublished() -> int:
@@ -342,11 +367,16 @@ def push(config: dict, base: str | None, source: str | None, after_update: bool 
     branch = current_branch()
     if not branch:
         return "skipped", []
-    if config["push"] == "branch" and config["setUpstream"] and not base:
-        base = detect_base(config)[0]
-    target, new = push_target(config, branch, base)
+    target, new, base = push_target(config, branch, base)
+    upstream = upstream_branch(branch)
+    if not target and not base and upstream and ahead(upstream):
+        return "skipped", [
+            f"Commits on `{branch}` were NOT pushed: it tracks `{REMOTE}/{upstream}`, which may be the branch "
+            "it merges into, and the hook found no base to tell (no `sync.base` in .claude/git.json, no "
+            "open PR). Set `sync.base`, or push the branch to its own name (`git push -u origin HEAD`)."
+        ]
     if not target:
-        return "skipped", []  # no base, or a branch with no upstream on origin: nothing to push to
+        return "skipped", []  # a branch with no upstream on origin, or one tracking the base: nothing to push to
     if new:
         return push_new(branch)
     messages: list[str] = []
@@ -681,8 +711,8 @@ def unpushed(config: dict) -> bool:
     branch = current_branch()
     if not config["push"] or not branch:
         return False
-    base = detect_base(config)[0] if config["push"] == "base" or config["setUpstream"] else config["base"]
-    target, new = push_target(config, branch, base)
+    base = detect_base(config)[0] if config["push"] == "base" else config["base"]
+    target, new, _ = push_target(config, branch, base)
     if new:
         return unpublished() > 0
     return bool(target) and ahead(target) > 0
