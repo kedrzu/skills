@@ -22,12 +22,14 @@ base (merge, conflict-free only) and never pushes.
 | `strategy` | `"merge"` \| `"rebase"` | `"merge"` | How the base is integrated. `rebase` runs `git rebase --autostash` (rewrites local commits; do not use on branches others share). |
 | `interval` | number >= 0 | `5` | Minutes between refreshes. `0` refreshes on every prompt. |
 | `afterUpdate` | array | none | Commands run after a refresh that brought in changes (below). |
-| `push` | `false` \| `"branch"` \| `"base"` | `false` | `"branch"` pushes HEAD to the branch's own upstream on `origin`; `"base"` pushes HEAD to the base branch (the base is refreshed first). Never forced, never to a branch in `protectedBranches`. A rejected push integrates the target and retries once. |
+| `push` | `false` \| `"branch"` \| `"base"` | `false` | `"branch"` pushes HEAD to the branch's own upstream on `origin`; `"base"` pushes HEAD to the base branch (the base is refreshed first). Never forced, never to a branch in `protectedBranches`. A rejected push integrates the target and retries once. With `"branch"`, an upstream named like the base while the branch is not the base (a branch cut from `origin/main` tracks it by default) counts as no upstream. |
+| `setUpstream` | boolean | `false` | With `push: "branch"`, a branch with no upstream is pushed to `origin/<its name>` and starts tracking it, once it has commits no branch on `origin` has. Never the base, never a branch in `protectedBranches`. A rejected first push is reported, not merged. |
 | `commitReminder` | number >= 0 | off | At Stop, if files have uncommitted changes older than this many minutes, block once and ask the agent to commit them. Also reports leftovers at session start. |
 | `autosave` | object | off | At session end, commit files left uncommitted for `idle` minutes (only those files). `{}` turns it on with defaults. |
 | `autosave.idle` | number >= 0 | `5` | Minutes a file must be untouched before autosave takes it. |
 | `autosave.message` | string | `"Autosave at session end: {files}"` | Commit message; `{files}` becomes the first five paths. |
 | `askIdentity` | boolean | `false` | At session start, if git has no `user.name` / `user.email`, tell the agent to ask the user for them and set them globally. |
+| `worktree` | object | none | `sync` keys that replace the ones above when the hook runs in a linked worktree (`git worktree add`), not in the clone's main checkout. Shallow: an `autosave` here replaces the whole object. |
 
 `afterUpdate` items: `{ "run": "<shell command>", "when": ["<glob>", …], "timeout": <seconds> }`.
 
@@ -91,3 +93,19 @@ After a refresh that changes the lockfile or `package.json`, it installs, then b
 ```
 
 The branch is always `main`'s own checkout kept current; at the end of a turn, unpushed commits go to `origin/main`. Files left uncommitted for 10 minutes make Stop ask the agent to commit; at session end, files idle for 5 minutes are committed automatically and pushed. A new user is asked for their name and email once. Note that `base` equals the branch here, so with `strategy: "rebase"` local commits are replayed onto `origin/main`.
+
+## Example: main checkout to main, worktrees as pull requests
+
+```json
+{
+  "sync": {
+    "base": "main",
+    "strategy": "rebase",
+    "push": "base",
+    "autosave": { "idle": 5 },
+    "worktree": { "strategy": "merge", "push": "branch", "setUpstream": true }
+  }
+}
+```
+
+The main checkout works as in the example above. In a linked worktree (a Paseo workspace, for example) the branch gets new commits of `origin/main` by a merge, never a rebase, and its own commits, autosave included, go to `origin/<branch>`, created at the first push; nothing goes to `main` until the branch's PR lands.

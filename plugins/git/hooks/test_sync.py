@@ -25,7 +25,9 @@ def pr(base: str, number: int = 7, state: str = "OPEN") -> str:
 OPENSPACE = {"sync": {
     "base": "main", "strategy": "rebase", "interval": 2, "push": "base", "commitReminder": 20,
     "autosave": {"idle": 5, "message": "Autosave at session end: {files}"}, "askIdentity": True,
+    "worktree": {"strategy": "merge", "push": "branch", "setUpstream": True},
 }}
+WITHOUT_WORKTREE_KEY = {"sync": {k: v for k, v in OPENSPACE["sync"].items() if k != "worktree"}}
 
 
 class SyncTestCase(unittest.TestCase):
@@ -551,9 +553,10 @@ class OpenSpaceTest(SyncTestCase):
         self.assertIn("still open", self.hook(self.me, "prompt"))
         self.assertIn("still open", self.hook(self.me))
 
-    def test_worktree_on_its_own_branch_pushes_to_main(self):
+    def test_worktree_without_the_worktree_key_pushes_to_the_base(self):
         worktree = os.path.join(self.tmp.name, "wt")
         sh(self.me, "git", "worktree", "add", "--quiet", "-b", "paseo-task", worktree)
+        self.write(worktree, ".claude/git.json", json.dumps(WITHOUT_WORKTREE_KEY))
         self.write(worktree, "from-worktree.md", "x\n")
         self.commit(worktree, "From worktree")
         self.assertIsNone(self.output(worktree, "stop"))
@@ -618,6 +621,76 @@ class OpenSpaceTest(SyncTestCase):
         self.assertEqual(sh(self.me, "git", "show", "--name-only", "--format=", "origin/main"), "sketch.md")
 
 
+class OpenSpaceWorktreeTest(SyncTestCase):
+    """OpenSpace's config in a linked worktree: merge main in, push only to the branch's own copy."""
+
+    def setUp(self):
+        super().setUp()
+        self.partner_pushes(".claude/git.json", json.dumps(OPENSPACE), "Configure sync")
+        sh(self.me, "git", "pull", "--quiet", "origin", "main")
+        self.wt = os.path.join(self.tmp.name, "wt")
+        sh(self.me, "git", "worktree", "add", "--quiet", "--no-track", "-b", "paseo-task", self.wt, "origin/main")
+
+    def own_commit(self, name: str = "own.md") -> str:
+        self.write(self.wt, name, "own work\n")
+        self.commit(self.wt, f"Own {name}")
+        return self.head(self.wt)
+
+    def test_no_event_pushes_to_main(self):
+        main = self.remote_head("main")
+        self.own_commit()
+        self.hook(self.wt, "session-start")
+        os.remove(os.path.join(self.git_dir(self.wt), "claude-git-sync-last"))
+        self.hook(self.wt, "prompt")
+        self.output(self.wt, "stop")
+        self.make_stale(self.wt, "idle.md")
+        self.output(self.wt, "session-end")
+        self.assertEqual(self.remote_head("main"), main)
+
+    def test_branch_tracking_main_is_never_pushed_to_main(self):
+        sh(self.me, "git", "worktree", "add", "--quiet", "--track", "-b", "tracking", os.path.join(self.tmp.name, "wt2"), "origin/main")
+        wt2 = os.path.join(self.tmp.name, "wt2")
+        main = self.remote_head("main")
+        self.write(wt2, "own.md", "own\n")
+        self.commit(wt2, "Own on tracking")
+        self.assertIsNone(self.output(wt2, "stop"))
+        self.assertEqual(self.remote_head("main"), main)
+        self.assertEqual(self.remote_head("tracking"), self.head(wt2))
+        self.assertEqual(sh(wt2, "git", "rev-parse", "--abbrev-ref", "@{upstream}"), "origin/tracking")
+
+    def test_refresh_merges_main_in_and_keeps_own_commits(self):
+        own = self.own_commit()
+        self.partner_pushes("plan.md", "# Plan\n", "Add plan")
+        self.assertIn("refreshed from its base `origin/main`", self.hook(self.wt))
+        self.assertEqual(sh(self.wt, "git", "symbolic-ref", "--short", "HEAD"), "paseo-task")
+        self.assertTrue(self.exists(self.wt, "plan.md"))
+        self.assertEqual(len(sh(self.wt, "git", "log", "-1", "--format=%P").split()), 2)
+        self.assertEqual(sh(self.wt, "git", "merge-base", "--is-ancestor", own, "HEAD"), "")
+
+    def test_stop_creates_the_branch_on_origin_and_tracks_it(self):
+        self.assertIsNone(self.output(self.wt, "stop"))
+        self.assertEqual(self.remote_head("paseo-task"), "")  # nothing of its own yet: nothing pushed
+        self.own_commit()
+        self.assertIsNone(self.output(self.wt, "stop"))
+        self.assertEqual(self.remote_head("paseo-task"), self.head(self.wt))
+        self.assertEqual(sh(self.wt, "git", "rev-parse", "--abbrev-ref", "@{upstream}"), "origin/paseo-task")
+        self.own_commit("second.md")
+        self.assertIsNone(self.output(self.wt, "stop"))
+        self.assertEqual(self.remote_head("paseo-task"), self.head(self.wt))
+
+    def test_session_end_autosave_is_pushed_to_the_branch(self):
+        self.make_stale(self.wt, "sketch.md", "sketch\n")
+        self.assertIsNone(self.output(self.wt, "session-end"))
+        self.assertEqual(self.remote_head("paseo-task"), self.head(self.wt))
+        self.assertEqual(self.remote_log("paseo-task")[0], "Autosave at session end: sketch.md")
+
+    def test_main_checkout_ignores_the_worktree_key(self):
+        self.write(self.me, "from-main.md", "x\n")
+        self.commit(self.me, "From main checkout")
+        self.assertIsNone(self.output(self.me, "stop"))
+        self.assertEqual(self.remote_log()[0], "From main checkout")
+
+
 class OptInTest(SyncTestCase):
     def test_without_config_stop_and_session_end_do_nothing(self):
         self.on_feature()
@@ -663,6 +736,26 @@ class OptInTest(SyncTestCase):
         self.assertTrue(self.exists(self.me, "partner.md"))
         self.assertEqual(len(sh(self.me, "git", "log", "-1", "--format=%P").split()), 2)  # merged, not rebased
         self.assertIn("refreshed from its upstream `origin/feature`", self.hook(self.me, "prompt"))
+
+    def test_set_upstream_never_pushes_the_base_or_a_protected_branch(self):
+        self.configure({"protectedBranches": ["release"], "sync": {"base": "main", "push": "branch", "setUpstream": True}})
+        sh(self.me, "git", "branch", "--unset-upstream")
+        main = self.remote_head("main")
+        self.assertIsNone(self.output(self.me, "stop"))  # on main, the base, with no upstream
+        self.assertEqual(self.remote_head("main"), main)
+        self.on_feature("release")
+        self.assertIsNone(self.output(self.me, "stop"))
+        self.assertEqual(self.remote_head("release"), "")
+
+    def test_upstream_named_like_the_base_is_not_pushed_to(self):
+        sh(self.me, "git", "checkout", "--quiet", "--track", "-b", "feature", "origin/main")
+        self.write(self.me, "feature.md", "own\n")
+        self.commit(self.me, "Own work on feature")
+        main = self.remote_head("main")
+        self.configure({"sync": {"base": "main", "push": "branch"}})
+        self.assertIsNone(self.output(self.me, "stop"))
+        self.assertEqual(self.remote_head("main"), main)
+        self.assertEqual(self.remote_head("feature"), "")
 
     def test_push_is_refused_to_a_protected_branch(self):
         for push in ("branch", "base"):
