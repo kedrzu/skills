@@ -2,6 +2,7 @@
 name: update-packages
 description: Update every package in the repository in verified batches, and surface dependencies that were deprecated, renamed or abandoned.
 disable-model-invocation: true
+argument-hint: "[--land]"
 ---
 
 # Update Packages
@@ -13,6 +14,10 @@ abandoned, which no version check will show you.
 The run is unattended: it fires from a schedule, works for hours or days, and leaves behind two
 artefacts a human reads — the PR and the tracker issue. Decide without asking; whatever needs the
 owner goes into the run report.
+
+Started with **`--land`**, the run also merges its own PR (Phase 8): the argument is the owner's
+standing request to land, which `git-workflow` never acts without. Without it the run ends at a
+ready PR.
 
 Announce when you start: "Updating packages — verifying baseline first, then batching by ecosystem."
 
@@ -284,15 +289,34 @@ manifests.
 
 Then write the run report — ONCE, at the end, after `git-workflow` **publish** has taken the PR out of
 draft — and send the same report everywhere **publish** puts the PR description and the tracker
-comment, replacing a pre-run inventory in the PR body. Send a short chat summary in the owner's
-language: the headline, every dependency waiting for his decision, any manual action, links to the PR
-and the tracker issue.
+comment, replacing a pre-run inventory in the PR body. End the run — after Phase 8 when it lands —
+with a short chat summary in the owner's language: the headline, whether it landed, every dependency
+waiting for his decision, any manual action, links to the PR and the tracker issue.
 
 Derive the report from git, never from memory — the early batches of a multi-day run are long out of
 context. Every line of the final `bun outdated -r` appears in it with a reason; a package never
 attempted is a skip too. Every catalogue entry gets exactly one line under **Outside the package
 manager**. Commands, section order and a worked example:
 `${CLAUDE_PLUGIN_ROOT}/skills/update-packages/references/run-report.md`.
+
+### Phase 8 — Land (`--land` only)
+
+Merge the PR through `git-workflow` **land**, which knows how this repository lands: its CI, merge
+method and deploy. Land once CI is green, or right away in a repository without CI, where every batch
+already passed the full `verify`. Fix a red CI like a red batch; one you cannot fix leaves the PR
+open, and the chat summary says why.
+
+Once it has landed, in a Paseo workspace (`$PASEO_WORKSPACE_ID` is set), archive the workspace:
+nothing in it is left for the owner. Archiving from inside the turn kills the agent before its
+final message is recorded, and that message is the owner's push notification, so arm the archive
+to fire when the turn ends, as the last tool call before the summary:
+
+```bash
+nohup sh -c '"$PASEO_CLI" wait "$PASEO_AGENT_ID" && "$PASEO_CLI" workspace archive "$PASEO_WORKSPACE_ID"' >/dev/null 2>&1 &
+```
+
+Paseo's archive keeps a worktree with uncommitted changes. A run that did not land keeps its
+workspace: that is where the owner picks it up.
 
 ## References
 
