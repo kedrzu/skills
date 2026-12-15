@@ -5,7 +5,8 @@ forget; a guard here is a `PreToolUse` hook that refuses the action outright and
 error the agent can act on (exit code 2, the reason on stderr, which Claude Code feeds back
 to the model). Each guard says what was blocked, why, and what to do instead.
 
-The plugin ships hooks only. Installing it enables every guard; there is nothing to configure.
+The plugin ships hooks only. Installing it enables every guard; the only setting is the switch of
+the Paseo worktrees guard (below).
 
 ```bash
 claude plugin install guardrails@kedrzu-skills
@@ -124,10 +125,40 @@ field), a credential other than `BWS_ACCESS_TOKEN`, and a shell under `secrets r
 its script from a heredoc (`secrets run -- bash <<EOF`). Unparseable commands are allowed with a
 warning, as above.
 
+### No worktree behind Paseo's back — `hooks/block_paseo_worktrees.py`
+
+**Blocks**, in a session Paseo runs: `git worktree add`, found wherever the guards above find their
+calls (`shellparse.walk()`) and behind git's global options (`git -C dir`, `git -c k=v`,
+`--git-dir`/`--work-tree`); Claude Code's `EnterWorktree` tool when it creates a worktree (`name` or
+no input); an `Agent` call with `isolation: "worktree"`. One script registered under three
+`PreToolUse` matchers: `Bash`, `EnterWorktree`, `Agent`.
+
+**Allows** `git worktree list|remove|prune|move|lock`, `EnterWorktree` with `path` (it only switches
+into a worktree that already exists), an `Agent` call without isolation or with `"remote"`, text
+that only mentions `git worktree add` (`echo`, `grep`, commit messages), and everything outside Paseo.
+
+**Why.** A worktree created that way lands in some folder next to the user's projects, outside
+Paseo's worktrees, and never becomes a Paseo workspace: the work is invisible in Paseo.
+
+**The fix the agent is told:** create it through Paseo — `mcp__paseo__create_workspace` with
+`isolation: "worktree"`, then `mcp__paseo__create_agent` with its `workspaceId` to run an agent there;
+without the MCP tools, `paseo worktree create --mode branch-off --new-branch <name>` or
+`paseo run --new-workspace worktree`. The message does not say how to turn the guard off.
+
+**Option.** Active only when `PASEO_AGENT_ID` is set, which Paseo does for every agent it starts.
+Turn it off with the `paseo_worktrees` row in `/config` (the plugin's `userConfig`, on by default).
+The guard reads it as `CLAUDE_PLUGIN_OPTION_PASEO_WORKTREES`: `false`, `0`, `off` or `no` turn it
+off, anything else, unset included, keeps it on.
+
+**Limits.** A subagent whose definition sets `isolation: worktree` in its frontmatter is out of
+reach (the `Agent` call does not show it), and so is `claude --worktree` started by the user, a git
+alias, and a script file that runs `git worktree add`. Unparseable commands are allowed with a
+warning.
+
 ## Layout
 
 ```
-hooks/hooks.json               # one PreToolUse entry per guard
+hooks/hooks.json               # the PreToolUse entries, one per guard and tool matcher
 hooks/guard.py                 # shared runner: hook input in, exit code out, fail open
 hooks/shellparse.py            # shared shell lexer and walker: every command a line runs, with its cwd
 hooks/<guard>.py               # one guard per script
@@ -138,7 +169,8 @@ hooks/test_<guard>.py          # its tests: JSON in on stdin, exit code out
 
 1. Write `hooks/<guard>.py` with a `check(command, cwd)` that returns the reason to refuse, or
    `None`, and a `main()` that returns `run_guard(check, <seconds>, "<what it checks>")` from
-   `guard.py`. A Bash guard is a visitor passed to `shellparse.walk()`, which calls it on every
+   `guard.py` — or, for a guard on another tool, `run_tool_guard`, whose `check(data)` gets the whole
+   hook input. A Bash guard is a visitor passed to `shellparse.walk()`, which calls it on every
    command the line would run (through wrappers, package runners and nested shells) with its cwd
    and the parsed `Command` (stdin, redirects, the command piped into it). Import both after
    putting the script's directory on `sys.path`, as `block_inline_eval.py` does — `python3 -I`
