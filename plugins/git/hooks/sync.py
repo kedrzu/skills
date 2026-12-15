@@ -125,7 +125,7 @@ def autosave_config(value: object) -> dict | None:
 
 def linked_worktree() -> bool:
     """A worktree added with `git worktree add`, not the clone's main checkout (nor a submodule)."""
-    own, common = out("rev-parse", "--absolute-git-dir"), out("rev-parse", "--path-format=absolute", "--git-common-dir")
+    own, common = git_dir(), out("rev-parse", "--path-format=absolute", "--git-common-dir")
     return bool(own and common) and os.path.realpath(own) != os.path.realpath(common)
 
 
