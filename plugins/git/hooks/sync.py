@@ -11,8 +11,11 @@ the project's after-update commands, and tell the agent what happened. Anything 
 
 With no `.claude/git.json` this is the only behaviour, and it never pushes, never rebases and never
 commits anything but the merge itself. Opt-in keys add the rest: `push` (to the branch's upstream or
-straight to the base, never forced, never to a protected branch), `commitReminder` (Stop asks the agent
-to commit old uncommitted work), `autosave` (SessionEnd commits idle files) and `askIdentity`.
+straight to the base, never forced, never to a protected branch; `setUpstream` gives a branch with no
+upstream its own on the first push), `commitReminder` (Stop asks the agent to commit old uncommitted
+work), `autosave` (SessionEnd commits idle files) and `askIdentity`. In a linked worktree the keys of
+`sync.worktree` replace the others, so a worktree can be a branch that lands as a PR while the main
+checkout pushes straight to the base.
 Never fails a session: on any error the hook exits 0.
 """
 
@@ -34,7 +37,7 @@ GH_TIMEOUT = 5
 AFTER_UPDATE_TIMEOUT, AFTER_UPDATE_TIMEOUT_CAP = 300, 480  # seconds; the hook itself gets 600
 DEFAULTS = {
     "refresh": True, "base": None, "strategy": "merge", "interval": 5,
-    "push": False, "commitReminder": None, "askIdentity": False,
+    "push": False, "setUpstream": False, "commitReminder": None, "askIdentity": False,
 }
 AUTOSAVE_DEFAULTS = {"idle": 5, "message": "Autosave at session end: {files}"}
 AUTOSAVE_LISTED = 5
@@ -88,6 +91,8 @@ def load_config() -> dict:
         data = {}
     sync = data.get("sync") if isinstance(data, dict) else None
     sync = sync if isinstance(sync, dict) else {}
+    if isinstance(sync.get("worktree"), dict) and linked_worktree():
+        sync = {**sync, **{k: v for k, v in sync["worktree"].items() if k != "worktree"}}
 
     def pick(key: str, valid) -> object:
         return sync[key] if key in sync and valid(sync[key]) else DEFAULTS[key]
@@ -99,6 +104,7 @@ def load_config() -> dict:
         "interval": pick("interval", lambda v: is_number(v) and v >= 0),
         "afterUpdate": after_update_config(sync.get("afterUpdate")),
         "push": pick("push", lambda v: v in (False, "branch", "base")),
+        "setUpstream": pick("setUpstream", lambda v: isinstance(v, bool)),
         "commitReminder": pick("commitReminder", lambda v: is_number(v) and v >= 0),
         "autosave": autosave_config(sync.get("autosave")),
         "askIdentity": pick("askIdentity", lambda v: isinstance(v, bool)),
@@ -115,6 +121,12 @@ def autosave_config(value: object) -> dict | None:
         "idle": idle if is_number(idle) and idle >= 0 else AUTOSAVE_DEFAULTS["idle"],
         "message": message if isinstance(message, str) and message.strip() else AUTOSAVE_DEFAULTS["message"],
     }
+
+
+def linked_worktree() -> bool:
+    """A worktree added with `git worktree add`, not the clone's main checkout (nor a submodule)."""
+    own, common = git_dir(), out("rev-parse", "--path-format=absolute", "--git-common-dir")
+    return bool(own and common) and os.path.realpath(own) != os.path.realpath(common)
 
 
 def opted_in(config: dict) -> bool:
@@ -181,6 +193,19 @@ def stale_files(age: float) -> list[str]:
 
 def current_branch() -> str:
     return out("symbolic-ref", "--quiet", "--short", "HEAD")
+
+
+def upstream_branch(branch: str) -> str | None:
+    """The branch on origin that `branch` tracks, read from its config: still known once origin deleted it."""
+    merge = out("config", f"branch.{branch}.merge")
+    if out("config", f"branch.{branch}.remote") != REMOTE or not merge.startswith("refs/heads/"):
+        return None
+    return merge[len("refs/heads/"):]
+
+
+def gone(branch: str) -> bool:
+    """`origin/<branch>` no longer exists on origin (False when origin cannot be asked)."""
+    return git("ls-remote", "--exit-code", "--heads", REMOTE, f"refs/heads/{branch}", timeout=20).returncode == 2
 
 
 def ahead(target: str) -> int:
@@ -288,6 +313,15 @@ def sync(config: dict, force: bool = False, after_update: bool = True) -> tuple[
         if not held or in_progress() or not (force or due(config["interval"])):
             return "skipped", []
         try:
+            branch = current_branch()
+            upstream = upstream_branch(branch) if config["push"] == "branch" and branch else None
+            if upstream and gone(upstream):
+                return "landed", [
+                    f"`{REMOTE}/{upstream}`, which `{branch}` pushes to, no longer exists on {REMOTE} (merged or "
+                    "deleted): nothing was refreshed or pushed. If its pull request was merged, the work on "
+                    f"`{branch}` has landed and this worktree is done; commits made on it now reach nobody, so "
+                    "start new work on a new branch."
+                ]
             base, source = detect_base(config) if config["refresh"] or config["push"] == "base" else (None, None)
             status, messages = refresh(config, base, source, after_update=after_update) if config["refresh"] else ("current", [])
         finally:
@@ -301,6 +335,31 @@ def sync(config: dict, force: bool = False, after_update: bool = True) -> tuple[
         return status, messages
 
 
+def push_target(config: dict, branch: str, base: str | None) -> tuple[str | None, bool, str | None]:
+    """Where HEAD is pushed, whether that branch is new on origin (pushed with `-u`), and the base.
+
+    `push: "branch"` pushes to the upstream on origin, except an upstream named like the base while the
+    branch is not the base (a branch cut from `origin/main` tracks it by default): that is no upstream.
+    An upstream named unlike the branch is pushed to only once the base is known and differs from it.
+    With no upstream, `setUpstream` pushes to `origin/<branch>`, never the base or a protected branch."""
+    if config["push"] == "base":
+        return base, False, base
+    upstream = upstream_branch(branch)
+    if upstream == branch:
+        return upstream, False, base
+    base = base or detect_base(config)[0]
+    if upstream and base != upstream:
+        return (upstream if base else None), False, base
+    if config["setUpstream"] and branch != base and branch not in config["protectedBranches"]:
+        return branch, True, base
+    return None, False, base
+
+
+def unpublished() -> int:
+    """Commits on HEAD that no branch on origin has."""
+    return int(out("rev-list", "--count", "HEAD", "--not", f"--remotes={REMOTE}") or 0)
+
+
 def push(config: dict, base: str | None, source: str | None, after_update: bool = True) -> tuple[str, list[str]]:
     """Push HEAD to its target when it has unpushed commits, never forced.
 
@@ -308,13 +367,18 @@ def push(config: dict, base: str | None, source: str | None, after_update: bool 
     branch = current_branch()
     if not branch:
         return "skipped", []
-    if config["push"] == "base":
-        target = base
-    else:
-        upstream = out("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}")
-        target = upstream[len(REMOTE) + 1:] if upstream.startswith(REMOTE + "/") else None
+    target, new, base = push_target(config, branch, base)
+    upstream = upstream_branch(branch)
+    if not target and not base and upstream and ahead(upstream):
+        return "skipped", [
+            f"Commits on `{branch}` were NOT pushed: it tracks `{REMOTE}/{upstream}`, which may be the branch "
+            "it merges into, and the hook found no base to tell (no `sync.base` in .claude/git.json, no "
+            "open PR). Set `sync.base`, or push the branch to its own name (`git push -u origin HEAD`)."
+        ]
     if not target:
-        return "skipped", []  # no base, or a branch with no upstream on origin: nothing to push to
+        return "skipped", []  # a branch with no upstream on origin, or one tracking the base: nothing to push to
+    if new:
+        return push_new(branch)
     messages: list[str] = []
     for attempt in range(2):
         if not ahead(target):
@@ -353,6 +417,26 @@ def push(config: dict, base: str | None, source: str | None, after_update: bool 
             ]
     return "rejected", messages + [
         f"The push of `{branch}` to `{REMOTE}/{target}` was rejected twice; the next sync retries."
+    ]
+
+
+def push_new(branch: str) -> tuple[str, list[str]]:
+    """The first push of a branch with no upstream: create `origin/<branch>` and track it."""
+    if not unpublished():
+        return "pushed", []  # nothing of its own yet
+    result = git("push", "--quiet", "-u", REMOTE, f"HEAD:refs/heads/{branch}", timeout=60)
+    if result.returncode == 0:
+        return "pushed", []
+    if "rejected" in result.stderr or "fetch first" in result.stderr:
+        return "rejected", [
+            f"Commits on `{branch}` were NOT pushed: `{REMOTE}/{branch}` already exists with commits this "
+            "branch lacks, and this branch does not track it, so the hook does not merge it. Look at what "
+            "it is; push the branch under another name (`git branch -m`) or integrate it yourself."
+        ]
+    return "failed", [
+        f"Could not push the committed changes to `{REMOTE}/{branch}` ({first_line(result.stderr)}). "
+        "They are safe locally and the next sync retries. If it keeps failing, tell the user "
+        "plainly (for example that their GitHub login may have expired)."
     ]
 
 
@@ -624,13 +708,13 @@ def prompt(_data: dict, config: dict) -> None:
 
 def unpushed(config: dict) -> bool:
     """HEAD has commits its push target lacks (a cheap check: no fetch)."""
-    if not config["push"] or not current_branch():
+    branch = current_branch()
+    if not config["push"] or not branch:
         return False
-    if config["push"] == "base":
-        target = detect_base(config)[0]
-    else:
-        upstream = out("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}")
-        target = upstream[len(REMOTE) + 1:] if upstream.startswith(REMOTE + "/") else None
+    base = detect_base(config)[0] if config["push"] == "base" else config["base"]
+    target, new, _ = push_target(config, branch, base)
+    if new:
+        return unpublished() > 0
     return bool(target) and ahead(target) > 0
 
 
