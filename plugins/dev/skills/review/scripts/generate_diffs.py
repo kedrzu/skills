@@ -95,21 +95,29 @@ class DiffSet:
 
 
 def changed_files(*args, cwd=None, what):
-    """`--name-only -z` as a list. -z is also what keeps non-ASCII paths intact:
-    with core.quotePath on (the default) git C-quotes them, and feeding that back
-    as a pathspec matches nothing — the file would leave the review with no error
-    anywhere."""
-    result = git("diff", "-z", "--name-only", *args, cwd=cwd)
+    """Every changed path, mapped to the path it was renamed from (None when it was
+    not). -z is also what keeps non-ASCII paths intact: with core.quotePath on (the
+    default) git C-quotes them, and feeding that back as a pathspec matches nothing —
+    the file would leave the review with no error anywhere."""
+    result = git("diff", "-z", "--name-status", "-M", *args, cwd=cwd)
     if result.returncode:
         fail(f"ERROR: could not list the files changed {what}.", result.stderr.rstrip())
-    return [name for name in result.stdout.split("\0") if name]
+    files = {}
+    fields = iter(result.stdout.split("\0"))
+    for status in fields:
+        if status:
+            old_path = next(fields) if status.startswith("R") else None
+            files[next(fields)] = old_path
+    return files
 
 
-def file_diff(rev_range, path, cwd=None):
-    """One file's patch. quotePath off so the `+++ b/…` header inside the patch
-    reads as the same path the manifest carries — that path is what a finding is
-    posted against."""
-    result = git("-c", "core.quotePath=false", "diff", rev_range, "--", path, cwd=cwd)
+def file_diff(rev_range, path, old_path, cwd=None):
+    """One file's patch. A rename needs both of its paths: limited to the new one,
+    git cannot see where the file came from and renders it as added whole. quotePath
+    off so the `+++ b/…` header inside the patch reads as the same path the manifest
+    carries — that path is what a finding is posted against."""
+    paths = [old_path, path] if old_path else [path]
+    result = git("-c", "core.quotePath=false", "diff", "-M", rev_range, "--", *paths, cwd=cwd)
     if result.returncode:
         fail(f"ERROR: could not diff {path} over {rev_range}.", result.stderr.rstrip())
     return result.stdout
@@ -196,10 +204,10 @@ def add_submodule_diffs(diff_set, sm_path, merge_base, head_rev, empty_tree):
 
     sm_files = changed_files(rev_range, cwd=sm_path, what=f"in submodule {sm_path} over {rev_range}")
     skipped = generated_paths(sm_files, sm_new, cwd=sm_path)
-    for sm_file in sm_files:
+    for sm_file, old_path in sm_files.items():
         if sm_file in skipped:
             continue
-        content = file_diff(rev_range, sm_file, cwd=sm_path)
+        content = file_diff(rev_range, sm_file, old_path, cwd=sm_path)
         if content:
             diff_set.add(f"{sm_path}/{sm_file}", content, label=f"{sm_path}/{sm_file} (submodule: {sm_path})")
 
@@ -244,15 +252,16 @@ def generate_diff_set(out_dir, base, head_rev, submodule_paths, empty_tree):
 
     diff_set = DiffSet(out_dir)
     rev_range = f"{merge_base}...{head_rev}"
-    paths = [
-        path for path in changed_files(rev_range, what=f"between {merge_base} and {head_rev}")
+    paths = {
+        path: old_path
+        for path, old_path in changed_files(rev_range, what=f"between {merge_base} and {head_rev}").items()
         if path not in submodule_paths
-    ]
+    }
     skipped = generated_paths(paths, head_rev)
-    for path in paths:
+    for path, old_path in paths.items():
         if path in skipped:
             continue
-        content = file_diff(rev_range, path)
+        content = file_diff(rev_range, path, old_path)
         if content:
             diff_set.add(path, content)
 
