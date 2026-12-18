@@ -8,13 +8,15 @@
 
 `start` reuses a running browser, so every agent on the machine shares it, each in a tab of its
 own (agent-browser --pin-tab). It never prints the endpoint: whoever has it drives the browser and
-its logged-in sessions. The VPN login comes from FLANEUR_VPN_USER / FLANEUR_VPN_PASSWORD in the
+its logged-in sessions. Nobody can tell when the last agent is done, so flaneur stops itself after
+IDLE_MINUTES without a command; the next `start` brings it back with the same profile. The VPN login comes from FLANEUR_VPN_USER / FLANEUR_VPN_PASSWORD in the
 environment only: the project's own secret store puts it there for this one command.
 """
 
 from __future__ import annotations
 
 import argparse
+import fcntl
 import os
 import re
 import signal
@@ -23,7 +25,9 @@ import sys
 import time
 from pathlib import Path
 
-FLANEUR = "flaneur@0.1.0"
+FLANEUR = "flaneur@latest"
+# Long enough for the user to log in or solve a CAPTCHA, when the agent waits and sends nothing.
+IDLE_MINUTES = 15
 VPN_KEYS = ("FLANEUR_VPN_USER", "FLANEUR_VPN_PASSWORD")
 
 
@@ -95,6 +99,14 @@ def stop_pid(pid: int) -> None:
 
 def start(args: argparse.Namespace) -> int:
     inst = Instance(key_for(args.vpn))
+    inst.dir.mkdir(parents=True, exist_ok=True)
+    # Agents sharing a browser that stopped restart it at the same moment: one starts it, the others reuse it.
+    with open(inst.dir / "lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return start_locked(args, inst)
+
+
+def start_locked(args: argparse.Namespace, inst: Instance) -> int:
     if inst.running():
         print(f"flaneur ({inst.key}) is already running; pass --cdp \"$(flaneur-ctl endpoint{vpn_flag(args.vpn)})\"")
         return 0
@@ -102,12 +114,12 @@ def start(args: argparse.Namespace) -> int:
     if stale:
         stop_pid(stale)
     inst.clear()
-    inst.dir.mkdir(parents=True, exist_ok=True)
 
     env = dict(os.environ)
     cmd = os.environ.get("FLANEUR_CTL_COMMAND", f"npx -y {FLANEUR}").split()
+    cmd += ["--idle-timeout", str(IDLE_MINUTES)]
     if args.chrome_for_testing:
-        cmd.append("--chrome-for-testing")
+        cmd += ["--chrome", "testing"]
     if args.vpn:
         if not args.vpn_provider:
             print("--vpn needs --vpn-provider (gluetun's provider name, e.g. \"private internet access\")", file=sys.stderr)

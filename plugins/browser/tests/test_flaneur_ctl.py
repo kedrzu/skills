@@ -52,6 +52,16 @@ class FlaneurCtlTest(unittest.TestCase):
         self.assertEqual(self.log.read_text().count("user="), 1)
         self.assertTrue(self.ctl("endpoint").stdout.startswith("ws://127.0.0.1:1/secret-"))
 
+    def test_the_browser_stops_itself_when_idle(self):
+        self.ctl("start", "--chrome-for-testing")
+        self.assertIn("--idle-timeout 15 --chrome testing", self.log.read_text())
+
+    def test_agents_starting_at_once_share_one_browser(self):
+        starts = [subprocess.Popen([sys.executable, str(CTL), "start"], env=self.env,
+                                   stdout=subprocess.DEVNULL) for _ in range(5)]
+        self.assertEqual([p.wait(timeout=30) for p in starts], [0] * 5)
+        self.assertEqual(self.log.read_text().count("user="), 1)
+
     def test_stop_ends_the_browser(self):
         self.ctl("start")
         self.assertIn("stopped", self.ctl("stop").stdout)

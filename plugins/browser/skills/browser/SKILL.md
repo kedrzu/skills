@@ -62,9 +62,21 @@ or your role, such as `flights`, when you are one of several subagents) and pass
   one, ask the user to log in in the window.
 - **No console, no page globals.** `eval` runs in an isolated world (DOM yes, page variables no),
   and console messages never reach you. That is by design, not a fault.
-- **Never headless**, never `--no-pace`. Leave the browser running when you finish (other agents
-  use it); close only your tab with `agent-browser --session "$S" --cdp "$(flaneur-ctl endpoint)" close`.
+- **Never headless**, never `--no-pace`.
+- **When you finish, close your tab, then your session** (`close` alone leaves the tab open):
+
+  ```bash
+  agent-browser --session "$S" --cdp "$(flaneur-ctl endpoint)" --pin-tab tab close   # each tab you opened
+  agent-browser --session "$S" --cdp "$(flaneur-ctl endpoint)" close
+  ```
+
+  Leave the browser itself: other agents use it, and it stops after 15 minutes without a command.
   `flaneur-ctl stop` only when the user asks.
+- **"flaneur is not running" in the middle of a task** means it stopped idle: run `flaneur-ctl start`
+  again (safe from several agents at once; a `--vpn` browser needs its full start command). Logins
+  are kept, tabs are not.
+- **`tab_gone`**: your session's tab was closed, by you after an earlier task or with the browser.
+  Run `tab new <url>` instead of `open`.
 - **Another country** (`--vpn`), a missing Chrome, a start that fails: `${CLAUDE_PLUGIN_ROOT}/skills/browser/references/flaneur.md`.
 
 ## The loop
