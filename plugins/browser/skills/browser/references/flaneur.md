@@ -9,7 +9,7 @@ plugin's `bin/`) runs it so that one browser serves every agent on the machine.
 
 | Command | Does |
 |---|---|
-| `flaneur-ctl start [--chrome-for-testing]` | Starts the browser, or reuses the running one. Waits until it is ready (up to 2 min). |
+| `flaneur-ctl start [--chrome-for-testing]` | Starts the browser, or reuses the running one. Waits until it is ready (up to 2 min). It runs the latest flaneur and stops after 15 minutes without a command. |
 | `flaneur-ctl start --vpn "<region>" --vpn-provider "<provider>"` | A separate browser for that region (up to 5 min on the first start). |
 | `flaneur-ctl endpoint [--vpn "<region>"]` | The CDP endpoint — only ever inside `--cdp "$(…)"`. |
 | `flaneur-ctl status` | Which browsers run, with their log files. |
