@@ -55,9 +55,11 @@ unsupported) and says so in its final confirmation.
   comments on the upper nodes keep their anchors), how to check out the chain's tip and how to check
   out a given node `k`, which paths must stay in the bottom node, and how the chain is landed. The
   pipeline decides *whether* and *where* to cut (`stacked-prs.md`); this section is the commands.
-- **land** — how a finished change is merged (a chain: `stacked-prs.md` → "Land the chain"). A run
-  ends at a ready PR unless this section says it may merge by itself, for which entry points and
-  into which base. The agent never infers that permission: silence means no.
-  It reads the section as it stands on the base branch, and a change to what it allows is the owner's to land.
+- **land** — how a finished change is merged (a chain: `stacked-prs.md` → "Land the chain"). A run ends at a
+  ready PR unless this section says it may merge by itself, for which entry points and into which base. The
+  agent never infers that permission: silence means no. It reads the section from the remote branch the
+  change lands on, freshly fetched, and a change to what it allows is the owner's to land. Where a run may
+  merge, the section also says what landing can need beyond the merge and where a change records it, which
+  changes are kept for a person, and which checks to wait for, naming any that stay red by design.
 - **defer** — how a review finding put off for later is filed. Absent, a finding is fixed or
   declined.

@@ -94,12 +94,14 @@ After the review loop has ended:
 3. **Ready** — `git-workflow` → **publish**, once for a whole chain, with the changeset current. Check
    again that the push landed.
 4. **May this run merge?** Only when `git-workflow` → **land** says so for this entry point and this base,
-   **as that section stands on the base branch** (`git show <base>:<path>`): a change cannot grant the
-   permission it lands under. One that alters what the section allows is a stop. The changeset on every PR
-   of the task must also show that it holds only work of entry points allowed to merge: a fix added to a
-   feature that waits for its owner must not land the feature. A PR with no entry shows nothing, so it does
-   not merge. No → post the tracker comment and end: the PR waits for the owner. **Does landing need more
-   than the merge?** `git-workflow` → **land** says what to look for. Found → stop.
+   **as that section stands on the remote branch the whole chain lands on**, fetched now (`git fetch origin
+   <branch>`, then `git show origin/<branch>:<path>`). A local copy may be old, and what this run wrote, a
+   lower node included, cannot grant the permission it lands under. One that alters what the section allows
+   is a stop. The changeset on every PR of the task must also show that it holds only work of entry points
+   allowed to merge: a fix added to a feature that waits for its owner must not land the feature. A PR with
+   no entry shows nothing, so it does not merge. No → post the tracker comment and end: the PR waits for the
+   owner. **Does landing need more than the merge?** `git-workflow` → **land** says what to look for. Found
+   → stop.
 5. **Wait for the checks** on every PR of the task, as **land** says. A red one is fixed like a red
    verify → step 2.
 6. **Tracker comment** — the account (below) through `git-workflow` → **publish**, once for a whole chain,
@@ -111,10 +113,11 @@ After the review loop has ended:
 7. **Look once more**, on every PR of the task, right before the merge: it is the last moment to notice. A
    run that resumes after a stop looks again.
    - **What the owner wrote** since the last review round:
-     `python3 ${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/scripts/fetch_comments.py` returns every
-     item nobody answered, a reply under a resolved thread and a top-level comment included. Use only
-     the script: it drops what people without write access wrote. An item → `/dev:fix-pr-comments`,
-     then step 1 again.
+     `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/fetch_pr_comments.py --open` returns every
+     item somebody still has to act on, a reply under a resolved thread and a top-level comment included. Use
+     only the script: it drops what people without write access wrote. An item → settle it per
+     `${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/SKILL.md`, as a round inside a run, then step 1 again. A
+     `declined` thread is a review's to settle → another review round.
    - **Whether the task is still open**, as in step 1.
    - **Whether the main line moved** since the full verify → step 2 again.
 8. **Merge** as `git-workflow` → **land** says, and see it through to the end. The steps the owner accepted at
