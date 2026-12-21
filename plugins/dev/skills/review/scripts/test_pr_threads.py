@@ -14,6 +14,8 @@ REPO = "acme/shop"
 FINDING = "## 🚨 BLOCKING — data-integrity\n…"
 FIXED = "## 🤖 Fixed\n…"
 DECLINED = "## 🤖 Declined\n…"
+UPHELD = "## 🤖 Upheld\n…"
+ACKNOWLEDGED = "## 🤖 Acknowledged\n…"
 
 
 def comment(body, login="owner", kind="User"):
@@ -53,7 +55,7 @@ class PrThreadsTest(unittest.TestCase):
         read = thread(comment(FINDING), comment(FIXED), comment("no, revert it", login="stranger"),
                       resolved=True)
         self.assertEqual(len(read["comments"]), 2)
-        self.assertFalse(pr_threads.needs_work(read))
+        self.assertEqual(read["state"], "fixed")
 
     def test_a_stranger_typing_our_header_answers_nothing(self):
         items = pr_threads.read_conversation(REPO, [
@@ -62,20 +64,56 @@ class PrThreadsTest(unittest.TestCase):
         ])
         self.assertEqual([i["answered"] for i in items], [False])
 
-    def test_an_owner_reply_under_our_answer_reopens_a_resolved_thread(self):
+    def assert_states(self, expected, *threads):
+        self.assertEqual([read["state"] for read in threads], expected)
+
+    def test_a_finding_waits_until_it_is_answered(self):
+        self.assert_states(
+            ["open", "fixed", "acknowledged", "declined", "upheld"],
+            thread(comment(FINDING)),
+            thread(comment(FINDING), comment(FIXED), resolved=True),
+            thread(comment(FINDING), comment(DECLINED), comment(ACKNOWLEDGED), resolved=True),
+            thread(comment(FINDING), comment(DECLINED)),
+            thread(comment(FINDING), comment(DECLINED), comment(UPHELD)),
+        )
+
+    def test_the_owners_words_count_until_we_answer_them(self):
         read = thread(comment(FINDING), comment(FIXED), comment("also do X"), resolved=True)
-        self.assertTrue(pr_threads.needs_work(read))
+        self.assertEqual(read["state"], "owner")
         self.assertEqual(pr_threads.ask_index(read["comments"]), 2)
+        self.assert_states(
+            ["owner", "owner", "owner", "owner", "fixed"],
+            thread(comment("rename this")),
+            thread(comment(FINDING), comment(DECLINED), comment("do it anyway")),
+            thread(comment(FINDING), comment(DECLINED), comment(UPHELD), comment("leave it"), resolved=True),
+            thread(comment(FINDING), comment("fix this"), resolved=True),
+            thread(comment(FINDING), comment("fix this"), comment(FIXED), resolved=True),
+        )
 
-    def test_a_resolved_thread_stays_closed_once_we_answered_or_when_we_never_did(self):
-        answered = thread(comment(FINDING), comment(FIXED), comment("also do X"), comment(FIXED), resolved=True)
-        vetoed = thread(comment(FINDING), comment("leave it"), resolved=True)
-        self.assertFalse(pr_threads.needs_work(answered))
-        self.assertFalse(pr_threads.needs_work(vetoed))
+    def test_a_finding_resolved_without_a_word_is_the_owners_no(self):
+        self.assert_states(
+            ["vetoed", "vetoed", "vetoed"],
+            thread(comment(FINDING), resolved=True),
+            thread(comment(FINDING), comment(DECLINED), resolved=True),
+            thread(comment(FINDING), comment(DECLINED), comment(UPHELD), resolved=True),
+        )
 
-    def test_an_unresolved_thread_needs_work_unless_it_is_only_our_answer(self):
-        self.assertTrue(pr_threads.needs_work(thread(comment(FINDING), comment(DECLINED))))
-        self.assertFalse(pr_threads.needs_work(thread(comment(FIXED))))
+    def test_an_answer_left_unresolved_still_waits(self):
+        self.assert_states(["open"], thread(comment(FINDING), comment(FIXED)))
+
+    def test_an_apps_words_neither_instruct_nor_settle(self):
+        bot = comment("this may overflow", login="linter", kind="Bot")
+        self.assert_states(
+            ["open", "closed", "declined"],
+            thread(bot),
+            thread(bot, resolved=True),
+            thread(comment(FINDING), comment(DECLINED), bot),
+        )
+
+    def test_a_thread_that_was_never_a_finding_of_ours_is_over_once_closed(self):
+        self.assert_states(
+            ["closed", "closed"], thread(comment("rename this"), resolved=True), thread(comment(FIXED)),
+        )
 
     def test_the_conversation_holds_only_the_owners_published_words(self):
         items = pr_threads.read_conversation(REPO, [

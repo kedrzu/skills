@@ -1,58 +1,111 @@
 #!/usr/bin/env python3
-"""Fetch every review thread of the chain, resolved ones included, and the owner's top-level
-comments, so the review can judge what is new and what was already settled.
+"""Fetch what was written on every PR of the task, each thread with the state it is in.
 
-Each thread carries its id and all its comments in order, marked `ours`, `owner` or `app`:
-a reply is a decision the review has to read, and an unresolved finding of ours that
-carries a decline is one the verifier has to rule on.
+The one read of the threads: a review takes all of them, to know what is settled, and
+whoever answers them, or lands the change, takes `--open`. Two readers would drift apart, and the thread
+one of them missed looks exactly like a thread that does not exist.
 
-Dedup is chain-wide even though publishing is per node: the same finding raised on a
-lower node's PR is not new because it also shows up in a higher node's diff. So every
-node of the stack is fetched, each with the head SHA a comment on it must be posted
-against. An unstacked branch is one node and reads exactly as it always has.
+Every PR means every node of the chain, bottom first, then every submodule's PR or chain.
+Each entry carries the PR a comment or an answer goes to. A thread's `state` is one of
+`review/references/comment.md` → "What state a thread is in".
+
+Any failure stops the script rather than return a part.
 """
 
+import argparse
 import json
+import os
 import sys
 
-from pr_stack import ChainError, describe_chain
-from pr_threads import fetch_conversation, fetch_threads
+from pr_stack import ChainError, describe_chain, get_current_branch, get_repo_info, get_repo_root, run, run_or_raise
+from pr_threads import OPEN_STATES, ask_index, fetch_conversation, fetch_threads
+
+
+def submodule_paths(root):
+    """The GitHub submodules checked out on a branch, relative to `root`.
+
+    A detached one is normally just a pin. One standing on the head of an open PR is that
+    PR's work read from the wrong place, and skipping it would hide its threads: that stops
+    the read.
+    """
+    paths = []
+    for line in (run(["git", "submodule", "status"], cwd=root) or "").splitlines():
+        path = line.split()[1]
+        cwd = os.path.join(root, path)
+        # A leading `-` is a submodule that was never checked out.
+        if line.startswith("-") or not all(get_repo_info(cwd=cwd)):
+            continue
+        if get_current_branch(cwd=cwd):
+            paths.append(path)
+            continue
+        repo, sha = "/".join(get_repo_info(cwd=cwd)), run(["git", "rev-parse", "HEAD"], cwd=cwd)
+        branch = run_or_raise(
+            ["gh", "api", f"repos/{repo}/commits/{sha}/pulls",
+             "-q", f'.[] | select(.state == "open" and .head.sha == "{sha}") | .head.ref'],
+            what=f"looking up the PR of submodule {path}",
+        )
+        if branch:
+            raise ChainError(f"submodule {path} is detached on the head of an open PR: check out {branch} in it")
+    return paths
+
+
+def read_chain(cwd, prefix, only_open):
+    """One entry per PR of the chain checked out in `cwd`, bottom first; none for a branch without a PR."""
+    chain = describe_chain(cwd=cwd)
+    repo, nodes = chain["repo"], chain["nodes"]
+    if nodes[0]["prNumber"] is None:
+        print(f"No PR for branch '{chain['branch']}' in {repo}", file=sys.stderr)
+        return []
+    return [
+        {
+            "repo": repo,
+            "prNumber": node["prNumber"],
+            "branch": node["branch"],
+            "headSha": node["headSha"],
+            "node": node["index"],
+            "nodeCount": len(nodes),
+            "isCurrent": node["isCurrent"],
+            "pathPrefix": prefix,
+            "threads": [
+                {**thread, "askCommentIndex": ask_index(thread["comments"])}
+                for thread in fetch_threads(repo, node["prNumber"])
+                if not only_open or thread["state"] in OPEN_STATES
+            ],
+            "conversation": [
+                item for item in fetch_conversation(repo, node["prNumber"])
+                if not only_open or not item["answered"]
+            ],
+        }
+        for node in nodes
+    ]
+
+
+def read_task(root, only_open=False):
+    """Every PR of the task checked out in `root`: its own chain, then each submodule's."""
+    entries = read_chain(root, "", only_open)
+    for path in submodule_paths(root):
+        entries += read_chain(os.path.join(root, path), path + "/", only_open)
+    return entries
 
 
 def main():
-    import argparse
-
-    parser = argparse.ArgumentParser(description="Fetch PR review comments for deduplication.")
-    parser.add_argument("--cwd", default=None, help="Working directory (for submodule support)")
+    parser = argparse.ArgumentParser(description="Fetch the comments on every PR of the task.")
+    parser.add_argument("--open", action="store_true",
+                        help="Only what still waits for somebody: threads in an open state, and the "
+                             "owner's top-level comments no answer of ours links.")
     args = parser.parse_args()
 
     try:
-        chain = describe_chain(cwd=args.cwd)
+        root = get_repo_root()
+        if not root:
+            raise ChainError("not in a git repository")
+        entries = read_task(root, args.open)
+        if not entries:
+            raise ChainError("no PR for the current branch in any repository")
     except ChainError as error:
         print(json.dumps({"error": str(error)}))
         sys.exit(1)
-
-    repo, branch, nodes = chain["repo"], chain["branch"], chain["nodes"]
-    if nodes[0]["prNumber"] is None:
-        print(json.dumps({"error": f"No PR found for branch '{branch}' in {repo}"}))
-        sys.exit(1)
-
-    for node in nodes:
-        try:
-            node["threads"] = fetch_threads(repo, node["prNumber"])
-            node["conversation"] = fetch_conversation(repo, node["prNumber"])
-        except ChainError as error:
-            print(json.dumps({
-                "error": f"node {node['index']}/{len(nodes)} (PR #{node['prNumber']}): {error}"
-            }))
-            sys.exit(1)
-
-    print(json.dumps({
-        "repo": repo,
-        "stacked": chain["stacked"],
-        "stackNumber": chain["stackNumber"],
-        "nodes": nodes,
-    }, indent=2, ensure_ascii=False))
+    print(json.dumps(entries, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -25,16 +25,15 @@ What you post on a PR is in the repository language and what you say in chat in 
 ## 1. Fetch what is open
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/scripts/fetch_comments.py
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/fetch_pr_comments.py --open
 ```
 
 It returns, for every node of this task's chain, bottom first, and for each submodule's PR:
 
-- `threads` — every unresolved thread, and a resolved one where the owner wrote under our answer. Each
-  has its `threadId`, its `path` and `line` (**the location of an owner's comment**, where "rename
-  this" means nothing without it), the `diffHunk`, all comments in order marked `ours`, `owner` or
-  `app`, and `askCommentIndex`, the **operative comment**: his latest one, or the first when he wrote
-  none. Everything before it is background.
+- `threads` — every thread in an open `state`. Each has its `threadId`, its `path` and `line` (**the location of
+  an owner's comment**, where "rename this" means nothing without it), the `diffHunk`, all comments in order
+  marked `ours`, `owner` or `app`, and `askCommentIndex`, the **operative comment**: his latest one, or the
+  first when he wrote none. Everything before it is background.
 - `conversation` — his top-level comments and review bodies that no `## 🤖` comment of ours links yet.
 - `pathPrefix` — `<submodule path>/` for a submodule's PR, whose paths are relative to its root.
 
@@ -51,8 +50,9 @@ A comment saying "done" is not resolution: the code decides.
 not an edit. One talking a finding down settles it. If it rests on something the code contradicts,
 say so with the evidence before you act on it.
 
-**A finding is a claim**: check that it still holds against the code as it stands, which may have moved
-since. A `## 🤖 Declined` thread waits for the next review, not for you. For the rest:
+**A finding is a claim**, and so is an app's comment: check that it still holds against the code as it stands,
+which may have moved since. Whose turn a thread is, and how it may be closed, is the table in `comment.md` → "What
+state a thread is in": a `declined` one waits for the next review, not for you. For the rest:
 
 - **Fix** — the usual answer. Search for every instance of the mechanism it names, not only the places
   it lists, and fix the cause when that sits elsewhere. Outside this change, apply only the removal of
@@ -108,14 +108,13 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/scripts/reply_and_resolve.p
 ```
 
 `answers.json` is a list of `{"repo", "pr", "threadId", "header", "message"}`, `pr` being the PR that
-carries the thread. Everything goes out as **one GitHub review per PR**, which is why the call waits for
-the last push. `header` is `Fixed` when the code changed; `Acknowledged` when it did not (a smaller
-finding declined, put off or no longer true, a question answered, a finding the owner talked down),
-saying which; and `Declined` for every other `🚨 BLOCKING` finding with no code change behind the answer,
-one you think no longer holds included: its thread stays open for the next review, because you may not
-close a serious finding alone. The answer has to be true of the code now on the PR, so it says what
-prune removed from the fix. Re-running is safe after any failure. If it stops because he has a draft
-review of his own open on that PR, ask him to submit or discard it: publishing ours would publish his.
+carries the thread. Everything goes out as **one GitHub review per PR**, which is why the call waits for the
+last push. `header` is `Fixed` when the code changed and `Acknowledged` when it did not, saying why
+(declined, put off, no longer true, a question answered, the owner's no). A `🚨 BLOCKING` finding he did not
+talk down gets `Declined` instead whenever no code changed, even when you think it no longer holds: you may
+not close a serious finding alone. The answer has to be true of the code now on the PR, so it says what
+prune removed from the fix. Re-running is safe after any failure. If it stops because he has a draft review
+of his own open on that PR, ask him to submit or discard it: publishing ours would publish his.
 
 On each PR where you answered something, post the round's lines as one top-level comment headed
 `## 🤖 Fix summary` (`gh pr comment <n> --repo <owner/repo> --body-file <summary.md>`): a line per thread

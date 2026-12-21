@@ -27,14 +27,8 @@ def get_pr_description(repo, pr_number):
 
 
 def main():
-    import argparse
-
-    parser = argparse.ArgumentParser(description="Fetch PR title and body for the current branch.")
-    parser.add_argument("--cwd", default=None, help="Working directory (defaults to repo root)")
-    args = parser.parse_args()
-
     try:
-        chain = describe_chain(cwd=args.cwd)
+        chain = describe_chain()
     except ChainError as error:
         print(json.dumps({"error": str(error)}))
         sys.exit(1)

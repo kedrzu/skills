@@ -20,21 +20,16 @@ is refuted — a finder reading one layer cannot see that, and you can.
 Where the finding rests on a rule rather than on the code, you need the rule's source to check it at
 all — if the finder did not name one, you cannot confirm the claim, so it is refuted.
 
-**2. Was it settled already?** Two records say so: the branch's memory, which lists what earlier runs
-refuted, each with the commit it was settled on, and the threads:
-
-- resolved with no reply of ours, or answered by the owner: settled by him, whatever you think of it;
-- `## 🤖 Acknowledged`: settled;
-- `## 🤖 Fixed`: settles nothing. You have just proved the problem against the code as it stands, so the
-  fix did not work: the finding stays, and you name the old thread.
-
-A finding that matches a memory entry or an `Acknowledged` thread is dropped as already settled — unless
-the code it rests on changed since, or you can say why that verdict was wrong: the builder declined it
-as small and it is blocking, for one. A verdict is not final because it was given once, and it is not
-reopened because a fresh finder phrased it differently. When you let one through, say which of the two
-reasons applies. For an over-building finding the design's `DECISIONS.md` and the plan's Claims count as
-settled record too: a mechanism the owner kept there with the simpler version in front of him (it stands
-as that decision's Rejected line, or as a confirmed Claim) is dropped, unless its premise has changed.
+**2. Was it settled already?** Match it against the threads, each with its state, and against the branch's
+memory, which lists what earlier runs refuted, each with the commit it was settled on. What a state settles
+is the last column of the table in `comment.md`, next to this file → "What state a thread is in". A memory
+entry settles like an `acknowledged` thread: the finding is dropped unless the code it rests on changed
+since, or you can say why that verdict was wrong — it was declined as small and it is blocking, for one. A
+verdict is not final because it was given once, and it is not reopened because a fresh finder phrased it
+differently. When you let one through, say why, and name the thread it matches. For an over-building finding
+the design's `DECISIONS.md` and the plan's Claims count as settled record too: a mechanism the owner kept
+there with the simpler version in front of him (it stands as that decision's Rejected line, or as a
+confirmed Claim) is dropped, unless its premise has changed.
 
 **3. What concretely goes wrong, for whom, and when, if this is left alone?** Name an actor and a
 moment. *"The next person adding a currency greps for the formatter and finds two"* is a consequence.
@@ -57,11 +52,10 @@ real, with a named consequence, but nothing breaks if it lands. **Recommendation
 over-building finding that survives: the simpler version, which never blocks. State whether it gives
 up anything that was asked for — that decides whether it is applied.
 
-**A serious finding the builder declined** comes to you with the reason, and you rule on it whether or
-not a finder raised it again. Default the other way here: open the code, and where you can run the case,
-run it. **Upheld** — the consequence is real; say what disproves the reason. **Accepted** — the reason
-holds; say what convinced you. The reason being well argued settles nothing. A thread where the owner
-replied after the decline is not yours: what he wrote decides it.
+**Every `declined` thread** is yours to rule on, with the builder's reason, whether or not a finder raised it
+again. Default the other way here: open the code, and where you can run the case, run it. **Upheld** — the
+consequence is real; say what disproves the reason. **Accepted** — the reason holds; say what convinced you. The
+reason being well argued settles nothing.
 
 Hand back each survivor with:
 

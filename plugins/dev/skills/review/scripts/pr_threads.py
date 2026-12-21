@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What people and agents wrote on a pull request — read one way by both fetch scripts.
+"""What people and agents wrote on a pull request — and what state each thread is in.
 
 Two places hold it: review threads (inline, resolvable) and the conversation (top-level
 comments and review bodies, which GitHub cannot resolve). Everything here passes the same
@@ -12,6 +12,10 @@ import json
 from pr_stack import ChainError, has_our_header, is_trusted_author, run_or_raise
 
 ANSWER_HEADER = "## 🤖"
+
+# The states a thread can wait in. What each means and who moves it on is the table in
+# review/references/comment.md → "What state a thread is in"; `thread_state` is its code.
+OPEN_STATES = {"open", "owner", "declined", "upheld"}
 
 THREADS_QUERY = """
 query($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
@@ -72,6 +76,7 @@ def read_thread(repo, thread):
         return None
     return {
         "threadId": thread["id"],
+        "state": thread_state(comments, thread.get("isResolved", False)),
         "path": thread.get("path"),
         "line": thread.get("line"),
         "startLine": thread.get("startLine"),
@@ -87,19 +92,28 @@ def ask_index(comments):
     return max((i for i, c in enumerate(comments) if c["from"] == "owner"), default=0)
 
 
-def needs_work(thread):
-    """True when the fix loop has something to read in this thread.
+def thread_state(comments, resolved):
+    """The thread's row in the table: its last answer of ours, whether the owner wrote after
+    it, and whether the thread is resolved. An app's words never change it."""
+    answers = [i for i, c in enumerate(comments) if is_answer(c)]
+    last = answers[-1] if answers else -1
+    answer = comments[last]["body"].lstrip()[len(ANSWER_HEADER):].split()[:1] if answers else []
+    is_finding = comments[0]["from"] == "ours" and not is_answer(comments[0])
 
-    A resolved thread is closed, except when the owner wrote under our answer: that reply is
-    a new ask, and GitHub neither reopens the thread nor shows it anywhere we look. An
-    unresolved one is open, except a lone answer of ours, which older runs posted as a
-    comment of its own.
-    """
-    comments = thread["comments"]
-    if thread["isResolved"]:
-        answers = [i for i, c in enumerate(comments) if is_answer(c)]
-        return bool(answers) and ask_index(comments) > answers[-1]
-    return not (len(comments) == 1 and is_answer(comments[0]))
+    # A thread somebody else opened and closed without us is over, whatever was said in it.
+    if any(c["from"] == "owner" for c in comments[last + 1:]) and (answers or is_finding or not resolved):
+        return "owner"
+    if resolved:
+        if answer == ["Fixed"]:
+            return "fixed"
+        # We never resolve on these two, so a person did.
+        if answer in (["Declined"], ["Upheld"]) or (not answers and is_finding):
+            return "vetoed"
+        return "acknowledged" if answers else "closed"
+    if answer in (["Declined"], ["Upheld"]):
+        return answer[0].lower()
+    # Older runs posted a summary as a thread of its own.
+    return "closed" if len(comments) == 1 and answers else "open"
 
 
 def read_conversation(repo, items):

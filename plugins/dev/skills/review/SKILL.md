@@ -46,7 +46,7 @@ the PR has. Then:
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/generate_diffs.py          # → .context/reviews/<branch>/diffs/
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/fetch_pr_description.py    # → {repo, branch, prNumber, title, body, url} + nodes
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/fetch_pr_comments.py       # every node's threads, resolved included, and the owner's top-level comments
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/fetch_pr_comments.py       # every PR of the task, submodules' included: all threads with their state, the owner's top-level comments
 ```
 
 `generate_diffs.py` writes one `.diff` per changed file plus `manifest.txt` (source path → diff
@@ -116,10 +116,10 @@ Hand every finding, all axes together, to a single agent running
 repository language, the spec and any design folder or plan the change was built from (an
 over-building finding is checked against what was already chosen there), and hand it two more things:
 
-- **the existing threads**, resolved ones included, so that what was settled is dropped before anybody
-  counts it. Name the unresolved `🚨 BLOCKING` ones the builder declined, where our `## 🤖 Declined` reply
-  is the last comment: the verifier rules on each, whether or not a finder raised it again, because the
-  builder may not close a serious finding alone;
+- **every thread of step 1**, with its state, and the owner's top-level comments. What a state settles, and
+  who may close it, is the table in `${CLAUDE_PLUGIN_ROOT}/skills/review/references/comment.md` → "What state
+  a thread is in". The verifier drops what is settled and rules on every `declined` one, whether or not a
+  finder raised it again: the builder may not close a serious finding alone;
 - **the memory** when it exists: `.context/reviews/<bottom>/memory.md`, written by step 5 of earlier
   runs, `<bottom>` being the bottom node's branch from `nodes.json` with `/` replaced by `-`, as
   `generate_diffs.py` names its directory.
@@ -139,19 +139,11 @@ nodes and the ability to kill a finding a higher node already repaired.
 With `prNumber: null` there is nowhere to post: give the findings in chat, say the branch has no PR,
 and stop.
 
-Give the poster the survivors and the existing threads, and let it decide what is **genuinely new** —
-new against the threads already there and against what it has already posted this run. There is no
-matching rule for this. Dedup is chain-wide, over every node in `nodes`: a finding already raised
-low in the chain is not new because the same lines also show up in a diff further up. Read the
-threads and judge, including what he wrote under them:
-
-|Thread|Means|
-|-|-|
-|resolved, with our `## 🤖 Fixed` reply|settled only while the fix holds: a finding the verifier proved against the code as it stands is posted again, with a link to the old thread|
-|resolved, with our `## 🤖 Acknowledged` reply|declined, put off or answered: not raised again, unless the verifier let it through with a reason|
-|resolved, with no reply of ours|the owner's "no", and it stands. Re-deriving it from another call site or another axis, in different words, is the failure to avoid|
-|carrying a reply from the owner|settled by what he wrote, on the thread or in a top-level comment|
-|unresolved otherwise|still standing; a genuinely new finding may go next to it|
+Give the poster the survivors and the threads, and let it decide what is **genuinely new** — new against
+the threads and against what it has already posted this run. There is no matching rule for this. Dedup covers
+every PR of the task: a finding already raised low in the chain is not new because the same lines also show
+up in a diff further up. Read the threads and judge by the table in `comment.md`. Re-deriving something
+settled from another call site or another axis, in different words, is the failure to avoid.
 
 Post them in the shape
 `${CLAUDE_PLUGIN_ROOT}/skills/review/references/comment.md` defines. A poster agent needs the
@@ -204,16 +196,10 @@ A finding whose fix spans several nodes goes on the **lowest node that must chan
 a lower node cascades upward anyway, so saying it twice buys nothing but threads.
 
 A finding on a path inside a submodule belongs on the submodule's own PR. `submodules.json` lists
-each submodule whose gitlink this chain moved, by path and remote; resolve its PR from inside it:
-
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/fetch_pr_description.py --cwd <path>    # → its repo, prNumber
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/fetch_pr_comments.py    --cwd <path>    # → its threads
-```
-
-Post with those values and with `file` relative to the submodule root — the `<path>/` prefix
-stripped, or GitHub matches no line in that PR's diff. No PR for the submodule: post those on the main repository's PR, on the
-submodule's own path.
+each submodule whose gitlink this chain moved; its PR is the entry of step 1's threads whose `pathPrefix` is
+that path. Post with that entry's `repo` and `prNumber`, and with `file` relative to the submodule root — the
+prefix stripped, or GitHub matches no line in that PR's diff. No PR for the submodule: post those on the main
+repository's PR, on the submodule's own path.
 
 Finish with a report in the owner's language — in chat, or back to whoever runs the loop: each posted
 finding with its label, its claim and its link, each declined finding with its ruling, and each refuted
@@ -221,13 +207,12 @@ one with what disproved it. Those lines show whether the pass was any good; *"5 
 Findings dropped as already settled are only counted. With more than one node, say which node each
 finding landed on.
 
-Then say whether review is **finished**, over the whole chain rather than per PR. A run is **quiet**
-when it upheld nothing and brought nothing blocking: posted, given in chat, or matching a thread that is
-still open. What was dropped as settled does not count; a serious finding does, even if it is declined
-afterwards. One quiet run finishes the review, or two in a row when the change adds about 500 lines or
-more, because on a large change one pass misses more. The memory holds each run's `review run <n>` line.
-Waiting for a run that brings nothing at all would never end: fresh reviewers always find a few more
-small things.
+Then say whether review is **finished**, over the whole task rather than per PR. A run is **quiet** when, once
+it has posted and ruled, no `🚨 BLOCKING` thread is in an open state on any PR of the task, one he said no to aside (with no PR: when
+it gave nothing blocking in chat). One quiet run finishes the review, or two in a row when the change adds
+about 500 lines or more, because on a large change one pass misses more. The memory holds each run's
+`review run <n>` line. Waiting for a run that brings nothing at all would never end: fresh reviewers always
+find a few more small things.
 
 ## 5. Record the run
 

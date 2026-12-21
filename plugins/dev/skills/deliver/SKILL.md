@@ -101,19 +101,16 @@ of progress.
    any other, and list it at the checkpoint either way.
    Then **commit and push** it through `git-workflow` → **checkpoint**: review reads only committed
    code, and its fixes have to land apart from the milestone's own commits.
-3. **Review it, twice** — `/dev:review`'s steps 2, 3 and 5
-   (`${CLAUDE_PLUGIN_ROOT}/skills/review/SKILL.md`) over this milestone's commits:
-   `generate_diffs.py <the commit before the milestone>` writes their diffs, the design and this
-   milestone's plan are the spec, and the finders also get the plans of the milestones still to come,
-   so code a later milestone will call is not taken for dead. Step 1 is skipped, so hold its
-   precondition yourself: before each pass `git status --porcelain` is empty and `HEAD` = `@{u}`.
-   Nothing is posted on GitHub: the verifier's survivors come straight to you, and you or an implementer
-   fix, decline or put off each per `${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/SKILL.md` → "Settle
-   each one". Fixes land as commits of their own on top. Then a second pass, fresh, over the milestone
-   as the first one left it; its verifier also rules on every serious finding you declined. Each pass's
-   count line — `review M<k> pass <p>: …`, never `/dev:review`'s own `review run <n>` — goes into its
-   last fix commit's message and, by review's step 5, into the memory; a pass that fixed nothing records
-   it in a pushed `git commit --allow-empty`.
+3. **Review it, twice** — `${CLAUDE_PLUGIN_ROOT}/skills/review/SKILL.md` as written, posting on the draft PR like
+   any review (none yet → open it the way `git-workflow` → **publish** says), with three differences:
+   `generate_diffs.py <the commit before the milestone>` limits the diffs to this milestone's commits; the
+   design and this milestone's plan are the spec, and the finders also get the plans of the milestones still
+   to come, so code a later milestone will call is not taken for dead; the count line says
+   `review M<k> pass <p>: …`, never `review run <n>`, because it does not count towards finishing the review.
+   You or an implementer answer each pass per `${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/SKILL.md`, as a
+   round inside a run. The second pass is fresh, over the milestone as the first one left it. Two passes,
+   whatever they bring: a serious finding declined after the second stays open on the PR, and the next review
+   rules on it — the next milestone's, or the one at landing.
 4. **Try the surface yourself** before handing it over — the project's manual-testing skill, if it has one, for anything in a
    browser, running the path for a backend or infrastructure change. The full verify runs once, at the
    end, so this is what keeps him from spending his time on something you could have caught. A fix
