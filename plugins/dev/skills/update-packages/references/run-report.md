@@ -88,8 +88,8 @@ Only when the repository (or a submodule) has an `UPDATES.md`. Exactly one line 
 entry, in the catalogue's order, prefixed with the submodule path for a submodule's entry — the
 section proves every entry was looked at, so an entry missing from it is a bug in the run:
 
-- `<name>`: bumped `<from>` → `<to>`, plus any follow-up **Rollout** created (e.g. the tracker issue
-  that proves a cloud-only part after merge)
+- `<name>`: bumped `<from>` → `<to>`, plus what **Rollout** leaves for after the merge (e.g. "deploy in
+  the merge notes")
 - `<name>`: already latest (`<version>`)
 - `<name>`: blocked — `<why>`: `incomplete entry (<field>)`, `Latest failed: <error>`, the error that
   made the bump red (now a Known Issue), the Known Issue that held it back, or
@@ -99,7 +99,7 @@ For example:
 
 - `postgres` image: bumped `17.5` → `17.6`
 - `node` in CI: already latest (`24.11.1`)
-- runner image: bumped `2025.10` → `2025.11`; deploy proof tracked in ACME-913
+- runner image: bumped `2025.10` → `2025.11`; deploy in the merge notes
 - `terraform`: blocked — incomplete entry (Latest)
 - database engine: blocked — needs your decision: `17` → `18`, ACME-940
 

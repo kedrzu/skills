@@ -85,6 +85,6 @@ not belong here.
 - **Pinned in**: <file> — <line or symbol>
 - **Latest**: `<command printing exactly one version>`
 - **Bump**: <the edit, and what regenerates; for an unpinned "latest at build" item, what forces a refresh>
-- **Rollout**: <what to rebuild/recreate/redeploy; any follow-up the run must create>
+- **Rollout**: <what to rebuild/recreate/redeploy; the steps that wait for the merge, each with its command and check>
 - **Verify**: <how to prove it works locally; how the rest is proven after merge>
 ```
