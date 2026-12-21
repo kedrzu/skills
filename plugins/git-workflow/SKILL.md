@@ -161,9 +161,14 @@ every node below it and leaves the rest open.
 
 ## Land
 
-On the owner's request only; a run in this repository ends at a ready PR. It is irreversible and lands
-on `main`. A repository that carries this one as a submodule may hold the owner's standing request for
-the PRs its own work opens here; landing one under it is landing on request.
+On the owner's request only; a run in this repository ends at a ready PR with green checks. Wait for
+`Verify` on every PR (`gh pr checks <number> --watch`, once it is listed); `Tag released plugin versions`
+is always skipped on one. A PR that conflicts with its base gets no checks until the conflict is
+resolved.
+
+Landing is irreversible and goes to `main`. A repository that carries this one as a submodule may hold
+the owner's standing request for the PRs its own work opens here; landing one under it is landing on
+request.
 
 - **One PR**: `gh pr merge <number> --squash --match-head-commit <head sha>` — the squash commit's
   subject is the PR title with `(#<number>)`, as in `git log`. Branches are not deleted on merge

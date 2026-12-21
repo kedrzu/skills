@@ -77,7 +77,7 @@ entry before `<!-- changeset-end -->`; otherwise append the whole block after th
 
 The heading is `### <entry point> — <one-line title, imperative>`. Each bullet covers **what** changed
 AND **why** — what the diff does not show, never a list of files. A failed write is reported and does not hold up the
-review, but a PR without its entry is not merged by the run (Finish, step 4).
+review, but a PR without its entry is not merged by the run (Finish, step 5).
 
 ## Finish
 
@@ -93,17 +93,20 @@ After the review loop has ended:
    review's small findings do not, and a mechanical change needs only the checks.
 3. **Ready** — `git-workflow` → **publish**, once for a whole chain, with the changeset current. Check
    again that the push landed.
-4. **May this run merge?** Only when `git-workflow` → **land** says so for this entry point and this base,
+4. **Wait for the checks** on every PR of the task, as `git-workflow` → **land** says; where it names none,
+   every check a PR lists. **Every run does this, also one that may not merge**: CI may not have built a
+   draft, and once the run ends nobody is left to fix what turns red. A red one is fixed like a red verify
+   → step 2. One that never appears, once the reasons **land** gives are ruled out, is infrastructure that
+   will not come up: a stop.
+5. **May this run merge?** Only when `git-workflow` → **land** says so for this entry point and this base,
    **as that section stands on the remote branch the whole chain lands on**, fetched now (`git fetch origin
    <branch>`, then `git show origin/<branch>:<path>`). A local copy may be old, and what this run wrote, a
    lower node included, cannot grant the permission it lands under. One that alters what the section allows
    is a stop. The changeset on every PR of the task must also show that it holds only work of entry points
    allowed to merge: a fix added to a feature that waits for its owner must not land the feature. A PR with
-   no entry shows nothing, so it does not merge. No → post the tracker comment and end: the PR waits for the
-   owner. **Does landing need more than the merge?** `git-workflow` → **land** says what to look for. Found
-   → stop.
-5. **Wait for the checks** on every PR of the task, as **land** says. A red one is fixed like a red
-   verify → step 2.
+   no entry shows nothing, so it does not merge. No → post the tracker comment and end: the PR waits for
+   the owner, with its checks green. **Does landing need more than the merge?** `git-workflow` → **land**
+   says what to look for. Found → stop.
 6. **Tracker comment** — the account (below) through `git-workflow` → **publish**, once for a whole chain,
    before the merge, which can close the issue and end the session that works on it. That section also says
    how the issue is identified; none found → skip it and say so, and never guess an ID: a comment on the
@@ -121,7 +124,7 @@ After the review loop has ended:
    - **Whether the task is still open**, as in step 1.
    - **Whether the main line moved** since the full verify → step 2 again.
 8. **Merge** as `git-workflow` → **land** says, and see it through to the end. The steps the owner accepted at
-   step 4 that come before the merge are carried out here, not earlier, because nothing takes them back if a
+   step 5 that come before the merge are carried out here, not earlier, because nothing takes them back if a
    check fails; then look once more. One already carried out is not repeated when the list starts over. A check
    that turns red or a main line that moves meanwhile is step 2 of this list again, and every step after it,
    not a failed merge. A merge that fails for any other reason stops the run: read what did land, since
@@ -150,7 +153,8 @@ request holds it. For example:
 > and 40 orders last month did. Customers without an account are recognised by email, so a second email
 > still gets a second discount: closing that would mean making everybody sign up.
 
-In chat the message closes with where the change is: merged, or a PR waiting for him, with the link.
+In chat the message closes with where the change is: merged, or a PR waiting for him, with the link. On a
+chain, list the PRs from the bottom up, one line each: what it holds and whether it needs reading.
 
 ## Per entry point
 

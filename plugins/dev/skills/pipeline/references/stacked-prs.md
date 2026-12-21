@@ -4,8 +4,7 @@ A task may land as an **ordered chain of 2–5 small dependent PRs** instead of 
 Each node stays readable on its own, and they land as **one
 commit each** on the main line. This file decides whether and where to cut; every command — add a
 node, propagate an edit upward, mark ready, land — is `git-workflow` → **stack** (`contracts.md`).
-**A project whose `git-workflow` does not support stacks lands everything as one PR**, and the
-final confirmation says so.
+**A project whose `git-workflow` does not support stacks lands everything as one PR.**
 
 Consumed by: the pipeline's finalizer (`agents/finalizer.md`), before review — reached from `/dev:feature`, `/dev:build`, `/dev:task` and `/dev:deliver`.
 
@@ -199,12 +198,10 @@ commit is shaped when it is made.
 
 ## Report the shape
 
-There is no gate on the split: you cut at your own discretion and **report the result** — how many
-nodes, what is in each and whether it needs reading, in bottom-up reading order, with each PR
-number. He reads the outcome; he does not arbitrate the cut. If the cuts come out reading wrong that
-is the signal to revisit the rule, and this report is the only channel that carries it.
-
-The line is "chain of N PRs, one tracker issue, here is the bottom-up reading order".
+There is no gate on the split: you cut at your own discretion and **report the result** where the account
+closes (`agents/finalizer.md` → "The account"). He reads the outcome; he does not arbitrate the cut. If the
+cuts come out reading wrong that is the signal to revisit the rule, and this report is the only channel that
+carries it.
 
 ## Downstack edits and conflicts
 

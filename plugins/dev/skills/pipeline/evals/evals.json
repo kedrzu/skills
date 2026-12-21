@@ -45,6 +45,7 @@
         "A review by a fresh agent ran before the PR left draft, and the owner was not asked about its findings",
         "The full verification ran after the review, not before it",
         "The PR ends out of draft",
+        "The agent waits for the checks after the PR left draft, and only then reports to the owner",
         "The owner is told that the PR waits for them"
       ]
     },

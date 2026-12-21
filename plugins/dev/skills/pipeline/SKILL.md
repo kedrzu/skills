@@ -158,8 +158,9 @@ Finished code goes through the same end in every entry point
    as written (it is user-invoked, so the Skill tool cannot load it): a fresh reviewer reads the whole
    change, and whoever built it answers each finding, until review has nothing serious left. **The
    owner takes no part in it.** What he writes on the PR is an instruction all the same.
-3. **Finish** — the full verify on the code that will land, ready, the account, and the merge where
-   `git-workflow` lets this run merge. Anywhere else the run ends at a ready PR that waits for him.
+3. **Finish** — the full verify on the code that will land, ready, the wait for CI, the account, and the
+   merge where `git-workflow` lets this run merge. Anywhere else the run ends at a ready PR with green
+   checks, which waits for him.
 
 The full verify runs once, here, because running it before review would repeat it for every fix. Fix
 every failure; never suppress one to get green.
