@@ -17,7 +17,7 @@ import json
 import os
 import sys
 
-from pr_stack import ChainError, describe_chain, get_current_branch, get_repo_info, get_repo_root, run, run_or_raise
+from pr_stack import ChainError, describe_chain, get_current_branch, get_repo_info, get_repo_root, run_or_raise
 from pr_threads import OPEN_STATES, ask_index, fetch_conversation, fetch_threads
 
 
@@ -29,7 +29,7 @@ def submodule_paths(root):
     its threads: that stops the read.
     """
     paths = []
-    for line in (run(["git", "submodule", "status"], cwd=root) or "").splitlines():
+    for line in run_or_raise(["git", "submodule", "status"], cwd=root, what="listing the submodules").splitlines():
         path = line.split()[1]
         cwd = os.path.join(root, path)
         # A leading `-` is a submodule that was never checked out.
@@ -38,7 +38,9 @@ def submodule_paths(root):
         if get_current_branch(cwd=cwd):
             paths.append(path)
             continue
-        repo, sha = "/".join(get_repo_info(cwd=cwd)), run(["git", "rev-parse", "HEAD"], cwd=cwd)
+        repo, sha = "/".join(get_repo_info(cwd=cwd)), run_or_raise(
+            ["git", "rev-parse", "HEAD"], cwd=cwd, what=f"reading the commit of submodule {path}",
+        )
         pulls = json.loads(run_or_raise(
             ["gh", "api", f"repos/{repo}/commits/{sha}/pulls"], what=f"looking up the PR of submodule {path}",
         ))

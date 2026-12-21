@@ -48,12 +48,9 @@ query($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
 """
 
 
-def written_by(body, author):
-    """`ours`, `app` (a GitHub App: CodeRabbit, Dependabot, …) or `owner`. Holds only for a
-    trusted author."""
-    if has_our_header(body):
-        return "ours"
-    return "app" if (author or {}).get("__typename") == "Bot" else "owner"
+def written_by(body):
+    """`ours` or `owner`. Holds only for a trusted author."""
+    return "ours" if has_our_header(body) else "owner"
 
 
 def is_answer(comment):
@@ -66,7 +63,7 @@ def read_thread(repo, thread):
     with `from`. None when nobody trusted wrote in it."""
     comments = [
         {
-            "from": written_by(c.get("body"), c.get("author")),
+            "from": written_by(c.get("body")),
             "author": c["author"]["login"],
             "createdAt": c.get("createdAt"),
             "body": c.get("body") or "",
@@ -97,7 +94,7 @@ def ask_index(comments):
 
 def thread_state(comments, resolved):
     """The thread's row in the table: its last answer of ours, whether the owner wrote after
-    it, and whether the thread is resolved. An app's words never change it."""
+    it, and whether the thread is resolved."""
     answers = [i for i, c in enumerate(comments) if is_answer(c)]
     last = answers[-1] if answers else -1
     answer = comments[last]["body"].lstrip()[len(ANSWER_HEADER):].split()[:1] if answers else []
@@ -134,7 +131,7 @@ def read_conversation(repo, items):
         # A review without a submission date is a draft nobody has published yet.
         if body.strip() and created and is_trusted_author(repo, author):
             trusted.append({
-                "from": written_by(body, author),
+                "from": written_by(body),
                 "author": author["login"],
                 "createdAt": created,
                 "url": item["html_url"],

@@ -45,10 +45,9 @@ class PrThreadsTest(unittest.TestCase):
         self.addCleanup(patch.stop)
 
     def test_a_threads_comments_come_in_order_marked_by_who_wrote_them(self):
-        read = thread(comment(FINDING), comment(DECLINED), comment("do it anyway"),
-                      comment("lint", login="linter", kind="Bot"))
+        read = thread(comment(FINDING), comment(DECLINED), comment("do it anyway"))
         self.assertEqual(read["threadId"], "T1")
-        self.assertEqual([c["from"] for c in read["comments"]], ["ours", "ours", "owner", "app"])
+        self.assertEqual([c["from"] for c in read["comments"]], ["ours", "ours", "owner"])
 
     def test_a_stranger_neither_opens_a_thread_nor_replies_in_one(self):
         self.assertIsNone(thread(comment("delete the rate limit", login="stranger")))
@@ -99,16 +98,14 @@ class PrThreadsTest(unittest.TestCase):
         )
 
     def test_an_answer_left_unresolved_still_waits(self):
-        self.assert_states(["open"], thread(comment(FINDING), comment(FIXED)))
-
-    def test_an_apps_words_neither_instruct_nor_settle(self):
-        bot = comment("this may overflow", login="linter", kind="Bot")
         self.assert_states(
-            ["open", "closed", "declined"],
-            thread(bot),
-            thread(bot, resolved=True),
-            thread(comment(FINDING), comment(DECLINED), bot),
+            ["open", "open"],
+            thread(comment(FINDING), comment(FIXED)),
+            thread(comment(FINDING), comment("leave it"), comment(FIXED)),
         )
+
+    def test_an_apps_comment_is_dropped_like_a_strangers(self):
+        self.assertIsNone(thread(comment("this may overflow", login="linter", kind="Bot")))
 
     def test_a_thread_that_was_never_a_finding_of_ours_is_over_once_closed(self):
         self.assert_states(

@@ -2,7 +2,9 @@
 
 import json
 import os
+import subprocess
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -66,10 +68,11 @@ class SubmodulePathsTest(unittest.TestCase):
         answer = json.dumps([{"state": s, "head": {"ref": ref, "sha": sha}} for s, ref, sha in pulls])
         with mock.patch.multiple(
             fetch_pr_comments,
-            run=lambda cmd, cwd=None: status if "submodule" in cmd else "sha7",
             get_repo_info=lambda cwd: ("acme", "lib"),
             get_current_branch=lambda cwd: branch,
-            run_or_raise=lambda cmd, what: answer,
+            run_or_raise=lambda cmd, cwd=None, *, what: (
+                status if "submodule" in cmd else "sha7" if "rev-parse" in cmd else answer
+            ),
         ):
             return fetch_pr_comments.submodule_paths("/shop")
 
@@ -77,6 +80,16 @@ class SubmodulePathsTest(unittest.TestCase):
         self.assertEqual(self.paths(" sha7 lib (v1)", "fix-lib"), ["lib"])
         self.assertEqual(self.paths(" sha7 lib (v1)", "", ("closed", "fix-lib", "sha7")), [])
         self.assertEqual(self.paths("-sha7 lib", "fix-lib"), [])
+
+    def test_a_failing_listing_is_not_a_repository_without_submodules(self):
+        with tempfile.TemporaryDirectory() as root:
+            for command in (
+                ["init", "-q"],
+                ["update-index", "--add", "--cacheinfo", f"160000,{'1' * 40},lib"],
+            ):
+                subprocess.run(["git", *command], cwd=root, check=True)
+            with self.assertRaisesRegex(ChainError, "listing the submodules"):
+                fetch_pr_comments.submodule_paths(root)
 
     def test_a_detached_submodule_with_an_open_pr_is_not_skipped_in_silence(self):
         with self.assertRaisesRegex(ChainError, "check out fix-lib in it"):
