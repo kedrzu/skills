@@ -1,23 +1,23 @@
 # Stacked PRs — deliver a task as a chain of small dependent PRs
 
 A task may land as an **ordered chain of 2–5 small dependent PRs** instead of one oversized diff.
-Each node stays readable on its own, the human reads them one at a time, and they land as **one
+Each node stays readable on its own, and they land as **one
 commit each** on the main line. This file decides whether and where to cut; every command — add a
 node, propagate an edit upward, mark ready, land — is `git-workflow` → **stack** (`contracts.md`).
 **A project whose `git-workflow` does not support stacks lands everything as one PR**, and the
 final confirmation says so.
 
-Consumed by: the pipeline's finalizer (`agents/finalizer.md`), after the full verify — reached from `/dev:feature`, `/dev:build`, `/dev:task` and `/dev:deliver`.
+Consumed by: the pipeline's finalizer (`agents/finalizer.md`), before review — reached from `/dev:feature`, `/dev:build`, `/dev:task` and `/dev:deliver`.
 
 ## The chain is cut after the work is done, not planned before it
 
 There is one shape, and nothing about it is decided at plan time:
 
-> implement the whole change on one branch → `prune` → the full verification protocol, **once** →
-> cut the result into nodes → push them as a stack → report the shape.
+> implement the whole change on one branch → `prune` → the scoped check → cut the result into nodes →
+> push them as a stack of drafts → review → the full verification protocol, **once**, at the tip.
 
 **You cannot know where the seams are until the code exists.** So the split appears in no spec and
-no plan; the pipeline runs exactly as it does for a single PR until the full verify is green.
+no plan; the pipeline runs exactly as it does for a single PR until the code is finished.
 
 **A change with no good seam is one PR, and that stays the common case.** Do not manufacture a split.
 
@@ -50,8 +50,8 @@ Cap the chain at **5 nodes**; a bigger effort splits into separate runs. Two con
 
 ## Verification runs once, on the whole change
 
-The full protocol (`verify`) runs **before** the chain exists. There is nothing to verify per node,
-and the most expensive step in this pipeline is not multiplied by N.
+The full protocol (`verify`) runs once, after review, at the chain's tip. Nothing is verified per node,
+so the most expensive step in this pipeline is not multiplied by N.
 
 What covers the nodes afterwards is the project's CI on each PR, which therefore builds every prefix
 of the chain. Its job is to stop code that does not build from merging — it is **not** a constraint
@@ -89,7 +89,7 @@ A rename that crosses the boundary is worse — the upper patch becomes a bare `
 bottom node deletes the original with nothing replacing it. **Either one means this is one PR**, or
 a different seam. Nothing downstream catches the first; only CI catches the second.
 
-Commit the whole verified change first (`agents/finalizer.md` Step 1's commit), then, **from the repo
+Commit the whole change first (`agents/finalizer.md` step 2's commit), then, **from the repo
 root** (the patches carry `-p1` paths):
 
 ```bash
@@ -124,10 +124,9 @@ never be carried upward by this recipe.
 
 Keep the patches outside the repo (`/tmp`), or they land in a commit as files of their own.
 
-Each node forks from a complete, pushed parent. Once the whole chain is up, mark it ready for
-review **once** (`agents/finalizer.md` Step 1b), because a node left in draft reads as unfinished
-work. The PR-changeset step of `agents/finalizer.md` runs **per node**, since each has its own PR, and
-the tracker comment is written **once for the whole chain**.
+Each node forks from a complete, pushed parent. The chain is marked ready **once**, after review and
+the full verify. The changeset step of `agents/finalizer.md` runs **per node**, since each has its own
+PR, and the tracker comment is written **once for the whole chain**.
 
 ## A `/dev:deliver` run
 
@@ -144,7 +143,7 @@ commit is shaped when it is made.
   `git-workflow` → stack pins to the bottom node — a submodule pointer, typically — is published as
   **checkpoint** says, and its move is a fixup to a commit that will sit in the bottom node.
 
-**At landing**, after the full verify:
+**At landing**, before the review loop:
 
 1. **Squash the fixups.** Checked 2026-09-24 in a scratch repo (`main` stands for the project's
    main line):
@@ -160,14 +159,14 @@ commit is shaped when it is made.
    base. A fixup that touches lines a later milestone also changed conflicts **twice** — at its
    target and again at that later milestone; resolve each to what that milestone should contain
    (the project's conflict-resolution skill, if it has one). The empty diff is the proof: the tip
-   is byte-identical to the verified one, so the verify still holds. Anything printed means a
+   is byte-identical to the one you tried and checked. Anything printed means a
    resolution went wrong — fix it before cutting.
 
 2. **Cut the chain** into at most 5 nodes, by how each is read — "Where to cut" above. Not by
    milestone: a milestone is what he tried during the run and says nothing about how its code
    reads. Put the commits in node order first; moving one past another that touches the same lines
    conflicts, so resolve each to what that commit should contain, and the empty diff again proves
-   the tip is the verified one:
+   the tip did not change:
 
    ```bash
    PRE=$(git rev-parse HEAD)
@@ -195,8 +194,8 @@ commit is shaped when it is made.
    remote holds anything you have not seen. The nodes above fast-forward, so they push normally.
    CI builds every node; nothing is verified per node.
 
-3. **Finalize** as for any chain — ready for review once, a changeset per node, one tracker comment
-   for the whole chain — and report the shape (below), bottom-up, with PR numbers.
+3. **Finalize** as for any chain — a changeset per node, ready once, one tracker comment for the
+   whole chain — and report the shape (below), bottom-up, with PR numbers.
 
 ## Report the shape
 
@@ -205,8 +204,7 @@ nodes, what is in each and whether it needs reading, in bottom-up reading order,
 number. He reads the outcome; he does not arbitrate the cut. If the cuts come out reading wrong that
 is the signal to revisit the rule, and this report is the only channel that carries it.
 
-Hand-off line: "chain of N PRs, one tracker issue, here is the bottom-up reading order — these M
-decisions need you." Landing it is `git-workflow` → land, on his request.
+The line is "chain of N PRs, one tracker issue, here is the bottom-up reading order".
 
 ## Downstack edits and conflicts
 
@@ -215,7 +213,7 @@ cascades on merge. So after editing a lower node, commit and push it, then propa
 (`git-workflow` → stack). Merge the main line into the **bottom** node only and carry it up from
 there: a PR's diff is measured against the node below it, so merging the main line straight into an
 upper node would make its commits read as that node's own work. Merge rather than rebase, so review
-comments keep their anchors. Re-verify once at the tip afterwards — not per node.
+comments keep their anchors. Verify at the tip afterwards — not per node.
 
 A conflict surfaces on a specific node, and two rules follow:
 
@@ -228,6 +226,7 @@ nodes above it costs everyone a re-read.
 
 ## Land the chain
 
-Merging is irreversible and outward-facing: **the human asks for it**, and it goes through
-`git-workflow` → land, which knows whether the platform lands a chain atomically and what to avoid
-(merging a mid-stack PR by hand, for one, typically lands every node below it and strands the rest).
+Merging is irreversible and outward-facing. Whether a run may do it, and how, is `git-workflow` →
+land, which knows whether the platform lands a chain atomically and what to avoid (merging a mid-stack
+PR by hand, for one, typically lands every node below it and strands the rest). The chain lands whole
+or not at all: a stop on one node stops all of them.

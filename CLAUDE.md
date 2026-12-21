@@ -70,7 +70,7 @@ with no manifest and no marketplace entry.
 ## Workspace and pull requests
 
 Work here runs in Paseo workspaces, several in parallel. Keep the admin off the user: name
-the workspace, and get every change into a pull request without asking. The user only
+the workspace, and get every change into a pull request without asking. The user
 reviews and merges.
 
 **Name the workspace** as soon as the first real task is known. Find it with
@@ -94,7 +94,7 @@ when the task turns into something clearly different. No Paseo tools → skip.
   bump, and `validate --strict` on a mismatch between the two.
 - Confirm the push landed (`git status --porcelain` empty, `HEAD` equals `@{u}`) and end the
   turn with the PR URL.
-- Never merge, never push to `main` directly. Skip all of this only when the user says not
+- Never push to `main` directly, and merge only on the owner's request (the `git-workflow` skill → Land). Skip all of this only when the user says not
   to commit or the work is an explicit throwaway experiment.
 
 The commands for each step — and for stacked PRs and landing — are in the `git-workflow`

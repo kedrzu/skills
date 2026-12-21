@@ -66,7 +66,7 @@ stop; the account tells him what broke, why, and how it was fixed. Where correct
 
 Any fork the fix holds — two shapes of the fix, a behaviour someone may have meant — is judged by its
 door (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`): take a two-way one
-and record it with how to reverse it; only an open one-way door stops the run.
+and go on; only an open one-way door stops the run.
 
 ## Stage 2: Fix
 

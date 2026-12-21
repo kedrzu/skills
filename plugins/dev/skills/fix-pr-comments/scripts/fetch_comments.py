@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Fetch unresolved PR review comments from every node of the chain, and from submodule PRs.
+"""Fetch what the owner or a review still waits for on every PR of the task.
+
+Per PR: the threads the fix loop has to read (unresolved ones, and a resolved one where the
+owner wrote under our answer) and the owner's top-level comments and review bodies that no
+`## 🤖` comment of ours links yet.
 
 A task can land as a chain of stacked pull requests, and review publishes each finding on
 the node whose diff holds its lines. Reading only the branch's own PR would therefore skip
@@ -10,8 +14,9 @@ which is also the order the fix loop travels.
 Each entry carries the PR a fix for it has to be committed on and answered against. An
 unstacked branch is a chain of one and reads exactly as it always has.
 
-Chain discovery is imported from the review skill rather than copied: both skills have to
-agree on what the nodes are, and two implementations of that would eventually disagree.
+Reading the chain and the comments is imported from the review skill rather than copied: both
+skills have to agree on what the nodes are and who wrote what, and two implementations of that
+would eventually disagree.
 """
 
 import json
@@ -28,173 +33,22 @@ from pr_stack import (  # noqa: E402
     get_pr_for_branch,
     get_repo_info,
     get_repo_root,
-    has_our_header,
-    is_trusted_author,
     run,
-    run_or_raise,
 )
+from pr_threads import ask_index, fetch_conversation, fetch_threads, needs_work  # noqa: E402
 
-GRAPHQL_QUERY = """
-query($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
-  repository(owner: $owner, name: $repo) {
-    pullRequest(number: $number) {
-      url
-      title
-      reviewThreads(first: 100, after: $cursor) {
-        pageInfo {
-          hasNextPage
-          endCursor
-        }
-        nodes {
-          id
-          isResolved
-          isOutdated
-          path
-          line
-          startLine
-          comments(first: 50) {
-            nodes {
-              id
-              databaseId
-              body
-              author { __typename login }
-              createdAt
-              path
-              line
-              startLine
-              diffHunk
-            }
-          }
-        }
-      }
+
+def fetch_open_items(repo, pr_number):
+    """The `threads` and `conversation` of one PR that still need an answer."""
+    return {
+        "threads": [
+            {**thread, "askCommentIndex": ask_index(thread["comments"])}
+            for thread in fetch_threads(repo, pr_number) if needs_work(thread)
+        ],
+        "conversation": [
+            item for item in fetch_conversation(repo, pr_number) if not item["answered"]
+        ],
     }
-  }
-}
-"""
-
-
-def is_agent_authored(body, author):
-    """True when a comment was written by an agent (marker header) or by a GitHub App
-    (CodeRabbit, Dependabot, ...), which posts plain prose with no marker."""
-    return has_our_header(body) or (author or {}).get("__typename") == "Bot"
-
-
-def get_unresolved_threads(owner, repo, pr_number):
-    all_threads = []
-    pr_url = ""
-    pr_title = ""
-    cursor = None
-
-    while True:
-        cmd = [
-            "gh", "api", "graphql",
-            "-F", f"owner={owner}",
-            "-F", f"repo={repo}",
-            "-F", f"number={pr_number}",
-            "-f", f"query={GRAPHQL_QUERY}",
-        ]
-        if cursor:
-            cmd += ["-F", f"cursor={cursor}"]
-
-        result = run_or_raise(
-            cmd, what=f"fetching review threads for {owner}/{repo}#{pr_number} failed"
-        )
-        if not result:
-            # `gh` succeeded but said nothing. Ending the loop here would truncate the
-            # thread list silently, which is the failure this call was made loud to avoid.
-            raise ChainError(
-                f"fetching review threads for {owner}/{repo}#{pr_number} returned no output"
-            )
-
-        data = json.loads(result)
-        pr_data = data["data"]["repository"]["pullRequest"]
-        review_threads = pr_data["reviewThreads"]
-        threads = review_threads["nodes"]
-        pr_url = pr_data.get("url", "")
-        pr_title = pr_data.get("title", "")
-
-        all_threads.extend(threads)
-
-        page_info = review_threads["pageInfo"]
-        if page_info["hasNextPage"]:
-            cursor = page_info["endCursor"]
-        else:
-            break
-
-    repo_full = f"{owner}/{repo}"
-    unresolved = []
-    for thread in all_threads:
-        if thread["isResolved"]:
-            continue
-        # Comments from authors without write access are dropped before anything below
-        # reads them: they are never the ask and never settle one, and a thread with
-        # nothing else in it is not returned at all.
-        comments = [
-            c for c in thread["comments"]["nodes"]
-            if is_trusted_author(repo_full, c.get("author"))
-        ]
-        if not comments:
-            continue
-
-        first_body = comments[0].get("body", "")
-        first_stripped = first_body.lstrip()
-        # Legacy headers — review no longer posts either, but in-flight PRs still
-        # carry them. Without a human reply they are FYI-only; with a reply, the
-        # reply is the ask, and from there they are ordinary threads.
-        is_heads_up = (first_stripped.startswith("## 👀 HEADS UP")
-                       or first_stripped.startswith("## 🧭 FLOW"))
-
-        origins = [
-            "agent" if is_agent_authored(c.get("body", ""), c.get("author")) else "human"
-            for c in comments
-        ]
-
-        has_human_reply = "human" in origins[1:]
-
-        # The operative comment — "the ask" — is the LATEST human comment in the
-        # thread; with no human comment at all it is the first one. A human reply
-        # supersedes the agent finding it answers, and a later human reply
-        # supersedes an earlier one.
-        human_indexes = [i for i, o in enumerate(origins) if o == "human"]
-        ask_index = human_indexes[-1] if human_indexes else 0
-
-        # Our own answer posted as a comment of its own, as older runs did. It is our
-        # output, and it becomes his input only when he replies under it, which makes
-        # the thread longer than one comment and sends it down the normal path above.
-        if len(comments) == 1 and origins[0] == "agent" and first_stripped.startswith("## 🤖"):
-            continue
-
-        # Skip heads-up threads that the human hasn't engaged with — a
-        # heads-up only becomes actionable when the human replies with an
-        # instruction. Without a reply it's just "FYI, look at this".
-        thread_comments = []
-        for i, c in enumerate(comments):
-            entry = {
-                "author": c["author"]["login"] if c.get("author") else "unknown",
-                "origin": origins[i],
-                "body": c["body"],
-            }
-            # Keep diffHunk only on first comment (useful context)
-            if i == 0 and c.get("diffHunk"):
-                entry["diffHunk"] = c["diffHunk"]
-            thread_comments.append(entry)
-
-        thread_out = {
-            "threadId": thread["id"],
-            "path": thread.get("path") or (comments[0].get("path") if comments else None),
-            "line": thread.get("line"),
-            "startLine": thread.get("startLine"),
-            "isOutdated": thread.get("isOutdated", False),
-            "firstCommentDatabaseId": comments[0].get("databaseId"),
-            "firstCommentOrigin": origins[0],
-            "hasHumanReply": has_human_reply,
-            "askOrigin": origins[ask_index],
-            "askCommentIndex": ask_index,
-            "comments": thread_comments,
-        }
-        unresolved.append(thread_out)
-
-    return unresolved, pr_url, pr_title
 
 
 def get_submodules(cwd=None):
@@ -223,7 +77,6 @@ def main():
         print(json.dumps({"error": str(error)}))
         sys.exit(1)
 
-    owner, repo = chain["repo"].split("/", 1)
     branch = chain["branch"]
     results = []
 
@@ -233,26 +86,24 @@ def main():
     if nodes[0]["prNumber"] is not None:
         for node in nodes:
             try:
-                threads, pr_url, pr_title = get_unresolved_threads(owner, repo, node["prNumber"])
+                items = fetch_open_items(chain["repo"], node["prNumber"])
             except ChainError as error:
                 print(json.dumps({
                     "error": f"node {node['index']}/{len(nodes)} (PR #{node['prNumber']}): {error}"
                 }))
                 sys.exit(1)
             results.append({
-                "repo": f"{owner}/{repo}",
+                "repo": chain["repo"],
                 "prNumber": node["prNumber"],
-                "prUrl": pr_url,
-                "prTitle": pr_title,
                 "branch": node["branch"],
                 "node": node["index"],
                 "nodeCount": len(nodes),
                 "isCurrent": node["isCurrent"],
                 "pathPrefix": "",
-                "threads": threads
+                **items,
             })
     else:
-        print(json.dumps({"error": f"No PR found for branch '{branch}' in {owner}/{repo}"}), file=sys.stderr)
+        print(json.dumps({"error": f"No PR found for branch '{branch}' in {chain['repo']}"}), file=sys.stderr)
 
     # Submodule PRs
     submodules = get_submodules(cwd=repo_root)
@@ -273,15 +124,13 @@ def main():
             sys.exit(1)
         if sub_pr:
             try:
-                threads, pr_url, pr_title = get_unresolved_threads(sub_owner, sub_repo, sub_pr)
+                items = fetch_open_items(f"{sub_owner}/{sub_repo}", sub_pr)
             except ChainError as error:
                 print(json.dumps({"error": f"submodule {sub_path} (PR #{sub_pr}): {error}"}))
                 sys.exit(1)
             results.append({
                 "repo": f"{sub_owner}/{sub_repo}",
                 "prNumber": sub_pr,
-                "prUrl": pr_url,
-                "prTitle": pr_title,
                 "branch": sub_branch,
                 # A submodule PR is never a node of the main repo's chain: it is a
                 # separate PR in a separate repository, read as a chain of one.
@@ -289,14 +138,14 @@ def main():
                 "nodeCount": 1,
                 "isCurrent": True,
                 "pathPrefix": sub_path + "/",
-                "threads": threads
+                **items,
             })
 
     if not results:
         print(json.dumps({"error": "No PRs found for current branch in any repo"}))
         sys.exit(1)
 
-    print(json.dumps(results, indent=2))
+    print(json.dumps(results, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

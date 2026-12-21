@@ -161,7 +161,9 @@ every node below it and leaves the rest open.
 
 ## Land
 
-On the owner's request only. It is irreversible and lands on `main`.
+On the owner's request only; a run in this repository ends at a ready PR. It is irreversible and lands
+on `main`. A repository that carries this one as a submodule may hold the owner's standing request for
+the PRs its own work opens here; landing one under it is landing on request.
 
 - **One PR**: `gh pr merge <number> --squash --match-head-commit <head sha>` — the squash commit's
   subject is the PR title with `(#<number>)`, as in `git log`. Branches are not deleted on merge

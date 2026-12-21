@@ -5,7 +5,7 @@ description: Build large or architectural work — a new subsystem, a new patter
 
 # Build
 
-The `/dev:build` entry point of the dev pipeline: spec → plan → execute → verify, with **deep design
+The `/dev:build` entry point of the dev pipeline: spec → plan → execute → review → finish, with **deep design
 work**: the spec settles the architecture, the plan designs within it. Here the session is a **conductor**: it talks with the user, holds the decisions,
 dispatches one phase agent per phase, reads their short reports and brings him only the one-way
 doors. A build's session would otherwise grow toward the context window (median main-context peak
@@ -31,8 +31,8 @@ Decider between `/dev:feature` and `/dev:build`: does the work require **choosin
 Also not `/dev:build`:
 
 - Standalone "verify / make it green" (no feature to build) → the project's `verify` skill.
-- A review of a PR outside a run → `/dev:review`, when the user asks. The run's own review is the
-  owner's loop after finalizing.
+- A review of a PR outside a run → `/dev:review`, when the user asks. The run's own review is
+  part of the run.
 
 ## What the conductor does, and does not
 
@@ -67,13 +67,13 @@ needs doing that no role covers, dispatch an agent with a narrow brief.
    over the plan and the change: an unfinished task or undischarged protection is a correction it
    finishes; only a decision the plan did not settle comes back. Whether each `**Must protect:**`
    entry is really discharged is the auditor's question — do not ask it again of a DONE report.
-5. **Verify** — the verifier (the project's full protocol), then the spec checker: one row per
-   acceptance criterion. Any FAIL goes back to an implementer, then the verifier and the spec checker
-   again.
-6. **Account, finalize** — the account writer, then the finalizer. The WHY is the spec's Problem and
-   Scope.
-7. **Review** — the owner's review loop, as the pipeline says: its rounds run in subagents, so only
-   what he reads reaches you.
+5. **Check the spec** — the spec checker: one row per acceptance criterion. Any FAIL goes back to an
+   implementer, then the spec checker again.
+6. **Publish for review** — the finalizer, first part. The WHY is the spec's Problem and Scope.
+7. **Review** — you run the loop, as the pipeline says. An implementer you dispatch answers each round
+   per `${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/SKILL.md`; continue the same one in later rounds.
+8. **Finish** — the verifier (the project's full protocol; a fix that changed behaviour goes back to
+   7), then the account writer, then the finalizer's second part.
 
 ## Splitting a large build
 
@@ -84,14 +84,14 @@ with the concrete split, as a decision judged by its door. Split, each piece run
 otherwise it proceeds as one `/dev:build`.
 
 **Splitting the run is not splitting the PR.** Whether one run lands as one PR or a stacked chain is
-decided after the full verify, on the finished code, by the finalizer
+decided on the finished code, before review, by the finalizer
 (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/stacked-prs.md`) — and a `/dev:build` that stayed
 one run is the likeliest thing in this pipeline to have a real seam.
 
 ## Red flags — STOP
 
 - **Picking a design without a decider, or deciding a one-way one without him.** The comparison goes
-  to whoever its door names, and the choice into the account.
+  to whoever its door names.
 - **Manufacturing fake disagreement when the designs converge.** Present the consensus and say so.
 - **Starting the planner before the spec is approved.** The spec gate loops until a whitelist phrase.
 

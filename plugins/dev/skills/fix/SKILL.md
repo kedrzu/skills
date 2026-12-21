@@ -5,13 +5,12 @@ description: Use when fixing a specific bug, small tweak, lint or compilation er
 
 # Fix
 
-Quick bug-fix pipeline: you prove the root cause and fix it yourself, in this session, verify it,
-explain it and put it up for review, then run the owner's review loop over the PR. No spec, no plan,
-and no approval gate: a well-defined bug is fixed without stopping, and until the review loop the
-run comes back to the user only for a one-way door.
+Quick bug-fix pipeline: you prove the root cause and fix it yourself, in this session; fresh reviewers
+read the fix, you answer them, and the run finishes it. No spec, no plan and no approval gate: a
+well-defined bug is fixed without stopping, and the run comes back to the user only for a stop.
 Shared rules: `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
 
-**Announce:** "Using /dev:fix to resolve this issue. I'll find the root cause, fix it, verify it and put it up for review — coming back to you only for a decision that is hard to undo, then for each review round."
+**Announce:** "Using /dev:fix to resolve this issue. I'll find the root cause, fix it, have it reviewed and finish it — coming back to you only when something needs your decision."
 
 Verifying and publishing the fix go through the project's `verify` and `git-workflow` skills
 (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/contracts.md`). If either is missing, say so
@@ -41,21 +40,18 @@ the same routing applies then: say so and move it.
    understand, classify, the red-first decision.
 3. **Judge the decisions the fix holds** by their door
    (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`). Two-way ones you
-   take and record; only an open one-way door stops the run and goes to him as a decision brief.
+   take; only an open one-way door stops the run and goes to him as a decision brief.
 4. **Fix** the root cause, then **prune** inline (`prune`, an implementation run) and run the
    scoped check.
-5. **Verify** — the project's full `verify` protocol, the last check; fix every failure.
-6. **Account, finalize** — write the account and finalize yourself, as the pipeline says. It opens
-   with what broke, why, and how it was fixed — the diagnosis is the WHY for the changeset too. A fix
-   is always one PR.
-7. **Review** — the owner's review loop, as the pipeline says.
+5. **Publish, review, finish** — as the pipeline says; you answer the findings yourself. The diagnosis is
+   the WHY for the changeset and opens the account. A fix is always one PR.
 
 A decision that surfaces during the fix is judged the same way. Three failed hypotheses: bring the
 evidence and your best guess at the real cause to the user.
 
 ## References
 
-- `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` — the shared rules: the account, finalizing, the review loop.
+- `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` — the shared rules: review, verify, finish.
 - `${CLAUDE_PLUGIN_ROOT}/skills/fix/references/diagnosis.md` — the four diagnosis phases, the red-first decision, the fix, the 3-strike rule.
 - `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/socratic-protocol.md` — asking the user a question.
-- `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md` — judging a decision's door; the decision brief.
+- `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md` — judging a decision's door; where a run stops; the decision brief.

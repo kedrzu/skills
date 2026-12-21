@@ -42,7 +42,9 @@ point at it rather than copy it.
 - **Stack** — a chain of dependent PRs: add a node on top, **propagate an edit to a lower node upward
   without force-pushing**, **check out the tip**, **check out node `k`**, what must stay in the bottom
   node, how the chain lands.
-- **Land** — how a finished change is merged; run only on the owner's request.
+- **Land** — how a finished change is merged, and whether a `dev` pipeline run may merge by itself: for
+  which entry points and into which base. Unless the section says so, a run ends at a ready PR.
+- **Defer** — how a review finding put off for later is filed; without it, findings are fixed or declined.
 
 A section that misses one of the bold items has a gap of exactly that item. A section that says the
 project does not do something counts as covered — that is an answer, not a gap.
@@ -66,7 +68,8 @@ has run is a guess, and a wrong guess fails silently.
 
 One round, genuine gaps only, each with the answer you would recommend: direct pushes to `main` or
 PRs only; which tracker, and how an issue is tied to a branch; whether PRs open as drafts; whether
-changes ever land as stacks; who lands a change and how.
+changes ever land as stacks; who lands a change and how, and
+whether a pipeline run may merge by itself.
 
 The main-line answer also decides the `sync` config:
 

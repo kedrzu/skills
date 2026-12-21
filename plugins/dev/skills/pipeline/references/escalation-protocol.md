@@ -4,6 +4,23 @@ How every decision met during a run is taken: by the agents, or by the owner. Th
 severity and not whether the plan listed the file. It is **reversibility** — a two-way door the
 agents walk through on their own, a one-way door the owner decides.
 
+## Where a run stops
+
+A run comes back to the owner before its end only when:
+
+- something **cannot be undone** — a one-way door;
+- the work **contradicts what he approved**, or shows that its premise does not hold. A requirement
+  met another way with the same result is no contradiction: it is a fork, judged by its door;
+- landing needs **manual work on a shared environment**;
+- **two changes want contradictory things** — the main line moved and its intent excludes this one's;
+- **serious review findings keep coming back**, and another round would only bring the next one.
+  There is no number: you judge that the rounds are going in circles;
+- it **cannot go on**: a missing contract, infrastructure that will not come up, the same failure
+  after three different hypotheses, a push still rejected or a merge that failed.
+
+Everything else — a review finding, a two-way fork, a red check — the run settles itself. His answer
+clears the stop it answers, and the run goes on from there to its end.
+
 Consumed by: pipeline, fix, task, feature, build, deliver, and any skill that reuses the protocol.
 
 ## A correction is not a decision
@@ -34,30 +51,34 @@ the memory of what the owner decided before — and take it. Do what is best; do
   it. Describe the options neutrally, each with its consequences, and leave your preference out: a
   decider handed a preference tends to return it.
 
-Every two-way decision goes into the account under **Decisions taken**: what, why, and how to
-reverse it. It never stops the run.
+The run never stops for it. The account names it when it means something to someone who has not seen
+the code (`agents/account-writer.md`).
 
-## A one-way door: the owner decides
+## Asking him: the decision brief
 
-The run stops on that decision and brings him a **decision brief**. Assume he has not looked at the
-terminal for an hour and will open nothing else:
+A stop brings him a **decision brief**. Assume he has not looked at the terminal for an hour, has not
+read the code and will open nothing else:
 
 1. **Context** — in plain language, everything he needs to decide: what was being done, what
    surfaced, the evidence.
 2. **Options** — A, B, (C), each with its consequences. Only options you would carry out.
-3. **What makes it hard to reverse.**
+3. **What makes it hard to reverse**, when that is why you ask.
 4. **Recommendation** — which one and why.
+
+**He has to understand it without the code**: say what happens to a user, to data or to an
+environment, and explain a name or leave it out. For example:
+
+> Customers can now have one address instead of three, and the old address fields are ready to go. But
+> 212 customers have a different phone number in each address, and only one can stay. Once the old fields
+> are deleted, the other numbers cannot be brought back.
+>
+> A: keep the number of the last order and delete the rest. The courier may get no answer from a few customers.
+> B: keep all three numbers in a note on the customer. Nothing is lost, the note is ugly.
+>
+> I recommend B: it costs an hour, and A cannot be corrected later. Is B all right?
 
 Ask in his language. An agent puts the brief under "One-way decisions" in its report and the session
 asks it.
-
-## Two cases that are not judged by reversibility
-
-- **Going against something the owner said explicitly** — in the request, the spec, a design
-  decision, an earlier answer — is raised with him as a question in the brief's shape, whatever its
-  door.
-- **A deviation from the approved spec** is judged like any other door; when the agents take it, it is
-  listed first under Decisions taken.
 
 ## Wrong altitude is routing
 
@@ -65,9 +86,6 @@ When a discovery shows the work sits at the wrong entry point — a "bug" that t
 behaviour, a task that needs a spec or an architecture choice, a build that is several independent
 pieces — move it to the one that fits (`/dev:task`, `/dev:feature`, `/dev:build`, or separate runs)
 and say so. A larger entry point brings its own spec gate.
-
-A **hard failure** he must resolve — verify or a merge broke unrecoverably — stops the run the same
-way as a one-way door.
 
 ## While waiting: keep making progress
 

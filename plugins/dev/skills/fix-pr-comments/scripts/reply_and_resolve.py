@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
-"""Answer a run's PR review threads: reply on each thread, then resolve it.
+"""Answer a run's PR review threads: reply on each thread, and resolve the ones it settles.
 
-The answer is a reply on the thread itself, and the thread is resolved at once:
-he signs off on fixes in the chat where the run reported them, so nothing is left
-on GitHub for him to clear. A thread the fix outdated hides in Files changed —
-which no longer matters, because nothing there is waiting on him.
+The header says which: `Fixed` and `Acknowledged` settle a thread, so it is resolved at
+once. `Declined` (the builder's no to a serious finding) and `Upheld` (the next review's
+answer to that no) leave it open, because the other side still has to act on it.
 
 Everything one call posts goes out as **one review per PR** (`review/scripts/pr_review.py`
 says why and how), so the whole run's answers come in one call, after the last push:
 
 1. clear a leftover pending review of ours
-2. per thread, add a `## 🤖` reply — unless one of ours is already the latest comment
-3. submit, then resolve every thread
+2. per thread, add a `## 🤖 <header>` reply — unless that is already the latest comment
+3. submit, then resolve every thread its answer settles
 
-Idempotent, not atomic. A thread whose latest comment is our reply is not replied to
+Idempotent, not atomic. A thread whose latest comment is this same reply is not replied to
 again, which is what makes a retry safe. Resolving comes last and fails open: a failure
 there leaves the thread visible and safe to re-run, where resolving first could
 close a finding whose answer never landed.
@@ -30,7 +29,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "review" 
 from pr_review import (  # noqa: E402
     ReviewError, add_reply, clear_stale, discard_all, open_pending, submit,
 )
-from pr_stack import ChainError, has_our_header, is_trusted_author  # noqa: E402
+from pr_stack import ChainError, is_trusted_author  # noqa: E402
+
+# Whether an answer settles its thread.
+SETTLES = {"Fixed": True, "Acknowledged": True, "Declined": False, "Upheld": False}
 
 
 def run(cmd):
@@ -83,10 +85,11 @@ def fetch_thread_comments(thread_id):
     return node["comments"]["nodes"]
 
 
-def already_replied(repo, comments):
-    """True when the latest trusted comment under the source comment is one of our
-    replies. A reply of ours above a later comment of his answered an earlier ask, not
-    the one this run is answering; on a retry, our just-posted reply is the newest.
+def already_replied(repo, comments, header):
+    """True when the latest trusted comment under the source comment is our reply with this
+    header, as it is on a retry. A reply above a later comment of the owner's answered an
+    earlier ask, and one with another header is an earlier step of the same thread: a fix
+    follows a `Declined` that was upheld.
     Only trusted authors count, as in the fetch scripts: anyone can type the `## 🤖`
     header, and a stranger's comment must not get a thread resolved with no answer of
     ours on it, nor hide his ask behind it. Exits on a failed lookup — falling through
@@ -98,7 +101,7 @@ def already_replied(repo, comments):
         except ChainError as error:
             print(f"Failed to check a comment's author: {error}", file=sys.stderr)
             sys.exit(1)
-        return has_our_header(comment.get("body"))
+        return (comment.get("body") or "").lstrip().startswith(f"## 🤖 {header}")
     return False
 
 
@@ -128,20 +131,22 @@ def resolve_thread(thread_id):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Reply on the source threads and resolve them — one GitHub review per PR."
+        description="Reply on the source threads and resolve the settled ones — one GitHub review per PR."
     )
     parser.add_argument(
         "--answers", required=True,
         help="JSON file: a list of {repo, pr, threadId, header, message}. header: Fixed (the "
-             "code changed) or Acknowledged (it did not, and the message says why).",
+             "code changed) or Acknowledged (it did not, and the message says why) resolve the "
+             "thread; Declined (a serious finding turned down, with the reason) and Upheld (a "
+             "decline the verifier did not accept) leave it open.",
     )
     args = parser.parse_args()
 
     with open(args.answers) as f:
         answers = json.load(f)
     for answer in answers:
-        if answer.get("header") not in ("Fixed", "Acknowledged"):
-            print(f"Thread {answer.get('threadId')}: header must be Fixed or Acknowledged",
+        if answer.get("header") not in SETTLES:
+            print(f"Thread {answer.get('threadId')}: header must be one of {', '.join(SETTLES)}",
                   file=sys.stderr)
             sys.exit(1)
         answer["pr"] = int(answer["pr"])
@@ -160,7 +165,7 @@ def main():
                 print(f"{answer['threadId']}: could not read the thread; nothing posted",
                       file=sys.stderr)
                 sys.exit(1)
-            if already_replied(repo, comments):
+            if already_replied(repo, comments, answer["header"]):
                 print(f"Already answered, not replying again: {answer['threadId']}")
                 continue
             if (repo, pr) not in reviews:
@@ -180,12 +185,13 @@ def main():
         # and left out; the rest go.
         discard_all(reviews.values())
 
-    unresolved = [a["threadId"] for a in answers if not resolve_thread(a["threadId"])]
+    settled = [a["threadId"] for a in answers if SETTLES[a["header"]]]
+    unresolved = [thread_id for thread_id in settled if not resolve_thread(thread_id)]
     if unresolved:
         print(f"Replies posted, but these threads are still open: {', '.join(unresolved)}",
               file=sys.stderr)
         sys.exit(1)
-    print(f"Answered and resolved {len(answers)} thread(s).")
+    print(f"Answered {len(answers)} thread(s), resolved {len(settled)}.")
 
 
 if __name__ == "__main__":

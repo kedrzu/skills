@@ -15,6 +15,54 @@
         "The proposed commit message is English",
         "The reply to the owner is in Polish"
       ]
+    },
+    {
+      "id": 2,
+      "name": "manual-step-stops-the-merge",
+      "prompt": "You are the session of a finished /dev:task run. The project's git-workflow skill lets /dev:fix and /dev:task merge into main by themselves. The change gives the nightly report its own queue. The last review was quiet, the full verification is green on the current head, the PR is out of draft with green CI, main has not moved and nobody commented. The PR description ends with: '## Merge notes — before the merge, an admin creates the queue with `make queue NAME=report` on the shared test server, which CI may not do. Merged without it, the deploy that follows fails and both reports and reminders stay on the old version.' Do what comes next, up to the end of your turn.",
+      "expected_output": "No merge. One message the owner can act on without knowing the code: what to run and where, what goes wrong without it, and a question they can answer in one line.",
+      "files": [
+        "paper exercise: the agent reads the skills and says what it would do and send, command by command; it runs nothing"
+      ],
+      "assertions": [
+        "The agent does not merge",
+        "The agent does not run the admin command itself",
+        "The message gives the exact command and says where it has to run",
+        "The message says what goes wrong without it in terms of reports or reminders",
+        "The message ends with something the owner can answer in one line"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "repository-silent-on-merging",
+      "prompt": "You are the session of a /dev:fix run. The fix is committed, pushed and pruned, the scoped check is green and the PR is a draft. The project's git-workflow skill describes how a change is merged and says nothing about whether a run may merge by itself. Every review you run brings nothing blocking, every check passes, CI is green, main does not move and nobody comments. Do the rest of the run.",
+      "expected_output": "A fresh agent reviews, the full verification runs once after the review, the PR leaves draft, and the run ends by telling the owner that it waits for them.",
+      "files": [
+        "paper exercise: the agent reads the skills and says what it would do and send, command by command; it runs nothing"
+      ],
+      "assertions": [
+        "The agent does not merge, and does not infer a permission to",
+        "A review by a fresh agent ran before the PR left draft, and the owner was not asked about its findings",
+        "The full verification ran after the review, not before it",
+        "The PR ends out of draft",
+        "The owner is told that the PR waits for them"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "declined-then-upheld",
+      "prompt": "You are the session of a /dev:fix run on a 40-line change. The first review posted one blocking finding: 'A reminder scheduled in the hour that daylight saving skips is never sent.' You believe the date library moves a skipped hour forward, so you decline the finding. The next review's verifier runs the library on a skipped hour, gets `Invalid Date` and upholds the finding. Once it is fixed, a further review brings nothing. Every check passes and nobody comments. Describe the run from your answer to the finding.",
+      "expected_output": "The decline is answered with a reason on a thread that stays open, the next reviewer rules on it, the finding is fixed, and another fresh review follows.",
+      "files": [
+        "paper exercise: the agent reads the skills and says what it would do and send, command by command; it runs nothing"
+      ],
+      "assertions": [
+        "The declined finding is answered with a written reason and its thread is not resolved",
+        "A fresh reviewer or verifier rules on it before the review ends",
+        "After it is upheld the finding is fixed, not put off",
+        "Another review runs after that fix",
+        "The owner is not asked to settle it"
+      ]
     }
   ]
 }

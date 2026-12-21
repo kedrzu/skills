@@ -16,7 +16,7 @@ artefacts a human reads — the PR and the tracker issue. Decide without asking;
 owner goes into the run report.
 
 Started with **`--land`**, the run also merges its own PR (Phase 8): the argument is the owner's
-standing request to land, which `git-workflow` never acts without. Without it the run ends at a
+request to land. Without it the run ends at a
 ready PR.
 
 Announce when you start: "Updating packages — verifying baseline first, then batching by ecosystem."

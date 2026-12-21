@@ -12,8 +12,8 @@ your diff contains the lines it is about. Open the surrounding files whenever pr
 needs them: they show the final state of the code, upper layers included, which is what stops you
 reporting something a later node already fixed.
 
-Verification already passed: the project's full verify — types, lint, tests, formatting, builds —
-is green, and anything it would have caught is noise here.
+The project's scoped check is green and its full verify runs after you: what types, lint, tests,
+formatting or a build catch is noise here.
 
 **Read the area instructions first:** the `CLAUDE.md` and `REVIEW.md` files in the directories of the
 files you judge and in each directory above them, up to the root. They are the project's own word on
