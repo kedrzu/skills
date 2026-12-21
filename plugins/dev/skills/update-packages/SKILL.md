@@ -306,6 +306,11 @@ method and deploy, and who carries out the steps that follow the merge. Land onc
 already passed the full `verify`. Fix a red CI like a red batch; one you cannot fix leaves the PR
 open, and the chat summary says why.
 
+When the PR description records steps for the landing, **land** also says which of them have to be
+accepted before the merge. `--land` accepts none of them: it was given before they existed. If the owner has
+to accept them, stop before the merge with the PR open and ask him once, with the whole ordered list; once he
+accepts, merge and carry it out.
+
 Once it has landed and the steps after the merge are done, in a Paseo workspace (`$PASEO_WORKSPACE_ID` is set), archive the workspace:
 nothing in it is left for the owner. Archiving from inside the turn kills the agent before its
 final message is recorded, and that message is the owner's push notification, so arm the archive

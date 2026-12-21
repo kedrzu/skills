@@ -38,11 +38,13 @@ point at it rather than copy it.
   first (submodules, other repositories) and how to confirm the push landed. Also how to **commit
   only a given set of files** (nothing else staged) and how to **push what is already committed**.
 - **Publish** — the "ready for review" signal: out of draft, the PR description, the tracker comment,
-  and how the tracker issue is identified.
+  and how the tracker issue is identified. Also **where a change records the steps its landing takes beyond
+  the merge**, each with before or after the merge, its command and its check.
 - **Stack** — a chain of dependent PRs: add a node on top, **propagate an edit to a lower node upward
   without force-pushing**, **check out the tip**, **check out node `k`**, what must stay in the bottom
   node, how the chain lands.
-- **Land** — how a finished change is merged; run only on the owner's request.
+- **Land** — how a finished change is merged; run only on the owner's request. Also **who carries out the
+  recorded steps, and which of them somebody has to accept before the merge**.
 
 A section that misses one of the bold items has a gap of exactly that item. A section that says the
 project does not do something counts as covered — that is an answer, not a gap.

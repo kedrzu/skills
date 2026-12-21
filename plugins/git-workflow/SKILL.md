@@ -101,6 +101,8 @@ means the PR exists and its description is current.
 - **PR exists** → read the body with `gh pr view --json body --jq .body`, write the new one with
   `gh pr edit --body-file - <<'EOF' … EOF`.
 - **A draft exists anyway** (opened by hand) → `gh pr ready`.
+- **Steps the landing takes beyond the merge** (rare here) go in the description under `## Merge notes`:
+  before or after the merge, the exact command, how to check it.
 - **Tracker**: none. Skip the tracker comment and say so in the hand-off.
 - End the turn with the PR URL (`gh pr view --json url --jq .url`).
 
@@ -176,4 +178,5 @@ On the owner's request only. It is irreversible and lands on `main`.
   ```
 
 After landing, CI on `main` tags each bumped plugin as `<plugin>--v<version>` (`CLAUDE.md` →
-"Releases and CI"). Nothing else to do.
+"Releases and CI"). Nothing else to do, unless the description has `## Merge notes`: whoever lands the PR
+carries those steps out, after the owner has accepted the whole list before the merge.

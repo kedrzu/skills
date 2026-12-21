@@ -56,7 +56,7 @@ entry commits, re-verify, narrow down to the entry that turned it red, then reve
 handle it as a red entry above. Only once the batch is green, collect the after-merge steps **Rollout**
 prescribes for every entry still bumped into the PR description, where `git-workflow` **publish** keeps
 what a landing takes — each step once, however many entries share it — and report each
-`bumped <from> → <to>`. They get no tracker issue: whoever lands the PR carries them out.
+`bumped <from> → <to>`. They get no tracker issue: whoever lands the PR carries them out, as `git-workflow` **land** says.
 
 What only a deployment can prove stays unproven in this run: Verify covers the local part, and
 **Rollout** names how the rest is proven after merge. Say so in the report line ("bumped; deploy
