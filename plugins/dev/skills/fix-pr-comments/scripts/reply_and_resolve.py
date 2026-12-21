@@ -13,7 +13,9 @@ says why and how), so the whole run's answers come in one call, after the last p
 3. submit, then resolve every thread its answer settles
 
 Idempotent, not atomic. A thread whose latest comment is this same reply is not replied to
-again, which is what makes a retry safe. Resolving comes last and fails open: a failure
+again, which is what makes a retry safe. A thread the owner wrote in or closed after the
+answer's author read it is neither answered nor resolved: a later `## 🤖` would bury his words.
+Resolving comes last and fails open: a failure
 there leaves the thread visible and safe to re-run, where resolving first could
 close a finding whose answer never landed.
 """
@@ -29,7 +31,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "review" 
 from pr_review import (  # noqa: E402
     ReviewError, add_reply, clear_stale, discard_all, open_pending, submit,
 )
-from pr_stack import ChainError, is_trusted_author  # noqa: E402
+from pr_stack import ChainError  # noqa: E402
+from pr_threads import read_thread  # noqa: E402
 
 # Whether an answer settles its thread.
 SETTLES = {"Fixed": True, "Acknowledged": True, "Declined": False, "Upheld": False}
@@ -46,9 +49,12 @@ FETCH_THREAD_QUERY = """
 query($threadId: ID!) {
   node(id: $threadId) {
     ... on PullRequestReviewThread {
-      comments(first: 50) {
+      id
+      isResolved
+      comments(first: 100) {
         nodes {
           body
+          createdAt
           author { __typename login }
         }
       }
@@ -69,7 +75,9 @@ mutation($threadId: ID!) {
 """
 
 
-def fetch_thread_comments(thread_id):
+def fetch_thread(repo, thread_id):
+    """The thread as `read_thread` gives it, strangers dropped: a stranger's comment must
+    neither get a thread resolved nor hide the owner's behind it. None when it cannot be read."""
     result, err = run([
         "gh", "api", "graphql",
         "-F", f"threadId={thread_id}",
@@ -82,27 +90,26 @@ def fetch_thread_comments(thread_id):
     if not node:
         print("Thread not found", file=sys.stderr)
         return None
-    return node["comments"]["nodes"]
+    try:
+        return read_thread(repo, node)
+    except ChainError as error:
+        print(f"Failed to check a comment's author: {error}", file=sys.stderr)
+        return None
 
 
-def already_replied(repo, comments, reply):
-    """True when the latest trusted comment under the source comment is this same reply, as
-    it is on a retry. The whole text counts, not the header: a thread the owner reopened gets
-    a second `Fixed`, and it says something else. A reply above a later comment of the
-    owner's answered an earlier ask.
-    Only trusted authors count, as in the fetch scripts: anyone can type the `## 🤖`
-    header, and a stranger's comment must not get a thread resolved with no answer of
-    ours on it, nor hide his ask behind it. Exits on a failed lookup — falling through
-    would post a second reply on exactly the retry this check exists to protect."""
-    for comment in reversed(comments[1:]):
-        try:
-            if not is_trusted_author(repo, comment.get("author") or {}):
-                continue
-        except ChainError as error:
-            print(f"Failed to check a comment's author: {error}", file=sys.stderr)
-            sys.exit(1)
-        return _normalised(comment.get("body") or "") == _normalised(reply)
-    return False
+def already_replied(comments, reply):
+    """True when the latest comment under the source comment is this same reply, as it is on
+    a retry. The whole text counts, not the header: a thread the owner reopened gets a second
+    `Fixed`, and it says something else."""
+    return len(comments) > 1 and _normalised(comments[-1]["body"]) == _normalised(reply)
+
+
+def spoken_since(thread, read_until):
+    """True when the owner said something the answer cannot have taken into account: a comment
+    newer than `read_until`, the last one its author read, or a resolve without a word."""
+    return thread["state"] == "vetoed" or any(
+        comment["from"] == "owner" and comment["createdAt"] > read_until for comment in thread["comments"]
+    )
 
 
 def _normalised(body):
@@ -140,7 +147,8 @@ def main():
     )
     parser.add_argument(
         "--answers", required=True,
-        help="JSON file: a list of {repo, pr, threadId, header, message}. header: Fixed (the "
+        help="JSON file: a list of {repo, pr, threadId, readUntil, header, message}. readUntil: the "
+             "createdAt of the last comment you read in the thread. header: Fixed (the "
              "code changed) or Acknowledged (it did not, and the message says why) resolve the "
              "thread; Declined (a blocking finding the builder changed nothing for, whatever the "
              "reason) and Upheld (a decline the verifier did not accept) leave it open.",
@@ -154,9 +162,12 @@ def main():
             print(f"Thread {answer.get('threadId')}: header must be one of {', '.join(SETTLES)}",
                   file=sys.stderr)
             sys.exit(1)
+        if not answer.get("readUntil"):
+            print(f"Thread {answer.get('threadId')}: readUntil is missing", file=sys.stderr)
+            sys.exit(1)
         answer["pr"] = int(answer["pr"])
 
-    reviews = {}
+    reviews, unread = {}, []
     try:
         # A leftover pending reply is invisible to him, so it must be gone before
         # anything below decides a thread was already answered.
@@ -165,14 +176,17 @@ def main():
 
         for answer in answers:
             repo, pr = answer["repo"], answer["pr"]
-            comments = fetch_thread_comments(answer["threadId"])
-            if not comments:
+            thread = fetch_thread(repo, answer["threadId"])
+            if not thread:
                 print(f"{answer['threadId']}: could not read the thread; nothing posted",
                       file=sys.stderr)
                 sys.exit(1)
             reply = f"## 🤖 {answer['header']}\n\n{answer['message']}"
-            if already_replied(repo, comments, reply):
+            if already_replied(thread["comments"], reply):
                 print(f"Already answered, not replying again: {answer['threadId']}")
+                continue
+            if spoken_since(thread, answer["readUntil"]):
+                unread.append(answer["threadId"])
                 continue
             if (repo, pr) not in reviews:
                 reviews[(repo, pr)] = open_pending(repo, pr)
@@ -190,13 +204,25 @@ def main():
         # and left out; the rest go.
         discard_all(reviews.values())
 
-    settled = [a["threadId"] for a in answers if SETTLES[a["header"]]]
-    unresolved = [thread_id for thread_id in settled if not resolve_thread(thread_id)]
+    unresolved = []
+    for answer in answers:
+        if not SETTLES[answer["header"]] or answer["threadId"] in unread:
+            continue
+        # Read again: he may have written while the review was being submitted.
+        thread = fetch_thread(answer["repo"], answer["threadId"])
+        if thread and spoken_since(thread, answer["readUntil"]):
+            unread.append(answer["threadId"])
+        elif not thread or not resolve_thread(answer["threadId"]):
+            unresolved.append(answer["threadId"])
     if unresolved:
         print(f"Replies posted, but these threads are still open: {', '.join(unresolved)}",
               file=sys.stderr)
+    if unread:
+        print("Left alone, the owner wrote there or closed the thread after you read it: "
+              f"{', '.join(unread)}", file=sys.stderr)
+    if unresolved or unread:
         sys.exit(1)
-    print(f"Answered {len(answers)} thread(s), resolved {len(settled)}.")
+    print(f"Answered {len(answers)} thread(s).")
 
 
 if __name__ == "__main__":

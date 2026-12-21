@@ -183,7 +183,7 @@ publishing ours would publish his.
 
 **Answer the declined findings the verifier ruled on** through
 `${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/scripts/reply_and_resolve.py --answers <answers.json>`
-(`[{"repo", "pr", "threadId", "header", "message"}]`): `Upheld` with what disproves the builder's
+(`[{"repo", "pr", "threadId", "readUntil", "header", "message"}]`, `readUntil` being the `createdAt` of the last comment you read there): `Upheld` with what disproves the builder's
 reason, which leaves the thread open to be fixed, or `Acknowledged` with why the reason holds, which
 resolves it.
 
