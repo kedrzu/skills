@@ -109,12 +109,13 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/scripts/reply_and_resolve.p
 
 `answers.json` is a list of `{"repo", "pr", "threadId", "header", "message"}`, `pr` being the PR that
 carries the thread. Everything goes out as **one GitHub review per PR**, which is why the call waits for
-the last push. `header` is `Fixed` when the code changed; `Acknowledged` when it did not (a small
-finding declined or put off, a claim that no longer held, a question answered), saying which; and
-`Declined` for a `🚨 BLOCKING` finding you turn down, which leaves its thread open for the next review.
-The answer has to be true of the code now on the PR, so it says what prune removed from the fix.
-Re-running is safe after any failure. If it stops because he has a draft review of his own open on that
-PR, ask him to submit or discard it: publishing ours would publish his.
+the last push. `header` is `Fixed` when the code changed; `Acknowledged` when it did not (a smaller
+finding declined, put off or no longer true, a question answered, a finding the owner talked down),
+saying which; and `Declined` for every other `🚨 BLOCKING` finding with no code change behind the answer,
+one you think no longer holds included: its thread stays open for the next review, because you may not
+close a serious finding alone. The answer has to be true of the code now on the PR, so it says what
+prune removed from the fix. Re-running is safe after any failure. If it stops because he has a draft
+review of his own open on that PR, ask him to submit or discard it: publishing ours would publish his.
 
 On each PR where you answered something, post the round's lines as one top-level comment headed
 `## 🤖 Fix summary` (`gh pr comment <n> --repo <owner/repo> --body-file <summary.md>`): a line per thread

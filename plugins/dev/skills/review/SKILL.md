@@ -116,9 +116,10 @@ Hand every finding, all axes together, to a single agent running
 repository language, the spec and any design folder or plan the change was built from (an
 over-building finding is checked against what was already chosen there), and hand it two more things:
 
-- **every unresolved `🚨 BLOCKING` thread the builder declined** — our `## 🤖 Declined` reply is its
-  last comment. The verifier rules on each, whether or not a finder raised it again: the builder may
-  not close a serious finding alone;
+- **the existing threads**, resolved ones included, so that what was settled is dropped before anybody
+  counts it. Name the unresolved `🚨 BLOCKING` ones the builder declined, where our `## 🤖 Declined` reply
+  is the last comment: the verifier rules on each, whether or not a finder raised it again, because the
+  builder may not close a serious finding alone;
 - **the memory** when it exists: `.context/reviews/<bottom>/memory.md`, written by step 5 of earlier
   runs, `<bottom>` being the bottom node's branch from `nodes.json` with `/` replaced by `-`, as
   `generate_diffs.py` names its directory.
@@ -146,7 +147,8 @@ threads and judge, including what he wrote under them:
 
 |Thread|Means|
 |-|-|
-|resolved, with our `## 🤖` reply|fixed or answered: the work behind it is done, never re-raise what it reports|
+|resolved, with our `## 🤖 Fixed` reply|settled only while the fix holds: a finding the verifier proved against the code as it stands is posted again, with a link to the old thread|
+|resolved, with our `## 🤖 Acknowledged` reply|declined, put off or answered: not raised again, unless the verifier let it through with a reason|
 |resolved, with no reply of ours|the owner's "no", and it stands. Re-deriving it from another call site or another axis, in different words, is the failure to avoid|
 |carrying a reply from the owner|settled by what he wrote, on the thread or in a top-level comment|
 |unresolved otherwise|still standing; a genuinely new finding may go next to it|
@@ -219,12 +221,13 @@ one with what disproved it. Those lines show whether the pass was any good; *"5 
 Findings dropped as already settled are only counted. With more than one node, say which node each
 finding landed on.
 
-Then say whether review is **finished**, over the whole chain rather than per PR. A run is
-**quiet** when no blocking finding survived the verifier, wherever it was reported, and none was upheld; one that brought a serious finding is not quiet,
-even if that finding is declined afterwards. One quiet run finishes the review, or two in a row when
-the change adds about 500 lines or more, because on a large change one pass misses more. The memory
-holds each run's `review run <n>` line. Waiting for a run that brings nothing at all would never end:
-fresh reviewers always find a few more small things.
+Then say whether review is **finished**, over the whole chain rather than per PR. A run is **quiet**
+when it upheld nothing and brought nothing blocking: posted, given in chat, or matching a thread that is
+still open. What was dropped as settled does not count; a serious finding does, even if it is declined
+afterwards. One quiet run finishes the review, or two in a row when the change adds about 500 lines or
+more, because on a large change one pass misses more. The memory holds each run's `review run <n>` line.
+Waiting for a run that brings nothing at all would never end: fresh reviewers always find a few more
+small things.
 
 ## 5. Record the run
 

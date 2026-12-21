@@ -100,8 +100,8 @@ review per PR. The header says whether the thread is settled:
 |Header|Says|Thread|
 |-|-|-|
 |`Fixed`|the code changed|resolved|
-|`Acknowledged`|it did not, and why: declined, put off, no longer true, or a question answered|resolved|
-|`Declined`|the builder turns a `🚨 BLOCKING` finding down, with the reason|stays open until the next review rules on it|
+|`Acknowledged`|it did not, and why: declined, put off, no longer true, or a question answered. On a `🚨 BLOCKING` finding only when the owner talked it down or a review accepted the decline|resolved|
+|`Declined`|the builder changes nothing for a `🚨 BLOCKING` finding, whatever the reason|stays open until the next review rules on it|
 |`Upheld`|that review does not accept the reason|stays open until it is fixed|
 
 A top-level comment cannot be resolved. It counts as answered once a `## 🤖` top-level comment of ours
@@ -113,7 +113,8 @@ holds its link.
 |unresolved, ending in `## 🤖 Declined`|waiting for the next review|
 |unresolved, ending in `## 🤖 Upheld`|to be fixed|
 |with a reply from the owner after our last answer, resolved or not|**settled by what he wrote**, and the reply is the ask|
-|resolved, with our `## 🤖` reply|fixed or answered; never re-raise what the reply reports|
+|resolved, with our `## 🤖 Fixed` reply|fixed, while the fix holds; a problem proven to be still there is posted again, linking this thread|
+|resolved, with our `## 🤖 Acknowledged` reply|answered; not raised again unless its code changed or the answer is shown to be wrong|
 |resolved, with no reply of ours|his **veto**: he read it and said no. It does not come back|
 
 A reply from him is an instruction, not a claim to be assessed: a comment naming a change is the

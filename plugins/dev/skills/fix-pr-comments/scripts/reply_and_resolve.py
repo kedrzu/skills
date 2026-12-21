@@ -137,8 +137,8 @@ def main():
         "--answers", required=True,
         help="JSON file: a list of {repo, pr, threadId, header, message}. header: Fixed (the "
              "code changed) or Acknowledged (it did not, and the message says why) resolve the "
-             "thread; Declined (a serious finding turned down, with the reason) and Upheld (a "
-             "decline the verifier did not accept) leave it open.",
+             "thread; Declined (a blocking finding the builder changed nothing for, whatever the "
+             "reason) and Upheld (a decline the verifier did not accept) leave it open.",
     )
     args = parser.parse_args()
 
