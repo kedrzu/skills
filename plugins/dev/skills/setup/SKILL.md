@@ -31,7 +31,7 @@ reaches them.
 
 Look for `.claude/skills/verify/SKILL.md` and map what it says against the contract: it needs a
 scoped mode and a full one. Look for `.claude/skills/git-workflow/SKILL.md` too; missing, or missing
-one of start, checkpoint, publish, stack and land → the report tells the user to run `/git:setup`.
+one of start, checkpoint, publish, stack, land and defer → the report tells the user to run `/git:setup`.
 
 Check the languages the same way: a rule in `CLAUDE.local.md` or the project's `CLAUDE.md` covers
 them when it names the language of the conversation and of what is committed or posted, whatever

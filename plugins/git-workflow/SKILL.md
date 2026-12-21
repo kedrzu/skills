@@ -179,3 +179,7 @@ the PRs its own work opens here; landing one under it is landing on request.
 
 After landing, CI on `main` tags each bumped plugin as `<plugin>--v<version>` (`CLAUDE.md` →
 "Releases and CI"). Nothing else to do.
+
+## Defer
+
+Unsupported: this repository has no tracker, so a review finding is fixed or declined.

@@ -69,7 +69,7 @@ has run is a guess, and a wrong guess fails silently.
 One round, genuine gaps only, each with the answer you would recommend: direct pushes to `main` or
 PRs only; which tracker, and how an issue is tied to a branch; whether PRs open as drafts; whether
 changes ever land as stacks; who lands a change and how, and
-whether a pipeline run may merge by itself.
+whether a pipeline run may merge by itself; where a review finding put off for later is filed, if anywhere.
 
 The main-line answer also decides the `sync` config:
 
