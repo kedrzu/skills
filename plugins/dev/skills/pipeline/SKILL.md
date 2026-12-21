@@ -112,7 +112,8 @@ would undoing it cost, for whom, once it lands
 - **Two-way door** — the agents gather what it needs and take it. A small one the doer settles; one
   that shapes later work goes to a fresh decider
   (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/decider.md`). It never stops the run.
-- **One-way door** — the run stops and brings him a decision brief, in his language.
+- **One-way door**, the only workable fix included — the run stops and brings him a decision brief, in
+  his language.
 
 Going against something he approved, or finding that its premise does not hold, is raised with him,
 whatever the door. A requirement of the spec met another way with the same result is a fork like any
@@ -211,7 +212,8 @@ shared-code or public-contract work.** Where the project states its own model-se
 - Asking him about a review finding.
 - Writing the account file in the owner's language.
 - Merging because the change is ready, when `git-workflow` does not say this run may.
-- Claiming done without the full verify green — scoped greens do not compose into a green codebase.
+- Claiming done before what `verify` asks of this change at the end is green — scoped greens do not
+  compose into a green codebase.
 
 ## References
 

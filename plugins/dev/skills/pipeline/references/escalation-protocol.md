@@ -6,17 +6,21 @@ agents walk through on their own, a one-way door the owner decides.
 
 ## Where a run stops
 
-A run comes back to the owner before its end only when:
+This is the whole list; other files point here. Between the spec gate (and the checkpoints of
+`/dev:deliver`) and its end, a run comes back to the owner only when:
 
-- something **cannot be undone** — a one-way door;
+- something **cannot be undone** — a one-way door, even when it is the only workable fix;
 - the work **contradicts what he approved**, or shows that its premise does not hold. A requirement
   met another way with the same result is no contradiction: it is a fork, judged by its door;
-- landing needs **manual work on a shared environment**;
+- landing needs **manual work on a shared environment**, or something else that the project's
+  `git-workflow` → **land** keeps for him, such as a new permission for CI;
+- he **closed or paused the task**;
 - **two changes want contradictory things** — the main line moved and its intent excludes this one's;
 - **serious review findings keep coming back**, and another round would only bring the next one.
   There is no number: you judge that the rounds are going in circles;
-- it **cannot go on**: a missing contract, infrastructure that will not come up, the same failure
-  after three different hypotheses, a push still rejected or a merge that failed.
+- it **cannot go on**: a missing contract, a script that refuses to run, a draft review of his own in the
+  way, infrastructure that will not come up, the same failure after three different hypotheses, a push
+  still rejected or a merge that failed (`agents/finalizer.md` says when it did).
 
 Everything else — a review finding, a two-way fork, a red check — the run settles itself. His answer
 clears the stop it answers, and the run goes on from there to its end.
@@ -61,12 +65,14 @@ read the code and will open nothing else:
 
 1. **Context** — in plain language, everything he needs to decide: what was being done, what
    surfaced, the evidence.
-2. **Options** — A, B, (C), each with its consequences. Only options you would carry out.
+2. **Options** — A, B, (C), each with its consequences. Only options you would carry out. With one
+   workable fix they are making it and leaving things as they are.
 3. **What makes it hard to reverse**, when that is why you ask.
 4. **Recommendation** — which one and why.
 
 **He has to understand it without the code**: say what happens to a user, to data or to an
-environment, and explain a name or leave it out. For example:
+environment, and explain a name or leave it out. Raw errors and logs stay out of the message; have them
+ready for when he asks. For example:
 
 > Customers can now have one address instead of three, and the old address fields are ready to go. But
 > 212 customers have a different phone number in each address, and only one can stay. Once the old fields
@@ -82,10 +88,10 @@ asks it.
 
 ## Wrong altitude is routing
 
-When a discovery shows the work sits at the wrong entry point — a "bug" that turns out to be new
+When what he asked for still holds but the work sits at the wrong entry point — a "bug" that turns out to be new
 behaviour, a task that needs a spec or an architecture choice, a build that is several independent
-pieces — move it to the one that fits (`/dev:task`, `/dev:feature`, `/dev:build`, or separate runs)
-and say so. A larger entry point brings its own spec gate.
+pieces — move it to the one that fits (`/dev:task`, `/dev:feature`, `/dev:build`, or separate
+runs) and say so. A request that rests on something untrue is not moved: that is a stop. A larger entry point brings its own spec gate.
 
 ## While waiting: keep making progress
 

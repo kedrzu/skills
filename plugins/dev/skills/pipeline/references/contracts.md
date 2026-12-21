@@ -26,8 +26,8 @@ Two modes. A project whose whole check is cheap may say both are the same thing.
   and again after `prune`. Green here is not a green codebase; it exists so errors are fixed where they
   were introduced instead of being misattributed later.
 - **Full** — the protocol a run must pass before it may finish. What it holds is the project's
-  answer, and it need not be every test there is: a project that can tell which tests a change
-  affects may run only those. It runs once, after the review loop, on the code that will land, and
+  answer: only the tests a change affects, where the project can tell, and less for a kind of change that
+  cannot break what the full protocol checks. It runs once, after the review loop, on the code that will land, and
   again only if code changes after it. The skill owns the step list; the pipeline never
   second-guesses or shortens it.
 

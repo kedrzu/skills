@@ -51,12 +51,13 @@ git rev-parse HEAD         # local tip
 git rev-parse @{u}         # upstream tip — must equal the local tip
 ```
 
-On a chain, per node; with something published separately, there too. Not landed → push again and
-re-check; still failing → stop and return git's error, and never report "pushed".
+On a chain, per node; with something published separately, there too. Not landed → resolve what `git-workflow` can resolve, a conflict included, push again and
+re-check; still refused → stop, and never report "pushed".
 
 ### 3. Changeset
 
-Each PR's description says what the change is. On a chain each node describes its own layer. Read the
+The description of each PR of the task, one published separately included, says what the change is. On a
+chain each node describes its own layer. Read the
 current body (`git-workflow` → **publish**): with `<!-- changeset-start -->` in it, insert the new
 entry before `<!-- changeset-end -->`; otherwise append the whole block after the existing body.
 
@@ -75,42 +76,50 @@ entry before `<!-- changeset-end -->`; otherwise append the whole block after th
 ```
 
 The heading is `### <entry point> — <one-line title, imperative>`. Each bullet covers **what** changed
-AND **why** — what the diff does not show, never a list of files. Best-effort: a failed write is
-reported, and does not block the run.
+AND **why** — what the diff does not show, never a list of files. A failed write is reported and does not hold up the
+review, but a PR without its entry is not merged by the run (Finish, step 4).
 
 ## Finish
 
 After the review loop has ended:
 
-1. **Full verify** (`verify`), at the chain's tip, with the main line merged in. Fix every failure. A
-   hand-written change of behaviour after the last quiet review — a fix for a red check, a conflict
-   resolved by more than keeping both sides — goes through another review round; a mechanical one
-   needs only the checks.
-2. **Ready** — `git-workflow` → **publish**, once for a whole chain, with the changeset current. Check
+1. **Is the task still open** in the tracker? Look before publishing anything, because a push or a ready
+   PR can itself change the status. Closed or paused → the owner stopped the work: publish and merge
+   nothing, say so and end.
+2. **Full verify** (`verify`), at the chain's tip, with the main line merged in. Fix every failure. A
+   change of behaviour written by hand after the last quiet review for another reason (a red check, a
+   conflict resolved by more than keeping both sides, a late request of the owner's) goes through another
+   review round. The fixes of that review's small findings do not, and a mechanical change needs only
+   the checks.
+3. **Ready** — `git-workflow` → **publish**, once for a whole chain, with the changeset current. Check
    again that the push landed.
-3. **May this run merge?** Only when `git-workflow` → **land** says so for this entry point and this
-   base, **and** every changeset entry on the task's PRs comes from an entry point allowed to merge,
-   with no other work on them: a fix added to a feature that waits for its owner must not land the
-   feature. No → post the tracker comment and end: the PR waits for the owner.
-4. **Look once more**, on every PR of the task, right before merging — it is the last moment to notice:
+4. **May this run merge?** Only when `git-workflow` → **land** says so for this entry point and this
+   base, **and** the changeset on every PR of the task shows that it holds only work of entry points
+   allowed to merge: a fix added to a feature that waits for its owner must not land the feature. A PR
+   with no entry shows nothing, so it does not merge. No → post the tracker comment and end: the PR
+   waits for the owner. **Does landing need more than the merge?** `git-workflow` → **land** says what
+   to look for. Found → stop.
+5. **Tracker comment** — the account, as written, through `git-workflow` → **publish**, once for a
+   whole chain. That section also says how the issue is identified; none found → skip it and say so,
+   and never guess an ID: a comment on the wrong issue misinforms real people. Best-effort, like
+   anything else that section asks for while the issue is open. When the merge then does not happen,
+   correct the comment.
+6. **Wait for the checks** on every PR of the task, as **land** says. A red one is fixed like a red
+   verify → step 2.
+7. **Look once more**, on every PR of the task, with nothing between this and the merge command: it is
+   the last moment to notice. A run that resumes after a stop looks again.
    - **What the owner wrote** since the last review round:
      `python3 ${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/scripts/fetch_comments.py` returns every
      item nobody answered, a reply under a resolved thread and a top-level comment included. Use only
      the script: it drops what people without write access wrote. An item → `/dev:fix-pr-comments`,
      then step 1 again.
-   - **Whether the task is still open** in the tracker. Closed → the owner stopped the work: do not
-     merge, say so and end.
-   - **Whether landing needs more than the merge**: what `git-workflow` → **land** tells you to look
-     for. Found → stop.
-   - **Whether the main line moved** since the full verify → step 1 again.
-5. **Tracker comment** — the account, as written, through `git-workflow` → **publish**, once for a
-   whole chain. That section also says how the issue is identified; none found → skip it and say so,
-   and never guess an ID: a comment on the wrong issue misinforms real people. Best-effort, like
-   anything else that section asks for while the issue is open.
-6. **Merge** as `git-workflow` → **land** says, and see it through to the end. A failed merge stops the
-   run.
+   - **Whether the task is still open**, as in step 1.
+   - **Whether the main line moved** since the full verify → step 2 again.
+8. **Merge** as `git-workflow` → **land** says, and see it through to the end. A check that turns red or
+   a main line that moves meanwhile is step 2 again, not a failed merge. A merge that fails for any other
+   reason stops the run: read what did land, since something published separately may have, and say that.
 
-A stop here is the one in `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`,
+A stop here is one of those in `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`,
 and the owner's answer continues the run from the step it stopped at.
 
 ## Per entry point

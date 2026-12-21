@@ -46,8 +46,8 @@ the same routing applies then: say so and move it.
 5. **Publish, review, finish** — as the pipeline says; you answer the findings yourself. The diagnosis is
    the WHY for the changeset and opens the account. A fix is always one PR.
 
-A decision that surfaces during the fix is judged the same way. Three failed hypotheses: bring the
-evidence and your best guess at the real cause to the user.
+A decision that surfaces during the fix is judged the same way. Three failed hypotheses are a stop
+(`diagnosis.md` → "The 3-strike rule").
 
 ## References
 

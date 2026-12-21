@@ -62,7 +62,8 @@ The failing test is your *proof* that Phase 3 is right.
 
 A **well-defined bug** — what breaks and what correct looks like are both clear — is fixed with no
 stop; the account tells him what broke, why, and how it was fixed. Where correct is not clear, the
-"bug" is new behaviour: route it to `/dev:task` or `/dev:feature`.
+"bug" is new behaviour: route it to `/dev:task` or `/dev:feature`. Where the report rests on something
+untrue, stop and ask him.
 
 Any fork the fix holds — two shapes of the fix, a behaviour someone may have meant — is judged by its
 door (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`): take a two-way one
@@ -92,8 +93,8 @@ variation of the same wrong idea won't help:
 2. Re-check `git blame` for recent changes in the affected area.
 3. Look one layer deeper — the bug may be upstream of where it manifests.
 4. Question the core assumption: "What if the bug isn't where I think it is?"
-5. **Stop and bring the evidence to the user** — a legal exit prevents a rationalized illegal one:
-   the 3 hypotheses, the exact failure of each, and your current best guess at the real cause.
+5. **Stop and ask him**, with a decision brief (`escalation-protocol.md`): what still does not work, what
+   you ruled out, and your best guess at the real cause. A legal exit prevents a rationalized illegal one.
 
 ## Red flags — stop, then recover
 

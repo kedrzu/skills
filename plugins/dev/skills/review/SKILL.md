@@ -181,7 +181,9 @@ refuted in its diff, one line each, and its own count line,
 `review run <n>: <a> posted (<b> blocking), <c> refuted, <d> already settled, <e> upheld`.
 Leave the **posted** list out: the script appends each PR's own, because the links exist only once
 it has posted.
-`line: 0` posts at file level. The script prepends the staleness sentence itself. If it stops
+`line: 0` posts at file level: that is where a finding goes that no single line holds (the same missing
+check across three handlers, a premise the plan rested on that did not hold, a gap between nodes), on the
+changed file where its fix would start. The script prepends the staleness sentence itself. If it stops
 because he has a draft review of his own open on that PR, ask him to submit or discard it, because
 publishing ours would publish his.
 
@@ -208,8 +210,8 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/fetch_pr_comments.py    --cw
 ```
 
 Post with those values and with `file` relative to the submodule root — the `<path>/` prefix
-stripped, or GitHub matches no line in that PR's diff. No PR for the submodule: report those
-findings in chat.
+stripped, or GitHub matches no line in that PR's diff. No PR for the submodule: post those on the main repository's PR, on the
+submodule's own path.
 
 Finish with a report in the owner's language — in chat, or back to whoever runs the loop: each posted
 finding with its label, its claim and its link, each declined finding with its ruling, and each refuted
@@ -217,12 +219,8 @@ one with what disproved it. Those lines show whether the pass was any good; *"5 
 Findings dropped as already settled are only counted. With more than one node, say which node each
 finding landed on.
 
-If a survivor cannot be anchored to a line — the same missing check across three handlers, a premise
-the plan rested on that did not hold, a chain-level gap that belongs to no single node — say it there
-in a sentence or two, as concrete as any comment: a file, a rule, a decision.
-
-Then say whether review is **finished**, over the whole chain rather than per PR. A run is **quiet**
-when it posted nothing blocking and upheld nothing; one that brought a serious finding is not quiet,
+Then say whether review is **finished**, over the whole chain rather than per PR. A run is
+**quiet** when no blocking finding survived the verifier, wherever it was reported, and none was upheld; one that brought a serious finding is not quiet,
 even if that finding is declined afterwards. One quiet run finishes the review, or two in a row when
 the change adds about 500 lines or more, because on a large change one pass misses more. The memory
 holds each run's `review run <n>` line. Waiting for a run that brings nothing at all would never end:

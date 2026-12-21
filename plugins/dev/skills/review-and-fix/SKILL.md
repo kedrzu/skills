@@ -24,8 +24,8 @@ in it: the findings are the builder's to settle, and he hears about one only whe
    - its own agents (finders, verifier) run in the foreground, parallel in one message. An agent that
      ends its turn while its background agents still run never receives their results;
    - what to return: review's closing report and its verdict on whether review is finished.
-2. **Finished → done.** Findings that remain are small: the builder answers them as in step 3, and
-   that starts no further round.
+2. **Finished → done.** Findings that remain are small: the builder answers them as in step 3, and their
+   fixes start no further round.
 3. **Answer every finding** per `fix-pr-comments/SKILL.md`, as a round inside a run. The builder does
    it: this session in `/dev:fix`, `/dev:task`, `/dev:deliver` and a hand-run loop, the continued worker
    in `/dev:feature`, an implementer the conductor dispatches in `/dev:build`. Then the next round.

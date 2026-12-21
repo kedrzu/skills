@@ -4,7 +4,7 @@ Read by `/dev:review`, which writes these comments, and by `/dev:fix-pr-comments
 
 ## Every finding is inline
 
-Anchored to a line of code, on the PR. The top-level comments are the runs' summaries —
+Anchored on the PR to a line of code, or to a file when no single line holds it. The top-level comments are the runs' summaries —
 `## 🤖 Review summary` after a review, `## 🤖 Fix summary` after a fix run: the history of what each
 round found and fixed, which outlives the worktree. There is no verdict comment, no guide comment.
 
