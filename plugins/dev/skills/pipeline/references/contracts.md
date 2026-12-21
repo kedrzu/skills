@@ -58,5 +58,6 @@ unsupported) and says so in its final confirmation.
 - **land** — how a finished change is merged (a chain: `stacked-prs.md` → "Land the chain"). A run
   ends at a ready PR unless this section says it may merge by itself, for which entry points and
   into which base. The agent never infers that permission: silence means no.
+  It reads the section as it stands on the base branch, and a change to what it allows is the owner's to land.
 - **defer** — how a review finding put off for later is filed. Absent, a finding is fixed or
   declined.

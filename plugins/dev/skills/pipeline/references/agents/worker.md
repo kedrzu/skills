@@ -66,11 +66,10 @@ Continued once per review round: answer every open thread per
 
 ## Stage 5: Finish
 
-Write the account per `account-writer.md` → "Shape", in the **repository language**, then carry out
-`finalizer.md` → "Finish". When a step there calls for another review round, return and say so: the
+Carry out `finalizer.md` → "Finish". When a step there calls for another review round, return and say so: the
 session runs it and continues you.
 
-**Return:** the account's path, how the run ended (merged, or the PR waits for the owner), and any stop.
+**Return:** the account, how the run ended (merged, or the PR waits for the owner), and any stop.
 
 ## Decisions
 

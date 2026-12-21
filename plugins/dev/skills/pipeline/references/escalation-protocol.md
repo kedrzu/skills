@@ -13,7 +13,8 @@ This is the whole list; other files point here. Between the spec gate (and the c
 - the work **contradicts what he approved**, or shows that its premise does not hold. A requirement
   met another way with the same result is no contradiction: it is a fork, judged by its door;
 - landing needs **manual work on a shared environment**, or something else that the project's
-  `git-workflow` → **land** keeps for him, such as a new permission for CI;
+  `git-workflow` → **land** keeps for him, such as a new permission for CI, or the change alters what a run
+  may merge by itself;
 - he **closed or paused the task**;
 - **two changes want contradictory things** — the main line moved and its intent excludes this one's;
 - **serious review findings keep coming back**, and another round would only bring the next one.
@@ -56,7 +57,7 @@ the memory of what the owner decided before — and take it. Do what is best; do
   decider handed a preference tends to return it.
 
 The run never stops for it. The account names it when it means something to someone who has not seen
-the code (`agents/account-writer.md`).
+the code (`agents/finalizer.md` → "The account").
 
 ## Asking him: the decision brief
 

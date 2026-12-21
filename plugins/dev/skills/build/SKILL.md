@@ -37,7 +37,7 @@ Also not `/dev:build`:
 ## What the conductor does, and does not
 
 You may: talk with the user; dispatch phase agents, deciders among them, and continue them; read their
-reports and the run's artifacts (the spec, the plan, the account); judge the forks they return and ask
+reports and the run's artifacts (the spec, the plan); judge the forks they return and ask
 the one-way ones; run the spec gate; weigh the challenge; keep the task list; run the review loop;
 save learnings to memory.
 
@@ -72,8 +72,9 @@ needs doing that no role covers, dispatch an agent with a narrow brief.
 6. **Publish for review** — the finalizer, first part. The WHY is the spec's Problem and Scope.
 7. **Review** — you run the loop, as the pipeline says. An implementer you dispatch answers each round
    per `${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/SKILL.md`; continue the same one in later rounds.
-8. **Finish** — the verifier (the project's full protocol; a fix that changed behaviour goes back to
-   7), then the account writer, then the finalizer's second part.
+8. **Finish** — the finalizer, second part, with the decisions the account may have to name. The full
+   verify is its step 2, so nobody runs it before. A review round it asks for is step 7 again, and then you
+   continue it. Say the account it returns in chat.
 
 ## Splitting a large build
 

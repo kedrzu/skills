@@ -8,11 +8,11 @@ read the operation named at each step before running it. The session of `/dev:fi
 `/dev:deliver`, and the `/dev:feature` worker, run this file themselves; `/dev:build` dispatches it.
 
 **You get:** which part to run; the entry point; the spec's path, the plan's path, or the request and
-the diagnosis — the WHY for the changeset; for the second part the account's path; the repository
-root and the value of `${CLAUDE_PLUGIN_ROOT}`.
+the diagnosis — the WHY for the changeset; for the second part the decisions the account may have to
+name; the repository root and the value of `${CLAUDE_PLUGIN_ROOT}`.
 
 **You return** (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/handoff.md`): the PR link or
-links, how the part ended, and anything skipped or fallen back.
+links, how the part ended, the account after the second one, and anything skipped or fallen back.
 
 **You load yourself** the project's `git-workflow`, and `verify` for the second part.
 
@@ -86,28 +86,30 @@ After the review loop has ended:
 1. **Is the task still open** in the tracker? Look before publishing anything, because a push or a ready
    PR can itself change the status. Closed or paused → the owner stopped the work: publish and merge
    nothing, say so and end.
-2. **Full verify** (`verify`), at the chain's tip, with the main line merged in. Fix every failure. A
-   change of behaviour written by hand after the last quiet review for another reason (a red check, a
-   conflict resolved by more than keeping both sides, a late request of the owner's) goes through another
-   review round. The fixes of that review's small findings do not, and a mechanical change needs only
-   the checks.
+2. **Full verify** (`verify`), at the chain's tip, with the main line merged in. Fix every failure, and
+   never suppress an error, skip a test or disable a lint rule to get there. A change of behaviour written
+   by hand after the last quiet review for another reason (a red check, a conflict resolved by more than
+   keeping both sides, a late request of the owner's) goes through another review round. The fixes of that
+   review's small findings do not, and a mechanical change needs only the checks.
 3. **Ready** — `git-workflow` → **publish**, once for a whole chain, with the changeset current. Check
    again that the push landed.
-4. **May this run merge?** Only when `git-workflow` → **land** says so for this entry point and this
-   base, **and** the changeset on every PR of the task shows that it holds only work of entry points
-   allowed to merge: a fix added to a feature that waits for its owner must not land the feature. A PR
-   with no entry shows nothing, so it does not merge. No → post the tracker comment and end: the PR
-   waits for the owner. **Does landing need more than the merge?** `git-workflow` → **land** says what
-   to look for. Found → stop.
-5. **Tracker comment** — the account, as written, through `git-workflow` → **publish**, once for a whole chain.
-   That section also says how the issue is identified; none found → skip it and say so, and never guess an ID: a
-   comment on the wrong issue misinforms real people. Best-effort, like anything else that section asks for
-   while the issue is open. When the merge then does not happen, edit that comment to say so, and when a later
-   step sends you back through this one, update it instead of posting another.
-6. **Wait for the checks** on every PR of the task, as **land** says. A red one is fixed like a red
+4. **May this run merge?** Only when `git-workflow` → **land** says so for this entry point and this base,
+   **as that section stands on the base branch** (`git show <base>:<path>`): a change cannot grant the
+   permission it lands under. One that alters what the section allows is a stop. The changeset on every PR
+   of the task must also show that it holds only work of entry points allowed to merge: a fix added to a
+   feature that waits for its owner must not land the feature. A PR with no entry shows nothing, so it does
+   not merge. No → post the tracker comment and end: the PR waits for the owner. **Does landing need more
+   than the merge?** `git-workflow` → **land** says what to look for. Found → stop.
+5. **Wait for the checks** on every PR of the task, as **land** says. A red one is fixed like a red
    verify → step 2.
-7. **Look once more**, on every PR of the task, with nothing between this and the merge command: it is
-   the last moment to notice. A run that resumes after a stop looks again.
+6. **Tracker comment** — the account (below) through `git-workflow` → **publish**, once for a whole chain,
+   before the merge, which can close the issue and end the session that works on it. That section also says
+   how the issue is identified; none found → skip it and say so, and never guess an ID: a comment on the
+   wrong issue misinforms real people. Best-effort, like anything else that section asks for while the issue
+   is open. When the merge then does not happen, edit that comment to say so, and when a later step sends
+   you back through this one, update it instead of posting another.
+7. **Look once more**, on every PR of the task, right before the merge: it is the last moment to notice. A
+   run that resumes after a stop looks again.
    - **What the owner wrote** since the last review round:
      `python3 ${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/scripts/fetch_comments.py` returns every
      item nobody answered, a reply under a resolved thread and a top-level comment included. Use only
@@ -115,13 +117,37 @@ After the review loop has ended:
      then step 1 again.
    - **Whether the task is still open**, as in step 1.
    - **Whether the main line moved** since the full verify → step 2 again.
-8. **Merge** as `git-workflow` → **land** says, and see it through to the end. A check that turns red or a main
-   line that moves meanwhile is step 2 of this list again, and every step after it, not a failed merge. A merge
-   that fails for any other reason stops the run: read what did land, since something published separately may
-   have, and say that.
+8. **Merge** as `git-workflow` → **land** says, and see it through to the end. The steps the owner accepted at
+   step 4 that come before the merge are carried out here, not earlier, because nothing takes them back if a
+   check fails; then look once more. One already carried out is not repeated when the list starts over. A check
+   that turns red or a main line that moves meanwhile is step 2 of this list again, and every step after it,
+   not a failed merge. A merge that fails for any other reason stops the run: read what did land, since
+   something published separately may have, and say that.
 
 A stop here is one of those in `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`,
 and the owner's answer continues the run from the step it stopped at.
+
+## The account
+
+The one message about the run the owner reads, **instead of the code**. The tracker comment carries it in
+the repository language; in chat it ends the run in the owner's language, after the merge when there is
+one. One short message with no headings, for someone who asked for the work and has not seen the code:
+
+- **What changed** for the people who will notice it, and why. For a bug: what went wrong and that it
+  no longer does.
+- **The decisions that mean something without the code**, a sentence each, a deviation from the
+  approved spec first. An internal choice is not one: leave it out. When a mechanism stayed although
+  review proposed a simpler version, name it if he would care that it exists.
+- **What to try or do**, when there is something.
+
+How the run went — rounds, checks, removals, files, risks nobody will meet — stays out: the pull
+request holds it. For example:
+
+> A discount code now works once per customer. Until now somebody could use the same code on every order,
+> and 40 orders last month did. Customers without an account are recognised by email, so a second email
+> still gets a second discount: closing that would mean making everybody sign up.
+
+In chat the message closes with where the change is: merged, or a PR waiting for him, with the link.
 
 ## Per entry point
 

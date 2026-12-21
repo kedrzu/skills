@@ -70,7 +70,7 @@ A dispatch gives the agent:
 
 - the expanded path of its brief, and the value of `${CLAUDE_PLUGIN_ROOT}` — the raw files carry
   the variable literally and a subagent cannot resolve it;
-- the run's artifact paths — spec, plan, account — the base to diff against, and the repository
+- the run's artifact paths — spec, plan — the base to diff against, and the repository
   root;
 - the entry point;
 - what only you know: the user's request in his words, the decisions already taken, the owner's
@@ -165,9 +165,9 @@ The full verify runs once, here, because running it before review would repeat i
 every failure; never suppress one to get green.
 
 The account is the one message he reads about the run
-(`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/account-writer.md` → "Shape"). **The file is
-in the repository language** — it is posted to the tracker. In chat, say the same in his language,
-after the merge when there is one.
+(`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/finalizer.md` → "The account"). **The tracker
+comment is in the repository language.** In chat, say the same in his language, after the merge when there
+is one.
 
 Save to project memory what this run surfaced that a fresh session could not rediscover — pitfalls,
 undocumented patterns, debugging approaches that worked, domain knowledge learned from the user — not
@@ -195,7 +195,7 @@ shared-code or public-contract work.** Where the project states its own model-se
 ## Artifacts
 
 - **Ephemeral** (`.context/`, gitignored): `.context/specs/<YYYY-MM-DD>-<topic>.md`,
-  `.context/plans/<YYYY-MM-DD>-<topic>.md`, `.context/accounts/<YYYY-MM-DD>-<topic>.md`.
+  `.context/plans/<YYYY-MM-DD>-<topic>.md`.
 - **Permanent** (committed): `docs/decisions/<title-slug>.md` (or the project's ADR location) — ADRs,
   only for genuine architectural choices.
 
@@ -210,7 +210,7 @@ shared-code or public-contract work.** Where the project states its own model-se
 - Stopping for a two-way door — or asking him to approve the plan or the diagnosis.
 - Deciding a one-way door alone, or going against what he said explicitly without asking.
 - Asking him about a review finding, unless it became a stop.
-- Writing the account file in the owner's language.
+- Posting the account to the tracker in the owner's language.
 - Merging because the change is ready, when `git-workflow` does not say this run may.
 - Claiming done before what `verify` asks of this change at the end is green — scoped greens do not
   compose into a green codebase.
