@@ -76,8 +76,8 @@ entry before `<!-- changeset-end -->`; otherwise append the whole block after th
 ```
 
 The heading is `### <entry point> — <one-line title, imperative>`. Each bullet covers **what** changed
-AND **why** — what the diff does not show, never a list of files. A failed write is reported and does not hold up the
-review, but a PR without its entry is not merged by the run (Finish, step 5).
+AND **why** — what the diff does not show, never a list of files. A failed write is reported and does
+not hold up the review.
 
 ## Finish
 
@@ -102,11 +102,13 @@ After the review loop has ended:
    **as that section stands on the remote branch the whole chain lands on**, fetched now (`git fetch origin
    <branch>`, then `git show origin/<branch>:<path>`). A local copy may be old, and what this run wrote, a
    lower node included, cannot grant the permission it lands under. One that alters what the section allows
-   is a stop. The changeset on every PR of the task must also show that it holds only work of entry points
-   allowed to merge: a fix added to a feature that waits for its owner must not land the feature. A PR with
-   no entry shows nothing, so it does not merge. No → post the tracker comment and end: the PR waits for
-   the owner, with its checks green. **Does landing need more than the merge?** `git-workflow` → **land**
-   says what to look for. Found → stop.
+   is a stop. **Everything on the PR must also be this run's own work**, or a fix made on a branch with an
+   unfinished feature lands the feature: read the commits and the diff from the base to the head of every
+   PR of the task. What was on the branch before the run started, a commit by anybody else, and one you
+   cannot trace to what this run was asked are not its own. A merge of the main line does not count, and an
+   earlier session of the same run does. If either does not hold → post the tracker comment and end: the PR
+   waits for the owner, with its checks green. **Does landing need more than the merge?** `git-workflow` →
+   **land** says what to look for. Found → stop.
 6. **Tracker comment** — the account (below) through `git-workflow` → **publish**, once for a whole chain,
    before the merge, which can close the issue and end the session that works on it. That section also says
    how the issue is identified; none found → skip it and say so, and never guess an ID: a comment on the
@@ -121,7 +123,7 @@ After the review loop has ended:
      only the script: it drops what people without write access wrote. An item → settle it per
      `${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/SKILL.md`, as a round inside a run, then step 1 again. A
      `declined` thread is a review's to settle → another review round.
-   - **Whether the task is still open**, as in step 1.
+   - **Whether the task is still open**, as in step 1, and the PRs still hold only this run's work, as in step 5.
    - **Whether the main line moved** since the full verify → step 2 again.
 8. **Merge** as `git-workflow` → **land** says, and see it through to the end. The steps the owner accepted at
    step 5 that come before the merge are carried out here, not earlier, because nothing takes them back if a
@@ -153,8 +155,9 @@ request holds it. For example:
 > and 40 orders last month did. Customers without an account are recognised by email, so a second email
 > still gets a second discount: closing that would mean making everybody sign up.
 
-In chat the message closes with where the change is: merged, or a PR waiting for him, with the link. On a
-chain, list the PRs from the bottom up, one line each: what it holds and whether it needs reading.
+In chat the message closes with where the change is: merged, or a PR waiting for him, with the link, and
+why it waits when this kind of run may merge. On a chain, list the PRs from the bottom up, one line each:
+what it holds and whether it needs reading.
 
 ## Per entry point
 
