@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reply_and_resolve
 
 FINDING = "## 🚨 BLOCKING — data-integrity\n…"
+FIXED = "## 🤖 Fixed\n\nThe field is set."
 
 
 def comments(*bodies):
@@ -24,20 +25,23 @@ class AlreadyRepliedTest(unittest.TestCase):
         patch.start()
         self.addCleanup(patch.stop)
 
-    def replied(self, header, *bodies):
-        return reply_and_resolve.already_replied("acme/shop", comments(*bodies), header)
+    def replied(self, reply, *bodies):
+        return reply_and_resolve.already_replied("acme/shop", comments(*bodies), reply)
 
     def test_a_retry_finds_its_own_reply(self):
-        self.assertTrue(self.replied("Fixed", "## 🤖 Fixed\n…", ("stranger", "nice")))
+        self.assertTrue(self.replied(FIXED, "## 🤖 Fixed\r\n\r\nThe field is set.\n", ("stranger", "nice")))
+
+    def test_a_second_fix_of_a_reopened_thread_is_posted(self):
+        self.assertFalse(self.replied(FIXED, "## 🤖 Fixed\n\nThe check is added."))
 
     def test_the_fix_of_an_upheld_decline_is_still_posted(self):
-        self.assertFalse(self.replied("Fixed", "## 🤖 Declined\n…", "## 🤖 Upheld\n…"))
+        self.assertFalse(self.replied(FIXED, "## 🤖 Declined\n…", "## 🤖 Upheld\n…"))
 
     def test_a_reply_above_a_later_ask_does_not_count(self):
-        self.assertFalse(self.replied("Fixed", "## 🤖 Fixed\n…", "also do X"))
+        self.assertFalse(self.replied(FIXED, FIXED, "also do X"))
 
-    def test_a_strangers_header_does_not_count(self):
-        self.assertFalse(self.replied("Fixed", ("stranger", "## 🤖 Fixed\n…")))
+    def test_a_strangers_copy_does_not_count(self):
+        self.assertFalse(self.replied(FIXED, ("stranger", FIXED)))
 
 
 if __name__ == "__main__":

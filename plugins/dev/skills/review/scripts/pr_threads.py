@@ -12,6 +12,7 @@ import json
 from pr_stack import ChainError, has_our_header, is_trusted_author, run_or_raise
 
 ANSWER_HEADER = "## 🤖"
+FIX_SUMMARY = f"{ANSWER_HEADER} Fix summary"
 
 # The states a thread can wait in. What each means and who moves it on is the table in
 # review/references/comment.md → "What state a thread is in"; `thread_state` is its code.
@@ -32,6 +33,7 @@ query($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
           startLine
           comments(first: 100) {
             nodes {
+              url
               body
               createdAt
               diffHunk
@@ -76,6 +78,7 @@ def read_thread(repo, thread):
         return None
     return {
         "threadId": thread["id"],
+        "url": thread["comments"]["nodes"][0].get("url"),
         "state": thread_state(comments, thread.get("isResolved", False)),
         "path": thread.get("path"),
         "line": thread.get("line"),
@@ -119,8 +122,9 @@ def thread_state(comments, resolved):
 def read_conversation(repo, items):
     """The owner's top-level comments and review bodies, oldest first, from REST `items`.
 
-    `answered` is true once a later `## 🤖` comment of ours links the item: nothing else
-    marks it, because GitHub cannot resolve a top-level comment.
+    `answered` is true once a fix summary of ours links the item: nothing else marks it,
+    because GitHub cannot resolve a top-level comment. A review summary may cite the item
+    without anybody having acted on it.
     """
     trusted = []
     for item in items:
@@ -137,7 +141,10 @@ def read_conversation(repo, items):
                 "body": body,
             })
     trusted.sort(key=lambda item: item["createdAt"])
-    answers = [item["body"] for item in trusted if is_answer(item)]
+    answers = [
+        item["body"] for item in trusted
+        if item["from"] == "ours" and item["body"].lstrip().startswith(FIX_SUMMARY)
+    ]
     return [
         {**item, "answered": any(_links(body, item["url"]) for body in answers)}
         for item in trusted if item["from"] == "owner"

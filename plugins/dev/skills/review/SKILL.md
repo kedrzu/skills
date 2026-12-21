@@ -207,18 +207,17 @@ one with what disproved it. Those lines show whether the pass was any good; *"5 
 Findings dropped as already settled are only counted. With more than one node, say which node each
 finding landed on.
 
-Then say whether review is **finished**, over the whole task rather than per PR. A run is **quiet** when, once
-it has posted and ruled, no `🚨 BLOCKING` thread is in an open state on any PR of the task, one he said no to aside (with no PR: when
-it gave nothing blocking in chat). One quiet run finishes the review, or two in a row when the change adds
-about 500 lines or more, because on a large change one pass misses more. The memory holds each run's
-`review run <n>` line. Waiting for a run that brings nothing at all would never end: fresh reviewers always
-find a few more small things.
+Then say whether review is **finished**, over the whole task rather than per PR. A run is **quiet** when,
+once it has posted and ruled, no `🚨 BLOCKING` thread is in an open state on any PR of the task, one he
+said no to aside (with no PR: when it gave nothing blocking in chat). One quiet run finishes the review,
+or two in a row when the change adds about 500 lines or more, because on a large change one pass misses
+more. Each run's line in the memory says whether it was quiet. Waiting for a run that brings nothing at
+all would never end: fresh reviewers always find a few more small things.
 
 ## 5. Record the run
 
-Append to the memory file of step 3, one line each, with the commit it was settled on:
-every refuted finding and what refuted it, and the run's count line over
-the whole chain. What was posted stays out — the PR's threads are its memory.
+Append to the memory file of step 3, one line each, with the commit it was settled on: every refuted
+finding and what refuted it, and the run's count line over the whole chain, ending in `, quiet` or `, not quiet`. What was posted stays out — the PR's threads are its memory.
 
 ## References
 

@@ -24,9 +24,9 @@ from pr_threads import OPEN_STATES, ask_index, fetch_conversation, fetch_threads
 def submodule_paths(root):
     """The GitHub submodules checked out on a branch, relative to `root`.
 
-    A detached one is normally just a pin. One standing on the head of an open PR is that
-    PR's work read from the wrong place, and skipping it would hide its threads: that stops
-    the read.
+    A detached one is normally just a pin. One standing on a commit of an open PR, its head
+    or an older one, is that PR's work read from the wrong place, and skipping it would hide
+    its threads: that stops the read.
     """
     paths = []
     for line in (run(["git", "submodule", "status"], cwd=root) or "").splitlines():
@@ -39,13 +39,13 @@ def submodule_paths(root):
             paths.append(path)
             continue
         repo, sha = "/".join(get_repo_info(cwd=cwd)), run(["git", "rev-parse", "HEAD"], cwd=cwd)
-        branch = run_or_raise(
-            ["gh", "api", f"repos/{repo}/commits/{sha}/pulls",
-             "-q", f'.[] | select(.state == "open" and .head.sha == "{sha}") | .head.ref'],
-            what=f"looking up the PR of submodule {path}",
-        )
-        if branch:
-            raise ChainError(f"submodule {path} is detached on the head of an open PR: check out {branch} in it")
+        pulls = json.loads(run_or_raise(
+            ["gh", "api", f"repos/{repo}/commits/{sha}/pulls"], what=f"looking up the PR of submodule {path}",
+        ))
+        branches = [pull["head"]["ref"] for pull in pulls if pull["state"] == "open"]
+        if branches:
+            raise ChainError(f"submodule {path} is detached on a commit of an open PR: "
+                             f"check out {' or '.join(branches)} in it")
     return paths
 
 

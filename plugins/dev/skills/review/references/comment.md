@@ -100,8 +100,8 @@ An answer is a `## 🤖 <header>` reply on the thread itself, posted for a whole
 `🚨 BLOCKING` finding, whatever the reason) and `Upheld` (the next review does not accept that) leave it
 open.
 
-A top-level comment cannot be resolved. It counts as answered once a `## 🤖` top-level comment of ours
-holds its link.
+A top-level comment cannot be resolved. It counts as answered once a `## 🤖 Fix summary` of ours holds its
+link; a review summary that cites it answers nothing.
 
 ## What state a thread is in
 

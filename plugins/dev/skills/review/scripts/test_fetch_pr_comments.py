@@ -1,5 +1,6 @@
 """Tests for fetch_pr_comments.py: which PRs are read, and what `--open` leaves out."""
 
+import json
 import os
 import sys
 import unittest
@@ -60,24 +61,30 @@ class ReadTaskTest(unittest.TestCase):
 
 
 class SubmodulePathsTest(unittest.TestCase):
-    def paths(self, status, branch, open_pr):
+    def paths(self, status, branch, *pulls):
+        """`pulls`: `(state, branch, head sha)` of every PR that holds the commit `sha7`."""
+        answer = json.dumps([{"state": s, "head": {"ref": ref, "sha": sha}} for s, ref, sha in pulls])
         with mock.patch.multiple(
             fetch_pr_comments,
             run=lambda cmd, cwd=None: status if "submodule" in cmd else "sha7",
             get_repo_info=lambda cwd: ("acme", "lib"),
             get_current_branch=lambda cwd: branch,
-            run_or_raise=lambda cmd, what: open_pr,
+            run_or_raise=lambda cmd, what: answer,
         ):
             return fetch_pr_comments.submodule_paths("/shop")
 
     def test_a_submodule_on_a_branch_is_read_and_a_pinned_one_is_not(self):
-        self.assertEqual(self.paths(" sha7 lib (v1)", "fix-lib", ""), ["lib"])
-        self.assertEqual(self.paths(" sha7 lib (v1)", "", ""), [])
-        self.assertEqual(self.paths("-sha7 lib", "fix-lib", ""), [])
+        self.assertEqual(self.paths(" sha7 lib (v1)", "fix-lib"), ["lib"])
+        self.assertEqual(self.paths(" sha7 lib (v1)", "", ("closed", "fix-lib", "sha7")), [])
+        self.assertEqual(self.paths("-sha7 lib", "fix-lib"), [])
 
     def test_a_detached_submodule_with_an_open_pr_is_not_skipped_in_silence(self):
-        with self.assertRaisesRegex(ChainError, "check out fix-lib"):
-            self.paths(" sha7 lib (v1)", "", "fix-lib")
+        with self.assertRaisesRegex(ChainError, "check out fix-lib in it"):
+            self.paths(" sha7 lib (v1)", "", ("open", "fix-lib", "sha7"))
+
+    def test_a_commit_behind_the_head_of_open_prs_counts_too(self):
+        with self.assertRaisesRegex(ChainError, "check out fix-lib or fix-lib-2 in it"):
+            self.paths(" sha7 lib (v1)", "", ("open", "fix-lib", "sha8"), ("open", "fix-lib-2", "sha9"))
 
 
 if __name__ == "__main__":

@@ -135,6 +135,18 @@ class PrThreadsTest(unittest.TestCase):
         ])
         self.assertEqual([i["answered"] for i in items], [False, True])
 
+    def test_a_review_summary_citing_a_top_level_comment_does_not_answer_it(self):
+        items = pr_threads.read_conversation(REPO, [
+            item(1, "drop the retry"),
+            item(2, f"## 🤖 Review summary\n- refuted: {item(1, '')['html_url']} asks for it"),
+        ])
+        self.assertEqual([i["answered"] for i in items], [False])
+
+    def test_a_thread_carries_the_link_a_returning_finding_cites(self):
+        first = {**comment(FINDING), "url": "https://github.com/acme/shop/pull/1#discussion_r1"}
+        reply = {**comment(FIXED), "url": "https://github.com/acme/shop/pull/1#discussion_r2"}
+        self.assertEqual(thread(first, reply, resolved=True)["url"], first["url"])
+
 
 if __name__ == "__main__":
     unittest.main()

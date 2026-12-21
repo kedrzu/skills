@@ -85,11 +85,11 @@ def fetch_thread_comments(thread_id):
     return node["comments"]["nodes"]
 
 
-def already_replied(repo, comments, header):
-    """True when the latest trusted comment under the source comment is our reply with this
-    header, as it is on a retry. A reply above a later comment of the owner's answered an
-    earlier ask, and one with another header is an earlier step of the same thread: a fix
-    follows a `Declined` that was upheld.
+def already_replied(repo, comments, reply):
+    """True when the latest trusted comment under the source comment is this same reply, as
+    it is on a retry. The whole text counts, not the header: a thread the owner reopened gets
+    a second `Fixed`, and it says something else. A reply above a later comment of the
+    owner's answered an earlier ask.
     Only trusted authors count, as in the fetch scripts: anyone can type the `## 🤖`
     header, and a stranger's comment must not get a thread resolved with no answer of
     ours on it, nor hide his ask behind it. Exits on a failed lookup — falling through
@@ -101,8 +101,13 @@ def already_replied(repo, comments, header):
         except ChainError as error:
             print(f"Failed to check a comment's author: {error}", file=sys.stderr)
             sys.exit(1)
-        return (comment.get("body") or "").lstrip().startswith(f"## 🤖 {header}")
+        return _normalised(comment.get("body") or "") == _normalised(reply)
     return False
+
+
+def _normalised(body):
+    """`body` as it can be compared: GitHub may change its line endings and outer space."""
+    return "\n".join(body.split("\r\n")).strip()
 
 
 def resolve_thread(thread_id):
@@ -165,12 +170,12 @@ def main():
                 print(f"{answer['threadId']}: could not read the thread; nothing posted",
                       file=sys.stderr)
                 sys.exit(1)
-            if already_replied(repo, comments, answer["header"]):
+            reply = f"## 🤖 {answer['header']}\n\n{answer['message']}"
+            if already_replied(repo, comments, reply):
                 print(f"Already answered, not replying again: {answer['threadId']}")
                 continue
             if (repo, pr) not in reviews:
                 reviews[(repo, pr)] = open_pending(repo, pr)
-            reply = f"## 🤖 {answer['header']}\n\n{answer['message']}"
             add_reply(reviews[(repo, pr)], answer["threadId"], reply)
 
         for key in list(reviews):
