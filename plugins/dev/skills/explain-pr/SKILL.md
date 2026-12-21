@@ -31,11 +31,11 @@ GitHub and no file is written.
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/pr_stack.py
 ```
 
-It prints the chain this branch belongs to, bottom first: per node `prNumber`, `branch`, `headSha`,
-`base`, plus `currentNode`. An ordinary PR is a chain of one, so there is no separate path. A
-non-zero exit means it could not tell what the chain is — report what it said and stop rather than
-explaining a guessed shape. `prNumber: null` means the branch has no PR yet: say so, and explain the
-branch against its base (`git diff <default branch>...HEAD`) instead.
+It prints the chain this branch belongs to, bottom first: per node `prNumber`, `branch`, `headSha`, `base`, plus
+`currentNode`. An ordinary PR is a chain of one, so there is no separate path. A non-zero exit means it could
+not tell what the chain is — say so in plain words, keep its output for when it is asked for, and stop rather
+than explain a guessed shape. `prNumber: null` means the branch has no PR yet: say so, and explain the branch
+against its base (`git diff <default branch>...HEAD`) instead.
 
 Per node:
 

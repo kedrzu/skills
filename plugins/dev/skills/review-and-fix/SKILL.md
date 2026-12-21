@@ -31,7 +31,8 @@ in it: the findings are the builder's to settle, and he hears about one only whe
    in `/dev:feature`, an implementer the conductor dispatches in `/dev:build`. Then the next round.
 
 There is no round limit. When serious findings keep appearing in the same place, the design is wrong
-rather than its details, and another round will bring the next one: that is a stop.
+rather than its details, and another round will bring the next one: that is a stop. The last
+finding's thread stays unresolved while he decides.
 
 A loop he started by hand, outside a run, ends with the project's `verify` at the level the change
 calls for and one message: what review found that mattered and what became of it. It never merges.

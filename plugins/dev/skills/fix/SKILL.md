@@ -6,8 +6,8 @@ description: Use when fixing a specific bug, small tweak, lint or compilation er
 # Fix
 
 Quick bug-fix pipeline: you prove the root cause and fix it yourself, in this session; fresh reviewers
-read the fix, you answer them, and the run finishes it. No spec, no plan and no approval gate: a
-well-defined bug is fixed without stopping, and the run comes back to the user only for a stop.
+read the fix, you answer them, and the run finishes it. No spec, no plan and no approval gate:
+the run comes back to the user only for a stop.
 Shared rules: `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
 
 **Announce:** "Using /dev:fix to resolve this issue. I'll find the root cause, fix it, have it reviewed and finish it — coming back to you only when something needs your decision."
@@ -38,9 +38,8 @@ the same routing applies then: say so and move it.
    edits (logging, the red-first test). Say which task it opened.
 2. **Diagnose** per `${CLAUDE_PLUGIN_ROOT}/skills/fix/references/diagnosis.md` — reproduce, isolate,
    understand, classify, the red-first decision.
-3. **Judge the decisions the fix holds** by their door
-   (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`). Two-way ones you
-   take; only an open one-way door stops the run and goes to him as a decision brief.
+3. **Judge the fix, and every decision it holds**, by its door before writing it
+   (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md` → "Where a run stops").
 4. **Fix** the root cause, then **prune** inline (`prune`, an implementation run) and run the
    scoped check.
 5. **Publish, review, finish** — as the pipeline says; you answer the findings yourself. The diagnosis is

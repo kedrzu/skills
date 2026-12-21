@@ -99,11 +99,11 @@ After the review loop has ended:
    with no entry shows nothing, so it does not merge. No → post the tracker comment and end: the PR
    waits for the owner. **Does landing need more than the merge?** `git-workflow` → **land** says what
    to look for. Found → stop.
-5. **Tracker comment** — the account, as written, through `git-workflow` → **publish**, once for a
-   whole chain. That section also says how the issue is identified; none found → skip it and say so,
-   and never guess an ID: a comment on the wrong issue misinforms real people. Best-effort, like
-   anything else that section asks for while the issue is open. When the merge then does not happen,
-   correct the comment.
+5. **Tracker comment** — the account, as written, through `git-workflow` → **publish**, once for a whole chain.
+   That section also says how the issue is identified; none found → skip it and say so, and never guess an ID: a
+   comment on the wrong issue misinforms real people. Best-effort, like anything else that section asks for
+   while the issue is open. When the merge then does not happen, edit that comment to say so, and when a later
+   step sends you back through this one, update it instead of posting another.
 6. **Wait for the checks** on every PR of the task, as **land** says. A red one is fixed like a red
    verify → step 2.
 7. **Look once more**, on every PR of the task, with nothing between this and the merge command: it is
@@ -115,9 +115,10 @@ After the review loop has ended:
      then step 1 again.
    - **Whether the task is still open**, as in step 1.
    - **Whether the main line moved** since the full verify → step 2 again.
-8. **Merge** as `git-workflow` → **land** says, and see it through to the end. A check that turns red or
-   a main line that moves meanwhile is step 2 again, not a failed merge. A merge that fails for any other
-   reason stops the run: read what did land, since something published separately may have, and say that.
+8. **Merge** as `git-workflow` → **land** says, and see it through to the end. A check that turns red or a main
+   line that moves meanwhile is step 2 of this list again, and every step after it, not a failed merge. A merge
+   that fails for any other reason stops the run: read what did land, since something published separately may
+   have, and say that.
 
 A stop here is one of those in `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`,
 and the owner's answer continues the run from the step it stopped at.

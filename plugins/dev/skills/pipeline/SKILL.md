@@ -209,7 +209,7 @@ shared-code or public-contract work.** Where the project states its own model-se
 - Treating answered questions, feedback or a lukewarm positive as spec approval.
 - Stopping for a two-way door — or asking him to approve the plan or the diagnosis.
 - Deciding a one-way door alone, or going against what he said explicitly without asking.
-- Asking him about a review finding.
+- Asking him about a review finding, unless it became a stop.
 - Writing the account file in the owner's language.
 - Merging because the change is ready, when `git-workflow` does not say this run may.
 - Claiming done before what `verify` asks of this change at the end is green — scoped greens do not

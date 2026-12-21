@@ -48,7 +48,7 @@ unsupported) and says so in its final confirmation.
     groups land as one commit each (`/dev:fix-pr-comments`);
   - **push what is already committed** without making a new commit (`/dev:review`).
 - **publish** — open the PR if the branch has none, take it out of draft (the work is reviewed and verified), write the PR
-  description, post the comment on the tracker issue, and how the tracker issue is identified. The
+  description, post the comment on the tracker issue and correct it later, and how the tracker issue is identified. The
   pipeline supplies the text (`agents/finalizer.md`); this section says where it goes and how.
 - **stack** — turning one change into an ordered chain of dependent PRs: how to add a node on top
   of the current one, how to propagate an edit to a lower node upward without force-pushing (review

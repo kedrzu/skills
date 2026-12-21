@@ -60,14 +60,14 @@ The failing test is your *proof* that Phase 3 is right.
 
 ### Decisions in the fix
 
-A **well-defined bug** — what breaks and what correct looks like are both clear — is fixed with no
-stop; the account tells him what broke, why, and how it was fixed. Where correct is not clear, the
-"bug" is new behaviour: route it to `/dev:task` or `/dev:feature`. Where the report rests on something
-untrue, stop and ask him.
+A **well-defined bug** — what breaks and what correct looks like are both clear — needs no approval of its
+diagnosis; the account tells him what broke, why, and how it was fixed. Where correct is not clear, the "bug" is
+new behaviour: route it to `/dev:task` or `/dev:feature`. Where the report rests on something untrue, stop and
+ask him.
 
-Any fork the fix holds — two shapes of the fix, a behaviour someone may have meant — is judged by its
-door (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`): take a two-way one
-and go on; only an open one-way door stops the run.
+The fix itself, and any fork it holds — two shapes of the fix, a behaviour someone may have meant — is
+judged by its door (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`): take a
+two-way one and go on; what "Where a run stops" lists there stops the run.
 
 ## Stage 2: Fix
 

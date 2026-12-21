@@ -53,12 +53,12 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/fetch_pr_comments.py       #
 file), `full.diff`, `submodules.json` and `nodes.json`; files marked `linguist-generated` are
 filtered out already. If it reports no changed files, there is nothing to review — say so and stop.
 
-A script exiting non-zero stops the run: they refuse to guess what the nodes are, because
-guessing wrong means posting the whole chain's findings on one PR. Report what it said. The one
-exception is a branch with no PR, which has no comments to fetch.
+A script exiting non-zero stops the run: they refuse to guess what the nodes are, because guessing wrong means
+posting the whole chain's findings on one PR. Say what that means in plain words, and keep its output for when
+it is asked for. The one exception is a branch with no PR, which has no comments to fetch.
 
-If the push fails, `git status --porcelain` is non-empty, or `HEAD` ≠ `@{u}`, stop and report it: a
-comment anchored to a commit that is not on the PR lands nowhere.
+If the push still fails after what **checkpoint** does about it, `git status --porcelain` is non-empty, or
+`HEAD` ≠ `@{u}`, stop and report it: a comment anchored to a commit that is not on the PR lands nowhere.
 
 Pick up the spec too, if one is on disk: `.context/specs/<YYYY-MM-DD>-<topic>.md`, with no issue id
 in the name, so pick the one whose topic matches this branch. Pass it whole — a summary loses the
