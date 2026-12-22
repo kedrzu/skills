@@ -60,6 +60,7 @@ then the pipeline skips what depends on it (no stack is cut where `stack` is uns
   remote branch the change lands on, freshly fetched, and a change to what it allows is the owner's to
   land. The section also says **which checks to wait for**, whether or not a run may merge: any that stay
   red by design, and why one may never appear. Where a run may merge, it says what landing can need beyond
-  the merge and where a change records it, and which changes are kept for a person.
+  the merge, where a change records it and the acceptance of each step, which changes are kept for a person,
+  and which commits the project's own tooling makes on a branch.
 - **defer** — how a review finding put off for later is filed. Absent, a finding is fixed or
   declined.

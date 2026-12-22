@@ -92,7 +92,8 @@ asks it.
 When what he asked for still holds but the work sits at the wrong entry point — a "bug" that turns out to be new
 behaviour, a task that needs a spec or an architecture choice, a build that is several independent
 pieces — move it to the one that fits (`/dev:task`, `/dev:feature`, `/dev:build`, or separate
-runs) and say so. A request that rests on something untrue is not moved: that is a stop. A larger entry point brings its own spec gate.
+runs) and say so. The work keeps the entry point it was started under too, for merging
+(`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/finalizer.md` → Changeset). A request that rests on something untrue is not moved: that is a stop. A larger entry point brings its own spec gate.
 
 ## While waiting: keep making progress
 
