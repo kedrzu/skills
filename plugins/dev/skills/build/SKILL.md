@@ -81,7 +81,8 @@ needs doing that no role covers, dispatch an agent with a narrow brief.
 A build whose work splits into **independently verifiable increments** — pieces that each leave the
 codebase green on their own, cut along subsystem seams, not file count — comes back from the planner
 with the concrete split, as a decision judged by its door. Split, each piece runs through
-`/dev:feature` or `/dev:task` in dependency order, on a task of its own (**start**), then a final
+`/dev:feature` or `/dev:task` on a task of its own (**start**), one that builds on another once that one
+has merged, then a final
 verification across all of them; otherwise it proceeds as one `/dev:build`. Each piece is still this
 build's work and waits for the owner like it: tell it so, and its changeset heading says it
 (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/finalizer.md` → Changeset).
