@@ -47,9 +47,9 @@ unsupported) and says so in its final confirmation.
 - **publish** — the "coding is done, please review" signal: open the PR if the branch has none, take it out of draft, write the PR
   description, post the comment on the tracker issue, and how the tracker issue is identified. The
   pipeline supplies the text (`agents/finalizer.md`); this section says where it goes and how.
-  It also says where a change records the steps its landing takes beyond the merge (a deploy nothing runs by
-  itself, a script, a secret to write), each with whether it runs before or after the merge, its exact
-  command and how to check it.
+  It also says where a change records the steps it takes beyond the merge (a deploy nothing runs by
+  itself, a script, a secret to write), for before and for after the merge — the PR description, a tracker
+  issue — each with its exact command and how to check it.
 - **stack** — turning one change into an ordered chain of dependent PRs: how to add a node on top
   of the current one, how to propagate an edit to a lower node upward without force-pushing (review
   comments on the upper nodes keep their anchors), how to check out the chain's tip and how to check

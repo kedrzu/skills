@@ -251,7 +251,7 @@ Runs on every run in a repository with an `UPDATES.md` (each submodule's include
 one. Walk every entry in file order: run its **Latest**, compare with the pin, and when newer follow
 **Bump**, **Rollout** and the entry's own **Verify** checks — green → its own commit; red → revert,
 recreate the old version, record a Known Issue. The bumped entries then get one full `verify` as a
-batch, bisected on red; once it is green, the after-merge steps their **Rollout** prescribes go into the PR description. A move whose
+batch, bisected on red; once it is green, the after-merge steps their **Rollout** prescribes are recorded where `git-workflow` **publish** keeps them. A move whose
 **Bump** needs the owner's decision is never made: it gets a tracker issue instead. An entry missing
 a field is reported `blocked — incomplete entry` and skipped; the walk goes on. Every entry ends in
 exactly one report line. The steps: `${CLAUDE_PLUGIN_ROOT}/skills/update-packages/references/updates-catalogue.md`.
@@ -306,12 +306,12 @@ method and deploy, and who carries out the steps that follow the merge. Land onc
 already passed the full `verify`. Fix a red CI like a red batch; one you cannot fix leaves the PR
 open, and the chat summary says why.
 
-When the PR description records steps for the landing, **land** also says which of them have to be
-accepted before the merge. `--land` accepts none of them: it was given before they existed. If the owner has
-to accept them, stop before the merge with the PR open and ask him once, with the whole ordered list; once he
-accepts, merge and carry it out.
+When **land** has this session carry out recorded steps that the owner must accept, `--land` is not that
+acceptance: it was given before they existed. Stop before the merge with the PR open and ask him once, with
+the whole ordered list; once he accepts, merge and carry it out. Steps the project hands to somebody else, a
+tracker issue that waits for the merge, do not hold the landing.
 
-Once it has landed and the steps after the merge are done, in a Paseo workspace (`$PASEO_WORKSPACE_ID` is set), archive the workspace:
+Once it has landed and the steps left to this session are done, in a Paseo workspace (`$PASEO_WORKSPACE_ID` is set), archive the workspace:
 nothing in it is left for the owner. Archiving from inside the turn kills the agent before its
 final message is recorded, and that message is the owner's push notification, so arm the archive
 to fire when the turn ends, as the last tool call before the summary:

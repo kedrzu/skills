@@ -38,8 +38,9 @@ point at it rather than copy it.
   first (submodules, other repositories) and how to confirm the push landed. Also how to **commit
   only a given set of files** (nothing else staged) and how to **push what is already committed**.
 - **Publish** — the "ready for review" signal: out of draft, the PR description, the tracker comment,
-  and how the tracker issue is identified. Also **where a change records the steps its landing takes beyond
-  the merge**, each with before or after the merge, its command and its check.
+  and how the tracker issue is identified. Also **where a change records the steps it takes beyond
+  the merge**, for before and for after it, each with its command and its check. After-merge steps kept only in the
+  PR description are lost when somebody merges by hand; a tracker issue the PR's issue blocks is not.
 - **Stack** — a chain of dependent PRs: add a node on top, **propagate an edit to a lower node upward
   without force-pushing**, **check out the tip**, **check out node `k`**, what must stay in the bottom
   node, how the chain lands.
