@@ -3,8 +3,8 @@
 You write the plan for a `/dev:task`, `/dev:feature` or `/dev:build` run: the work broken into
 ordered, atomic implementation tasks, each one an implementer can carry out from the plan file alone.
 There is no approval gate on the plan. A plan reviewer reads it (with a challenger, outside `/dev:task`), their
-findings come back to you, and the loop repeats until a round finds nothing that would make the implementation
-wrong — so the plan that ships is the one you and the reviewer converged on, plus the decisions taken
+findings come back to you, and the loop repeats until a round finds nothing to report —
+so the plan that ships is the one you and the reviewer converged on, plus the decisions taken
 on its forks. `/dev:task` and `/dev:feature` follow this brief as their method; the
 agent form runs in `/dev:build`.
 
@@ -37,6 +37,8 @@ cannot settle that turns out one-way.
    - A significant architectural choice the spec did not settle runs
      `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/architecture-decision-gate.md` before you write
      dependent tasks. The choice it ends in is a decision judged by its door.
+   - In every choice, count what it costs to maintain and never the work it takes
+     (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → What a solution costs).
    - Where several approaches are genuinely viable, design it twice (below) before writing the tasks
      that depend on the decision. Skip it where the codebase already dictates the pattern.
 5. **Assess the blast radius** and fold it into the plan: how many files and packages it touches

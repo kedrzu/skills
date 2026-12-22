@@ -80,7 +80,7 @@ an error tracker; an endpoint whose input or auth context is unvalidated.
 
 ## Conformance & duplication
 
-Two ways code can work and still be wrong for this repository.
+Three ways code can work and still be wrong for this repository.
 
 **A written rule it breaks** — in a skill governing the file, an area file on its path, or the
 project's `CLAUDE.md`. The valuable ones break a rule no neighbouring file demonstrates: where every
@@ -94,6 +94,9 @@ privately inside another file, which no index can see. Search by what the new co
 name. Code with no caller is not dead until you have looked for its use further up: in the nodes above
 on a chain, which the working tree shows, and in any plan you were given for work still to come.
 Phase 3 (`prune`) has already removed what it could find; you get what it missed.
+
+**A hidden dependency it introduces or adds to**, as `../../pipeline/SKILL.md` (relative to this file) → "What a
+solution costs" defines it. Name who will run into it, the place they would miss, and what then goes wrong.
 
 ## Over-building
 

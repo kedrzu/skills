@@ -47,11 +47,13 @@ thread is in": a `declined` one waits for the next review, not for you. For the 
 - **Fix** — the usual answer. Search for every instance of the mechanism it names, not only the places
   it lists, and fix the cause when that sits elsewhere. Outside this change, apply only the removal of
   a duplicate of something that already has a helper.
-- **Decline**, with the reason: it does not hold, or fixing it costs more than the problem does. A
-  declined `🚨 BLOCKING` finding is judged again by the next review, which sees your reason; one it
-  upholds is fixed.
-- **Put off** — real, but its own piece of work: file it as `git-workflow` → **defer** says and
-  answer that it was. Without that operation, fix it or decline it. A `🚨 BLOCKING` finding is never put off.
+- **Decline**, with the reason: it does not hold, or living with the fix costs more than the problem
+  does. The work it takes is not a reason (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → What a
+  solution costs), here or below. A declined `🚨 BLOCKING` finding is judged again by the next review,
+  which sees your reason; one it upholds is fixed.
+- **Put off** — real, but about something this change did not bring in: file it as `git-workflow` →
+  **defer** says and answer that it was. Without that operation, decline it, saying that this change did
+  not bring it in. A `🚨 BLOCKING` finding is never put off.
 
 A `🤔 RECOMMENDATION` is applied when the simpler version gives up nothing that was asked for.
 Otherwise the mechanism stays. Ask only when keeping it would be hard to withdraw later. When a fix

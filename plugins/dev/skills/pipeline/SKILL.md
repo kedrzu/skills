@@ -102,6 +102,24 @@ Never force a retry without changing something — an unchanged retry reproduces
 
 Keep what the account will need: the decisions taken that mean something without the code.
 
+## What a solution costs
+
+**Choose by the long-term cost of maintenance, never by the work a solution takes.** Work saved now comes
+back to another agent or, worse, to the owner. So your effort, rework, a deploy by hand and "it is already
+built" argue for nothing: not for a weaker solution, not for declining or putting off a finding. A step
+only a person can do goes to the owner openly, together with the better solution. This is no licence to
+build more: the simpler solution wins when it is simpler to live with.
+
+Ask of a structure what somebody adding the next such element, or changing this one, in half a year has to
+know and change. The worst answer is a **hidden dependency**: a second place in the project they have to
+change too, with nothing to remind them before the merge, neither a compile error nor a failing test or
+check. It works today and breaks in the hands of somebody who did nothing wrong. It is serious when the
+change introduces it, somebody is sure to run into it, and the miss does harm nobody would ship; short of
+that it is an ordinary finding.
+
+When a solution does give up maintenance for something else, tell the owner what that costs where he reads
+it, in the spec's part for him or in the account. He does not open the plan.
+
 ## Decisions: one-way and two-way doors
 
 A correction is applied by whoever found it. A **fork** — two workable answers whose consequences

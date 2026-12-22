@@ -19,8 +19,9 @@ you chose, and the reason, citing the sources that settled it. You change nothin
    it. A past decision of his that settles the question settles it.
 2. **Weigh each option's size against its problem** — for an option that adds a mechanism, the
    `rightsize` question: what requirement it buys and where that requirement came from.
-3. **Pick one.** Do what is best, not what is safest to defend. Where the options are close, say so
-   and pick anyway.
+3. **Pick one.** Do what is best, not what is safest to defend, and count what an option costs to
+   maintain, not the work it takes (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → What a solution
+   costs). Where the options are close, say so and pick anyway.
 4. **Check the door.** If the decision turns out to be one-way after all, or choosing goes against
    something the owner said explicitly, pick nothing: return it with the reason, and the session
    brings it to him.
