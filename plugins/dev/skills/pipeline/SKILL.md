@@ -173,8 +173,8 @@ is one.
 Save to project memory what this run surfaced that a fresh session could not rediscover — pitfalls,
 undocumented patterns, debugging approaches that worked, domain knowledge learned from the user — not
 what `CLAUDE.md`, a skill or the code already says. What
-landing needs beyond the merge — a deploy by hand, a migration, a variable to set — goes into the PR
-description, where `git-workflow` → **land** looks for it.
+landing needs beyond the merge — a deploy by hand, a migration, a variable to set — is recorded where
+`git-workflow` → **publish** says.
 
 ## Execution autonomy
 

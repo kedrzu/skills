@@ -38,15 +38,18 @@ point at it rather than copy it.
   first (submodules, other repositories) and how to confirm the push landed. Also how to **commit
   only a given set of files** (nothing else staged) and how to **push what is already committed**.
 - **Publish** — the "ready for review" signal: out of draft, the PR description, the tracker comment and
-  how to correct it later, and how the tracker issue is identified.
+  how to correct it later, and how the tracker issue is identified. Also **where a change records the steps
+  it takes beyond the merge**, for before and for after it, each with its command and its check. After-merge
+  steps kept only in the PR description are lost when somebody merges by hand; a tracker issue the PR's
+  issue blocks is not.
 - **Stack** — a chain of dependent PRs: add a node on top, **propagate an edit to a lower node upward
   without force-pushing**, **check out the tip**, **check out node `k`**, what must stay in the bottom
   node, how the chain lands.
 - **Land** — how a finished change is merged, and whether a `dev` pipeline run may merge by itself: for
   which entry points and into which base. Unless the section says so, a run ends at a ready PR with green
-  checks. In either case **which checks to wait for**, naming any that stay red by design. Where a run may
-  merge, also **what landing can need beyond the merge** and where a change records it, and **which changes
-  are kept for a person**.
+  checks. In either case **which checks to wait for**, naming any that stay red by design, and **who carries out the
+  recorded steps, and which of them somebody has to accept before the merge**. Where a run may merge, also
+  **where that acceptance is recorded** and **which changes are kept for a person**.
 - **Defer** — how a review finding put off for later is filed; without it, findings are fixed or declined.
 
 A section that misses one of the bold items has a gap of exactly that item. A section that says the

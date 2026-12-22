@@ -1,7 +1,7 @@
 {
   "name": "dev",
   "description": "Think a feature through with /dev:design, then plan, build, verify and publish code changes through one pipeline — /dev:fix, /dev:task, /dev:feature, /dev:build and /dev:deliver — where the work stays in one context — the session for fix and task, one worker agent for feature, a conductor of phase agents for build — and fresh agents judge it: plan review, a challenge on the plan and a spec check, then fresh reviewers read the code and whoever built it answers them, until nothing serious is left; the run ends in one short account the user reads instead of the code, with the change merged where the project's git-workflow allows it and a ready PR elsewhere. The user approves the spec and is asked only what cannot be undone or contradicts what they approved. On request, /dev:review-and-fix answers what the user wrote on the PR, then alternates fresh reviews with fixes until review calls the branch finished, /dev:explain-pr explains a PR or a whole stacked chain in plain language, and /dev:update-packages updates every dependency in verified batches and flags the deprecated or abandoned ones. Project-specific checks and git flow come from the project's own verify and git-workflow skills, which /dev:setup and /git:setup write",
-  "version": "0.25.0",
+  "version": "0.25.1",
   "author": {
     "name": "Michał Kędrzyński"
   },
