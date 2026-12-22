@@ -5,9 +5,9 @@ description: Implement one well-scoped unit of work with a light plan and no spe
 
 # Task
 
-Plan → execute → verify for well-understood work with clear scope, and no spec. You do the work
-yourself, in this session; a fresh judge reads the plan, and the owner's review loop reads the PR.
-There is no plan approval gate — until the review loop the user hears only the one-way doors.
+Plan → execute → review → finish for well-understood work with clear scope, and no spec. You do the work
+yourself, in this session; a fresh judge reads the plan and fresh reviewers read the code. There is no
+plan approval gate — the user hears from the run only when it stops, and when it is over.
 Shared rules: `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
 
 **Announce:** "Using /dev:task to implement this."
@@ -40,11 +40,9 @@ Mid-run, the same signals route: if planning surfaces >8 tasks, or a task turns 
    run) and the scoped check.
 5. **Check your plan against the diff** — `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/auditor.md` steps 2–5: every task done or changed
    with a reason, every protection discharged by something that exists and holds. Finish what is not.
-6. **Verify** — the project's full `verify` protocol, the last check; fix every failure.
-7. **Account, finalize** — write the account and finalize yourself, as the pipeline says. The WHY for
-   the changeset and the account is the plan and the originating request. A `/dev:task` is normally
-   one PR; cut a two-node chain only at a clean two-part seam.
-8. **Review** — the owner's review loop, as the pipeline says.
+6. **Publish, review, finish** — as the pipeline says; you answer the findings yourself. The WHY for the
+   changeset and the account is the plan and the originating request. A `/dev:task` is normally one PR;
+   cut a two-node chain only at a clean two-part seam.
 
 ## References
 
@@ -52,4 +50,4 @@ Mid-run, the same signals route: if planning surfaces >8 tasks, or a task turns 
 |-|-|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`|Always — the shared rules|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/socratic-protocol.md`|Asking the user a question|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|Any fork — judging its door|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|Any fork — judging its door — and where a run stops|

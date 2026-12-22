@@ -25,7 +25,7 @@ could not fix, a sentence each; any deletion you put back, and why; the scoped c
    a red now is a deletion's, and since you may not add anything, the remedy is to put that deletion
    back. Re-run the scoped check until green.
 
-Do not run the full verify — it runs once, later, and doubling the expensive gate is what this
+Do not run the full verify — it runs once, after review, and doubling the expensive gate is what this
 placement exists to avoid.
 
 What you removed is the only record that the branch no longer contains what an earlier phase put

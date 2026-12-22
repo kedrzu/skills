@@ -16,7 +16,7 @@ artefacts a human reads — the PR and the tracker issue. Decide without asking;
 owner goes into the run report.
 
 Started with **`--land`**, the run also merges its own PR (Phase 8): the argument is the owner's
-standing request to land, which `git-workflow` never acts without. Without it the run ends at a
+request to land. Without it the run ends at a
 ready PR.
 
 Announce when you start: "Updating packages — verifying baseline first, then batching by ecosystem."
@@ -306,10 +306,10 @@ method and deploy, and who carries out the steps that follow the merge. Land onc
 already passed the full `verify`. Fix a red CI like a red batch; one you cannot fix leaves the PR
 open, and the chat summary says why.
 
-When **land** has this session carry out recorded steps that the owner must accept, `--land` is not that
-acceptance: it was given before they existed. Stop before the merge with the PR open and ask him once, with
-the whole ordered list; once he accepts, merge and carry it out. Steps the project hands to somebody else, a
-tracker issue that waits for the merge, do not hold the landing.
+When **land** says the owner must accept a recorded step before the merge, `--land` is not that acceptance:
+it was given before the step existed. Stop before the merge with the PR open and ask him once, with the whole
+ordered list; once he accepts, merge and carry out the steps **land** leaves to this session. The rest belong
+to whoever it names.
 
 Once it has landed and the steps left to this session are done, in a Paseo workspace (`$PASEO_WORKSPACE_ID` is set), archive the workspace:
 nothing in it is left for the owner. Archiving from inside the turn kills the agent before its

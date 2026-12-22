@@ -15,7 +15,7 @@ Status: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
 Produced: [paths of what you wrote or changed — the artifact, the commits, the files]
 [the fields your role file asks for]
 Concerns: [only with DONE_WITH_CONCERNS — what you doubt and why]
-Decisions taken: [none, or one line each — what, why, how to reverse it]
+Decisions taken: [none, or one line each — what and why]
 One-way decisions: [none, or one decision brief each, below]
 ```
 

@@ -16,7 +16,7 @@ Only questions the codebase genuinely cannot answer — user intent, product dec
 
 ## Gate 2: Judge the door
 
-Judge each decision's door per `escalation-protocol.md`. A two-way one the agents take — the doer when it is small, a decider when it shapes the work — and record with how to reverse it. Asking the user something the agents could decide and he could later undo is babysitting.
+Judge each decision's door per `escalation-protocol.md`. A two-way one the agents take — the doer when it is small, a decider when it shapes the work — and record. Asking the user something the agents could decide and he could later undo is babysitting.
 
 ## Gate 3: Batch the one-way remainder into ONE upfront round
 

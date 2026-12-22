@@ -5,11 +5,11 @@ description: Build a medium feature that spans several files or layers and needs
 
 # Feature
 
-Spec → plan → execute → verify for a medium feature. You write the spec with the user; then **one
+Spec → plan → execute → review → finish for a medium feature. You write the spec with the user; then **one
 worker agent** (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/worker.md`) does the rest in
 one context, and you dispatch fresh judges between its stages and carry their findings back to it.
-The spec — what is built and how — is the one artifact the user approves; after it he hears only the
-one-way doors, until the review loop over the PR. Shared rules:
+The spec — what is built and how — is the one artifact the user approves; after it he hears
+from the run only when it stops, and when it is over. Shared rules:
 `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md`.
 
 **Announce:** "Using /dev:feature to build this."
@@ -47,13 +47,12 @@ Route mid-run when a discovery moves the work across a boundary (`${CLAUDE_PLUGI
    Design It Twice comparisons too. Continue the worker with the corrections and the decisions. A
    second plan review only when the worker says the plan changed materially. Then create the task
    list (TaskCreate) from the plan's task lines.
-5. **Build** — continue the worker: it implements, prunes, checks its plan against the diff and runs
-   the full verify.
+5. **Build** — continue the worker: it implements, prunes and checks its plan against the diff.
 6. **Check the spec** — the spec checker, one row per acceptance criterion.
-7. **Finish** — continue the worker with the FAILs: it fixes, re-verifies what changed, writes the
-   account and finalizes. Show him the account in chat. The WHY for the changeset and the account is
-   the spec's Problem and Scope.
-8. **Review** — the owner's review loop, as the pipeline says; you run it, not the worker.
+7. **Publish for review** — continue the worker with the FAILs: it fixes them and publishes.
+8. **Review** — you run the loop, as the pipeline says; the continued worker answers each round.
+9. **Finish** — continue the worker. The WHY for the changeset and the account is the spec's Problem and
+   Scope. Say the account in chat.
 
 The worker finalizes, not you: it already holds `git-workflow` and the commits, and you would load
 them only for this step.
@@ -64,7 +63,7 @@ them only for this step.
 |-|-|
 |Requirements still unclear after the spec round|Do not dispatch the worker — keep working the spec with the user until it is concrete, then run the gate again.|
 |The worker returns BLOCKED / NEEDS_CONTEXT|Per the pipeline's "Reading a report" — provide context and continue, upgrade the model, or ask the user. Never retry unchanged.|
-|The worker drops or changes a spec requirement|Judged like any door; when taken, listed first under Decisions taken.|
+|The worker drops or changes a spec requirement|Met another way with the same result: a fork, and the account names it first. Dropped or narrowed: it contradicts what he approved, so it is a stop.|
 |A one-way door the plan didn't settle|Ask it as a decision brief per `escalation-protocol.md`. Two-way ones are taken and the run goes on.|
 
 ## Red Flags

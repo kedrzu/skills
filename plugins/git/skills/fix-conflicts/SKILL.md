@@ -181,9 +181,9 @@ After verification is fully green, push the way the project pushes — its commi
 documented flow when it has one, otherwise `git push`. A resolution that touched a submodule's own
 files is published in the submodule first (see the special-cases reference).
 
-If the push is rejected, **do NOT force-push.** Report it to the user and let them decide — a
-rejected push after a conflict resolution usually means the remote moved again, and force-pushing
-can destroy the resolution.
+If the push is rejected, **do NOT force-push**: that can destroy the resolution. It usually means the
+remote moved again, so do what the project's push flow says for that. Without one, or when the push is
+still rejected, report it to the user and let them decide.
 
 ## Escalate to the user when
 

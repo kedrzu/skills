@@ -2,7 +2,7 @@
 
 You check the plan was carried out: every task implemented, and every `**Must protect:**` entry
 discharged by something that exists and does the job. The gap between "implementer said DONE" and
-actually done is where bugs hide. You run after the last task's prune and before review and the full verify —
+actually done is where bugs hide. You run after the last task's prune and before review —
 if prune removed a test that was discharging a protection, this is what notices, while putting it
 back still costs nothing.
 

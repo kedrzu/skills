@@ -101,18 +101,16 @@ of progress.
    any other, and list it at the checkpoint either way.
    Then **commit and push** it through `git-workflow` → **checkpoint**: review reads only committed
    code, and its fixes have to land apart from the milestone's own commits.
-3. **Review it, twice, unattended** — `/dev:review`'s steps 2 to 4 and 6
-   (`${CLAUDE_PLUGIN_ROOT}/skills/review/SKILL.md`) over this milestone's commits:
-   `generate_diffs.py <the commit before the milestone>` writes their diffs, the design and this
-   milestone's plan are the spec, and the finders also get the plans of the milestones still to come,
-   so code a later milestone will call is not taken for dead. Step 1 is skipped, so hold its
-   precondition yourself: before each pass `git status --porcelain` is empty and `HEAD` = `@{u}`.
-   What review fixes without him lands as commits of its own on top; what is for him goes into the
-   checkpoint, never onto GitHub. Then a second pass, fresh, over the milestone as the first one left
-   it. Each pass's count line — `review M<k> pass <p>: …`, never `/dev:review`'s own
-   `review run <n>` — goes into its last fix commit's message and, by review's step 6, into the
-   memory; a pass that fixed nothing records it in a pushed `git commit --allow-empty`. He reads no
-   code during the run, so nothing here waits for him.
+3. **Review it, twice** — `${CLAUDE_PLUGIN_ROOT}/skills/review/SKILL.md` as written, posting on the draft PR like
+   any review (none yet → open it the way `git-workflow` → **publish** says), with three differences:
+   `generate_diffs.py <the commit before the milestone>` limits the diffs to this milestone's commits; the
+   design and this milestone's plan are the spec, and the finders also get the plans of the milestones still
+   to come, so code a later milestone will call is not taken for dead; the count line says
+   `review M<k> pass <p>: …`, never `review run <n>`, because it does not count towards finishing the review.
+   You or an implementer answer each pass per `${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/SKILL.md`, as a
+   round inside a run. The second pass is fresh, over the milestone as the first one left it. Two passes,
+   whatever they bring: a serious finding declined after the second stays open on the PR, and the next review
+   rules on it — the next milestone's, or the one at landing.
 4. **Try the surface yourself** before handing it over — the project's manual-testing skill, if it has one, for anything in a
    browser, running the path for a backend or infrastructure change. The full verify runs once, at the
    end, so this is what keeps him from spending his time on something you could have caught. A fix
@@ -132,17 +130,9 @@ Two kinds of stop. Between them the work stays autonomous; the milestone plan is
   becomes a Rejected line, links repointed — plus the edit to the chapter or README prose that
   described it. Only what a decision settled — never an audit of the diff against the design.
 - **The milestone checkpoint.** It has to stand alone; assume he has not looked at the terminal for an
-  hour. How to see and try it, and what to pay attention to; the decisions taken since the last one,
-  each with why and how to reverse it, divergences first; what review fixed without him, one line
-  each, and what it brings him that is his by the door judgment, each as a question he can answer in
-  a line, with its recommendations apart, as proposals he may take or leave; a specific piece
-  of code worth his eyes and why, only if there is one; what comes next. Then yield.
-
-  His answers to review's questions go into the review memory. Chat has no rule that silence means
-  yes: a question he leaves unanswered is asked once more at the next checkpoint, and if it is still
-  open when the work is ready for review, it is posted on the PR (on its node, in a chain) with
-  `/dev:review`'s step 5, where silence does
-  mean yes — except a recommendation, which stays open until he answers.
+  hour. How to see and try it, and what to pay attention to; the decisions taken since the last one that
+  mean something without the code, divergences first; a specific piece of code worth his eyes and why,
+  only if there is one; what comes next. Then yield.
 
 While he has not answered a checkpoint, explore and plan the next milestone, but write no code — his
 answer may change the direction. It may rearrange the remaining milestones; finished ones are redone
@@ -167,13 +157,11 @@ and only then.
 
 ## Landing
 
-1. **Full verify** — the project's `verify` skill, on the tip.
-2. **A chain**, where the project uses stacks: squash the fixups and cut it as
+1. **A chain**, where the project uses stacks: squash the fixups and cut it as
    `stacked-prs.md` § "A `/dev:deliver` run" says. One PR: nothing to do here — the branch is
    already the PR, and its history stays as it is.
-3. **Finalize** per `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/finalizer.md`, run in
-   this session — a deliver run has no account, so the tracker comment is the plain-language summary
-   and the run never lands on its own.
+2. **Publish, review, finish** — as the pipeline says, run in this session. The milestones were reviewed
+   one by one; this loop reads the whole.
 
 ## Coming back after a break
 

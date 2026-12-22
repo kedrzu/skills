@@ -77,7 +77,7 @@ def main():
     parser.add_argument(
         "--summary", required=True, nargs="+", metavar="OWNER/REPO#N=FILE",
         help="One per PR the run reviewed: the PR, then a Markdown file holding that PR's summary, "
-             "starting with `## 🤖 Review summary` — its own fixed and refuted lists and its count "
+             "starting with `## 🤖 Review summary` — its own refuted list and its count "
              "line. The script appends the posted list, the claim and link of each finding posted "
              "on that PR only, and posts it as a top-level comment there, findings or not, so a "
              "run that found nothing still leaves its record. Every PR a finding names needs one.",
@@ -117,8 +117,8 @@ def main():
                   file=sys.stderr)
             sys.exit(1)
         if not finding.get("fix"):
-            print(f"Finding {finding.get('claim')!r} has no `fix`: the owner judges the proposed "
-                  "fix from the comment, without opening the agent's details.", file=sys.stderr)
+            print(f"Finding {finding.get('claim')!r} has no `fix`: whoever settles it judges "
+                  "the proposed fix from the comment, without opening the agent's details.", file=sys.stderr)
             sys.exit(1)
     missing = {(finding["repo"], int(finding["pr"])) for finding in findings} - summaries.keys()
     if missing:

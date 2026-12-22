@@ -160,17 +160,12 @@ def is_trusted_author(repo, author):
     the agents on `repo`. Everything else is dropped by the fetch scripts before anything
     reads it — including before the marker-header authorship test, which anyone can type.
 
-    A GitHub App (`Bot`) is trusted: it can comment only where someone with admin rights
-    installed it. A login that merely looks like a bot (`evil-bot`) is a `User` and goes
-    through the permission check like anyone else. No author (a deleted account) and any
-    other actor type fail closed.
+    Only a `User` can pass. No author (a deleted account) and any other actor type, a
+    GitHub App included, fail closed.
     """
     if not author:
         return False
-    kind = author.get("__typename")
-    if kind == "Bot":
-        return True
-    if kind != "User" or not author.get("login"):
+    if author.get("__typename") != "User" or not author.get("login"):
         return False
     return _has_write_access(repo, author["login"])
 
