@@ -21,7 +21,7 @@ skills do their own announcing and hold their own steps — this skill holds wha
 
 ## When NOT to use
 
-- A review of a PR outside a run → `/dev:review`, when the user asks. Inside a run it is part of the run.
+- A review of a PR outside a run → `/dev:review-and-fix`, when the user asks. Inside a run it is part of the run.
 - Standalone "verify / make it green" work → the project's `verify` skill.
 - Researched answers without implementation → a research skill, if the project has one.
 
@@ -74,7 +74,7 @@ A dispatch gives the agent:
   root;
 - the entry point;
 - what only you know: the user's request in his words, the decisions already taken, the owner's
-  language and the repository language (as `/dev:review` defines them).
+  language and the repository language (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/languages.md`).
 
 Nothing else. The agent reads the plan and the spec from their files and opens the skills it needs
 itself. A pasted copy goes stale the moment the plan is corrected, and pasting costs your context.

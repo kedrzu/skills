@@ -1,6 +1,6 @@
 # The comment contract
 
-Read by `/dev:review`, which writes these comments, and by `/dev:fix-pr-comments`, which reads them.
+Read by the reviewer, who writes these comments (`review.md`), and by the builder, who answers them (`fix.md`).
 
 ## Every finding is inline
 
@@ -14,7 +14,7 @@ The top layer is for a person, the collapsed block for the agent that answers th
 not expected to read any of it, but whoever does should understand the finding without ever opening the
 block.
 
-**The human layer is in the repository language (as `review/SKILL.md` defines it); the `<details>`
+**The human layer is in the repository language (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/languages.md`); the `<details>`
 block is English.** The block is read by an agent, so it stays English. Technical terms stay English in both.
 
 ```markdown
@@ -62,10 +62,10 @@ filled with the same unreadable prose.
 
 ## Posting
 
-`review/scripts/post_review_comment.py` builds this shape and prepends the staleness sentence
-itself. Its invocation and input are in the review skill's step 4 and in the script's `--help`. A
+`scripts/post_review_comment.py` builds this shape and prepends the staleness sentence
+itself. Its invocation and input are in step 4 of `review.md` and in the script's `--help`. A
 path inside a submodule is relative to that submodule's root and goes on that submodule's PR.
-Every finding one run posts goes out as one GitHub review per PR (`review/scripts/pr_review.py`), so
+Every finding one run posts goes out as one GitHub review per PR (`scripts/pr_review.py`), so
 a run is one entry rather than one per comment; each PR the run reviewed then gets its own
 summary as a top-level comment, holding only that PR's items.
 
@@ -85,17 +85,17 @@ proves nothing: the header is the authorship test. It holds only among comments 
 access to the repository, because anyone can type a header: the fetch scripts drop every other comment
 before reading it, so a stranger's comment is never an ask and never settles one. A comment of a review not
 submitted yet is dropped the same way: it is his draft. This file is its canonical definition. In this plugin,
-`review/scripts/pr_stack.py` holds the header list and
+`scripts/pr_stack.py` holds the header list and
 `pr_threads.py` applies both tests, to threads, top-level comments and review bodies alike;
-`review/scripts/post_review_comment.py` writes the finding headers,
-`fix-pr-comments/scripts/reply_and_resolve.py` writes and looks up `## 🤖`, and
-`review/scripts/pr_review.py` reads the list to tell a leftover pending review of ours from his own
+`scripts/post_review_comment.py` writes the finding headers,
+`scripts/reply_and_resolve.py` writes and looks up `## 🤖`, and
+`scripts/pr_review.py` reads the list to tell a leftover pending review of ours from his own
 draft. A change here is a change in all of them.
 
 ## How a comment gets answered
 
 An answer is a `## 🤖 <header>` reply on the thread itself, posted for a whole run in one call by
-`fix-pr-comments/scripts/reply_and_resolve.py`, as one review per PR. `Fixed` (the code changed) and
+`scripts/reply_and_resolve.py`, as one review per PR. `Fixed` (the code changed) and
 `Acknowledged` (it did not, and why) resolve the thread. `Declined` (the builder changes nothing for a
 `🚨 BLOCKING` finding, whatever the reason) and `Upheld` (the next review does not accept that) leave it
 open.
@@ -105,7 +105,7 @@ link; a review summary that cites it answers nothing.
 
 ## What state a thread is in
 
-`review/scripts/fetch_pr_comments.py` reads every PR of the task and names each thread's state
+`scripts/fetch_pr_comments.py` reads every PR of the task and names each thread's state
 (`pr_threads.py` → `thread_state`). This table is the only place that says what a state means. The first
 four are **open**: somebody still has to act.
 

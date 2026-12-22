@@ -78,7 +78,7 @@ checkpoint.
 ```
 
 Save it to `.context/plans/<YYYY-MM-DD>-<slug>.md`, in his language — every name it decides (folders,
-files, identifiers, commands) in the repository language, as `/dev:review` defines it — and run the approval gate
+files, identifiers, commands) in the repository language, as `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/languages.md` defines it — and run the approval gate
 (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/approval-gate.md`). The overview stays alive: rearranging the
 remaining steps after a checkpoint is normal, and one sentence tells him you did.
 
@@ -101,13 +101,13 @@ of progress.
    any other, and list it at the checkpoint either way.
    Then **commit and push** it through `git-workflow` → **checkpoint**: review reads only committed
    code, and its fixes have to land apart from the milestone's own commits.
-3. **Review it, twice** — `${CLAUDE_PLUGIN_ROOT}/skills/review/SKILL.md` as written, posting on the draft PR like
+3. **Review it, twice** — `${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/references/review.md` as written, posting on the draft PR like
    any review (none yet → open it the way `git-workflow` → **publish** says), with three differences:
    `generate_diffs.py <the commit before the milestone>` limits the diffs to this milestone's commits; the
    design and this milestone's plan are the spec, and the finders also get the plans of the milestones still
    to come, so code a later milestone will call is not taken for dead; the count line says
    `review M<k> pass <p>: …`, never `review run <n>`, because it does not count towards finishing the review.
-   You or an implementer answer each pass per `${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/SKILL.md`, as a
+   You or an implementer answer each pass per `${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/references/fix.md`, as a
    round inside a run. The second pass is fresh, over the milestone as the first one left it. Two passes,
    whatever they bring: a serious finding declined after the second stays open on the PR, and the next review
    rules on it — the next milestone's, or the one at landing.
