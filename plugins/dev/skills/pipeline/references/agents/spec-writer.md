@@ -41,10 +41,9 @@ descriptions. Not `verify` or `git-workflow`: nothing you do needs them.
    take — through a decider when it shapes the work — before the spec is presented, so he sees it
    decided and can overturn it. A one-way one gets your recommendation and waits for the gate.
    Where each goes: the owner's part holds every one-way decision and the two-way ones where his view
-   could change the outcome — the shape of the solution, its scope, its cost, and always one that gives up
-   maintenance for something else (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → What a solution costs). The rest are
-   implementation details: one line each under **Detail decisions** in the agents' part, with the
-   choice and why.
+   could change the outcome — the shape of the solution, its scope, its cost, and always one that gives
+   up maintenance for something else. The rest are implementation details: one line each under
+   **Detail decisions** in the agents' part, with the choice and why.
 6. **The task.** When the conductor tells you the project's `git-workflow` → **start** requires every
    change to sit on a task and the work is not on one yet, end the spec with a `## Task` section
    naming the task that will be opened, in the terms **start** uses (its title and where it lives).

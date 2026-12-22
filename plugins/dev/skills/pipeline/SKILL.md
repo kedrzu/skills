@@ -104,34 +104,21 @@ Keep what the account will need: the decisions taken that mean something without
 
 ## What a solution costs
 
-**Everything is optimized for the long-term cost of maintenance, never for the work it takes to build.**
-Your work and the cost of rework are not an argument: not for a weaker solution, not for turning down
-or putting off a finding, not for keeping something because it is already built. Neither is a deploy by
-hand or another step only a person can do: put that step to the owner openly, together with the better
-solution. Work saved here comes back to another agent or, worse, to the owner.
+**Choose by the long-term cost of maintenance, never by the work a solution takes.** Work saved now comes
+back to another agent or, worse, to the owner. So your effort, rework, a deploy by hand and "it is already
+built" argue for nothing: not for a weaker solution, not for declining or putting off a finding. A step
+only a person can do goes to the owner openly, together with the better solution. This is no licence to
+build more: the simpler solution wins when it is simpler to live with.
 
-It is no licence to build more. The simpler solution wins when it is simpler to live with; "simpler to
-build" does not count.
+Ask of a structure what somebody adding the next such element, or changing this one, in half a year has to
+know and change. The worst answer is a **hidden dependency**: a second place in the project they have to
+change too, with nothing to remind them before the merge, neither a compile error nor a failing test or
+check. It works today and breaks in the hands of somebody who did nothing wrong. It is serious when the
+change introduces it, somebody is sure to run into it, and the miss does harm nobody would ship; short of
+that it is an ordinary finding.
 
-The question to ask of a structure: **what does somebody adding the next such element, or changing this
-one, in half a year have to know and change?** The worst answer is a **hidden dependency**: a second
-place in the project that has to be changed along with the first, which they have to remember. It is
-serious when all of this holds:
-
-- the change introduces it. One more entry in a place the project already keeps by hand is only worth a
-  remark;
-- the next such element is of a kind the system already has several of or is known to get, or the thing
-  itself is one that will predictably change. A need nobody has yet does not count;
-- nothing reports a forgotten second place before the merge: no compile error, no failing test or check.
-  What notices only after the deploy does not count;
-- what then goes wrong is something nobody would ship. A small harm makes it an ordinary finding.
-
-A copy of code or of a value is serious only when the two must agree for the system to be right.
-Relying on how something outside the project behaves, or behaving in a way the next user may not expect,
-is no hidden dependency: there is no second place to change.
-
-A solution that gives up maintenance for anything else is the owner's to know about: he reads what it
-costs, in the spec's part for him or in the account, not only in the plan file.
+When a solution does give up maintenance for something else, tell the owner what that costs where he reads
+it, in the spec's part for him or in the account. He does not open the plan.
 
 ## Decisions: one-way and two-way doors
 

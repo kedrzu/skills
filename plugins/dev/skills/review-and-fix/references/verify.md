@@ -46,10 +46,10 @@ is for? Does it name everything it gives up, including requirements he stated hi
 questioned like any other? Drop one that fails either check.
 
 Then label each one. **Blocking** — a consequence you would not ship. Wrong or lost data, a
-security, privacy or authorization hole, a requirement the change was meant to meet and does
-not, and a hidden dependency that is serious by `../../pipeline/SKILL.md` → "What a solution costs"
-(relative to this file), whichever axis brought it, are the usual cases, but the list is illustrative
-and the judgement is yours. **Should fix** — real, with a named consequence, but nothing breaks if it lands. **Recommendation** — every
+security, privacy or authorization hole, a requirement the change was meant to meet and does not, and a
+serious hidden dependency (`../../pipeline/SKILL.md`, relative to this file → "What a solution costs"),
+whichever axis brought it, are the usual cases, but the list is illustrative and the judgement is yours.
+**Should fix** — real, with a named consequence, but nothing breaks if it lands. **Recommendation** — every
 other over-building finding that survives: the simpler version, which never blocks. State whether it gives
 up anything that was asked for — that decides whether it is applied.
 

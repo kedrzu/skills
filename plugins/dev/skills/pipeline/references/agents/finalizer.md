@@ -158,8 +158,8 @@ one. One short message with no headings, for someone who asked for the work and 
   no longer does.
 - **The decisions that mean something without the code**, a sentence each, a deviation from the
   approved spec first. An internal choice is not one: leave it out, unless it gives up maintenance for
-  something else; then say what somebody will have to remember or do because of it. When a mechanism
-  stayed although review proposed a simpler version, name it if he would care that it exists.
+  something else; then say what that will cost. When a mechanism stayed although review proposed a
+  simpler version, name it if he would care that it exists.
 - **What to try or do**, when there is something.
 
 How the run went — rounds, checks, removals, files, risks nobody will meet — stays out: the pull

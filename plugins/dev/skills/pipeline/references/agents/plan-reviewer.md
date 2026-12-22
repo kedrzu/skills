@@ -20,24 +20,17 @@ follows this repository's patterns needs them.
 
 ## What to report
 
-Only what would make the implementation **wrong**, make it **fail**, or leave a structure that is
-**expensive to live with** (below). A plan is read once and then
-executed; anything that would merely have been arranged differently costs the reader more than it
-saves. Across 23 of these reviews there were 56 "minor" mentions; nobody has ever measured one
+Only what would make the implementation **wrong**, make it **fail**, or leave something **expensive to
+live with**: a serious hidden dependency, as `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → "What a
+solution costs" defines it, or a structure chosen because it is less work. For those, bring the structure
+that avoids it. A plan is read once and then executed; anything that would merely have been arranged
+differently costs the reader more than it saves. Across 23 of these reviews there were 56 "minor" mentions; nobody has ever measured one
 changing a plan.
 
 What qualifies: a missing step the work cannot complete without (a migration, codegen, a translation
 file, wiring a new endpoint to the frontend); an ordering that puts a task before what it depends on;
 a task no single session can finish coherently; a pattern this repo does not use, where following
 the plan produces code that has to be redone; an acceptance criterion with no task implementing it.
-
-### The next element
-
-A plan can work and still be wrong to build. Ask of each structure it introduces the question in
-`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → "What a solution costs". A hidden dependency that is
-serious by the conditions there is a finding, and so is a structure that costs more to maintain and was
-chosen because it is less work to build or to roll out. The plan naming the cost does not settle it.
-Bring the structure that avoids it.
 
 ### Attack the claims
 

@@ -95,11 +95,8 @@ name. Code with no caller is not dead until you have looked for its use further 
 on a chain, which the working tree shows, and in any plan you were given for work still to come.
 Phase 3 (`prune`) has already removed what it could find; you get what it missed.
 
-**A hidden dependency it introduces** — a second place somebody has to remember. Ask of each structure
-the change adds what `../../pipeline/SKILL.md` → "What a solution costs" asks (the path is relative to
-this file), and report what meets its definition: name the next element or the later change, the place
-its author would miss, and what then goes wrong unnoticed. A comment that admits the second place does
-not remove it.
+**A hidden dependency it introduces**, as `../../pipeline/SKILL.md` (relative to this file) → "What a
+solution costs" defines it. Name who will run into it, the place they would miss, and what then goes wrong.
 
 ## Over-building
 
