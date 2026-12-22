@@ -183,13 +183,9 @@ that path. Post with that entry's `repo` and `prNumber`, and with `file` relativ
 prefix stripped, or GitHub matches no line in that PR's diff. No PR for the submodule: post those on the main
 repository's PR, on the submodule's own path.
 
-Finish with a report in the owner's language — in chat, or back to whoever runs the loop: each posted
-finding with its label, its claim and its link, each declined finding with its ruling, and each refuted
-one with what disproved it. Those lines show whether the pass was any good; *"5 refuted"* does not.
-Findings dropped as already settled are only counted. With more than one node, say which node each
-finding landed on.
+## 5. Record the run, then report
 
-Then say whether review is **finished**, over the whole task rather than per PR. A run is **quiet** when,
+Decide whether review is **finished**, over the whole task rather than per PR. A run is **quiet** when,
 once it has posted and ruled, no `🚨 BLOCKING` thread is in an open state on any PR of the task, one he
 said no to aside (with no PR: when it gave nothing blocking in chat). One quiet run finishes the review,
 or two in a row when the change adds about 500 lines or more, because on a large change one pass misses
@@ -197,7 +193,11 @@ more. Each run's line in the memory says whether it was quiet, and only `review 
 milestone's pass is not a run. Waiting for a run that brings nothing at
 all would never end: fresh reviewers always find a few more small things.
 
-## 5. Record the run
-
 Append to the memory file of step 3, one line each, with the commit it was settled on: every refuted
 finding and what refuted it, and the run's count line over the whole chain, ending in `, quiet` or `, not quiet`. What was posted stays out — the PR's threads are its memory.
+
+Your last message, once the run is recorded, is a report in the owner's language — in chat, or back to whoever runs the loop: each posted
+finding with its label, its claim and its link, each declined finding with its ruling, and each refuted
+one with what disproved it. Those lines show whether the pass was any good; *"5 refuted"* does not.
+Findings dropped as already settled are only counted. With more than one node, say which node each
+finding landed on. End with the verdict: finished or not.

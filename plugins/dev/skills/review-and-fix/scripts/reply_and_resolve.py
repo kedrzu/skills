@@ -24,15 +24,12 @@ import argparse
 import json
 import subprocess
 import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "review" / "scripts"))
-
-from pr_review import (  # noqa: E402
+from pr_review import (
     ReviewError, add_reply, clear_stale, discard_all, open_pending, submit,
 )
-from pr_stack import ChainError  # noqa: E402
-from pr_threads import read_thread  # noqa: E402
+from pr_stack import ChainError
+from pr_threads import read_thread
 
 # Whether an answer settles its thread.
 SETTLES = {"Fixed": True, "Acknowledged": True, "Declined": False, "Upheld": False}

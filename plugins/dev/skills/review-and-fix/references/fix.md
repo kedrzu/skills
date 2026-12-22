@@ -117,7 +117,4 @@ answered. Messages, commits and summaries on another repository's PR cite only w
 
 ## 6. End
 
-A round inside a run ends here, with a line per thread for whoever runs the loop: what changed, or why
-nothing did. Started by hand, run the project's `verify` at the level its change classification gives
-for everything you changed, then tell him the same lines in his language, naming every serious finding you declined: its thread
-stays open until the next review. You never merge.
+End with a line per thread for whoever runs the loop: what changed, or why nothing did. You never merge.
