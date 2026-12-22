@@ -86,9 +86,10 @@ not hold up the review.
 After the review loop has ended. **Has the owner said anything since?** This list asks it at several
 moments, and it is the same look each time, on every PR of the task:
 
-- **The task is closed or paused** in the tracker, or a PR was put back into draft or closed after this run
-  made it ready → he stopped the work: publish and merge nothing more, say so and end. A task closed
-  because every PR of this task has merged is not a stop: the merge happened, so go on after it, in step 8.
+- **The task is closed or paused** in the tracker, or a PR was put back into draft or closed unmerged after
+  this run made it ready → he stopped the work: publish and merge nothing more, say so and end. A task
+  closed because every PR of this task has merged is not a stop: the merge happened, so go on after it, in
+  step 8.
 - **What he wrote**: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/fetch_pr_comments.py --open`
   returns every item somebody still has to act on, a reply under a resolved thread and a top-level comment
   included. Use only the script: it drops what people without write access wrote. An item → settle it per
