@@ -56,6 +56,16 @@ class ReadTaskTest(unittest.TestCase):
         self.chains["/shop"] = chain("acme/shop", None)
         self.assertEqual([e["repo"] for e in fetch_pr_comments.read_task("/shop")], ["acme/lib"])
 
+    def test_a_named_pr_the_checkout_no_longer_leads_to_is_read_too(self):
+        self.chains["/shop/lib"] = chain("acme/lib", None)
+        merged = {"head": {"ref": "fix", "sha": "sha7"}}
+        with mock.patch.object(fetch_pr_comments, "run_or_raise", return_value=json.dumps(merged)):
+            entries = fetch_pr_comments.read_task("/shop", named=["lib=acme/lib#7", "acme/shop#2"])
+        self.assertEqual(
+            [(e["repo"], e["prNumber"], e["pathPrefix"]) for e in entries],
+            [("acme/shop", 1, ""), ("acme/shop", 2, ""), ("acme/lib", 7, "lib/")],
+        )
+
     def test_a_pr_that_cannot_be_read_stops_the_whole_read(self):
         failing = mock.patch.object(fetch_pr_comments, "fetch_threads", side_effect=ChainError("down"))
         with failing, self.assertRaises(ChainError):

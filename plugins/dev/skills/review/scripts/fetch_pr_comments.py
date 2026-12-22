@@ -58,36 +58,51 @@ def read_chain(cwd, prefix, only_open):
     if nodes[0]["prNumber"] is None:
         print(f"No PR for branch '{chain['branch']}' in {repo}", file=sys.stderr)
         return []
-    return [
-        {
-            "repo": repo,
-            "prNumber": node["prNumber"],
-            "branch": node["branch"],
-            "headSha": node["headSha"],
-            "node": node["index"],
-            "nodeCount": len(nodes),
-            "isCurrent": node["isCurrent"],
-            "pathPrefix": prefix,
-            "threads": [
-                {**thread, "askCommentIndex": ask_index(thread["comments"])}
-                for thread in fetch_threads(repo, node["prNumber"])
-                if not only_open or thread["state"] in OPEN_STATES
-            ],
-            "conversation": [
-                item for item in fetch_conversation(repo, node["prNumber"])
-                if not only_open or not item["answered"]
-            ],
-        }
-        for node in nodes
-    ]
+    return [read_pr(repo, node, len(nodes), prefix, only_open) for node in nodes]
 
 
-def read_task(root, only_open=False):
-    """Every PR of the task checked out in `root`: its own chain, then each submodule's."""
+def read_pr(repo, node, node_count, prefix, only_open):
+    """One PR's entry: its threads and its top-level comments."""
+    return {
+        "repo": repo,
+        "prNumber": node["prNumber"],
+        "branch": node["branch"],
+        "headSha": node["headSha"],
+        "node": node["index"],
+        "nodeCount": node_count,
+        "isCurrent": node["isCurrent"],
+        "pathPrefix": prefix,
+        "threads": [
+            {**thread, "askCommentIndex": ask_index(thread["comments"])}
+            for thread in fetch_threads(repo, node["prNumber"])
+            if not only_open or thread["state"] in OPEN_STATES
+        ],
+        "conversation": [
+            item for item in fetch_conversation(repo, node["prNumber"])
+            if not only_open or not item["answered"]
+        ],
+    }
+
+
+def read_named_pr(name, only_open):
+    """A PR named `[<path>=]<owner/repo>#<number>` that the checkout no longer leads to, such as a
+    submodule's already merged by the landing and parked on its main line; `path` is the submodule's."""
+    path, _, name = name.rpartition("=")
+    repo, number = name.rsplit("#", 1)
+    pull = json.loads(run_or_raise(["gh", "api", f"repos/{repo}/pulls/{number}"], what=f"reading PR {name}"))
+    node = {"prNumber": int(number), "branch": pull["head"]["ref"], "headSha": pull["head"]["sha"],
+            "index": 1, "isCurrent": False}
+    return read_pr(repo, node, 1, path and path.rstrip("/") + "/", only_open)
+
+
+def read_task(root, only_open=False, named=()):
+    """Every PR of the task checked out in `root`: its own chain, then each submodule's, then each
+    PR in `named` not read yet."""
     entries = read_chain(root, "", only_open)
     for path in submodule_paths(root):
         entries += read_chain(os.path.join(root, path), path + "/", only_open)
-    return entries
+    read = {f"{entry['repo']}#{entry['prNumber']}" for entry in entries}
+    return entries + [read_named_pr(name, only_open) for name in named if name.rpartition("=")[2] not in read]
 
 
 def main():
@@ -95,13 +110,15 @@ def main():
     parser.add_argument("--open", action="store_true",
                         help="Only what still waits for somebody: threads in an open state, and the "
                              "owner's top-level comments no answer of ours links.")
+    parser.add_argument("--pr", action="append", default=[], metavar="[PATH=]OWNER/REPO#NUMBER",
+                        help="Also read this PR, e.g. a submodule's the landing already merged.")
     args = parser.parse_args()
 
     try:
         root = get_repo_root()
         if not root:
             raise ChainError("not in a git repository")
-        entries = read_task(root, args.open)
+        entries = read_task(root, args.open, args.pr)
         if not entries:
             raise ChainError("no PR for the current branch in any repository")
     except ChainError as error:
