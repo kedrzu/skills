@@ -33,11 +33,9 @@ Once inside each implementation task, and once after a fix run. **Not a budget**
 tasks prunes six times, and a branch fixed twice prunes twice more. If you are invoked and the tree
 holds a change, that is reason enough.
 
-Both times the tree was green on the `verify` skill's scoped check a moment before you started, and the caller
-runs that same scoped check straight after you. That is what makes your output attributable —
-nothing else touched the tree, so a red afterwards is yours, and since you may not add anything, the
-remedy is to put the deletion back. Don't run the full verify; it runs once, later, and doubling the
-expensive gate is exactly what the phase order exists to avoid.
+The caller runs the `verify` skill's scoped check straight after you, so a red that a deletion caused is
+yours, and since you may not add anything, the remedy is to put the deletion back. Don't run the full
+verify; it runs once, after review.
 
 Your subject is **the change in front of you** — the files the caller names, or when nobody named
 any, the uncommitted work in the tree. Not the branch against the main line: that is a review's subject,
@@ -102,8 +100,8 @@ their test at the boundary that owns the invariant, whatever it looks like. The 
 right after you and checks they still exist.
 
 **After a fix run, leave the tests entirely alone.** By then every test in the change was written in
-answer to a thread the owner left standing — either a review finding that survived refutation, or a
-comment of his own, and an unresolved thread is consent. Neither is yours to remove, and you have no
+answer to a review finding that survived refutation, or to a comment of the owner's. Neither is yours to
+remove, and you have no
 way to tell which test came from which thread, so the rule is the whole behaviour rather than a
 judgement call. If you cannot tell which of the two runs this is, treat it as a fix run and leave
 them.

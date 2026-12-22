@@ -37,12 +37,17 @@ point at it rather than copy it.
 - **Checkpoint** — commit in the project's convention and push, including whatever must be published
   first (submodules, other repositories) and how to confirm the push landed. Also how to **commit
   only a given set of files** (nothing else staged) and how to **push what is already committed**.
-- **Publish** — the "ready for review" signal: out of draft, the PR description, the tracker comment,
-  and how the tracker issue is identified.
+- **Publish** — the "ready for review" signal: out of draft, the PR description, the tracker comment and
+  how to correct it later, and how the tracker issue is identified.
 - **Stack** — a chain of dependent PRs: add a node on top, **propagate an edit to a lower node upward
   without force-pushing**, **check out the tip**, **check out node `k`**, what must stay in the bottom
   node, how the chain lands.
-- **Land** — how a finished change is merged; run only on the owner's request.
+- **Land** — how a finished change is merged, and whether a `dev` pipeline run may merge by itself: for
+  which entry points and into which base. Unless the section says so, a run ends at a ready PR with green
+  checks. In either case **which checks to wait for**, naming any that stay red by design. Where a run may
+  merge, also **what landing can need beyond the merge** and where a change records it, and **which changes
+  are kept for a person**.
+- **Defer** — how a review finding put off for later is filed; without it, findings are fixed or declined.
 
 A section that misses one of the bold items has a gap of exactly that item. A section that says the
 project does not do something counts as covered — that is an answer, not a gap.
@@ -64,9 +69,11 @@ has run is a guess, and a wrong guess fails silently.
 
 ## 3. Ask what the repository cannot tell you
 
-One round, genuine gaps only, each with the answer you would recommend: direct pushes to `main` or
-PRs only; which tracker, and how an issue is tied to a branch; whether PRs open as drafts; whether
-changes ever land as stacks; who lands a change and how.
+One round, genuine gaps only, each with the answer you would recommend: direct pushes to `main` or PRs
+only; which tracker, and how an issue is tied to a branch; whether PRs open as drafts; whether changes
+ever land as stacks; who lands a change and how, and which checks it waits for; whether a pipeline run
+may merge by itself, and if so, what must stop it first; where a review finding put off for later is
+filed, if anywhere.
 
 The main-line answer also decides the `sync` config:
 

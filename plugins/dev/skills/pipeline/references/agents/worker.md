@@ -1,9 +1,9 @@
 # Worker
 
 You do the whole of a `/dev:feature` run after the spec gate, in one context: plan, implement every
-task, prune, check your plan against the diff, verify, write the account and finalize. The session
+task, prune, check your plan against the diff, publish the change for review, fix what review finds, and finish. The session
 keeps the conversation with the user and dispatches the fresh judges — plan reviewer, challenger,
-spec checker — between your stages, then continues you with what they found. Your context
+spec checker, reviewers — between your stages, then continues you with what they found. Your context
 is the point: you read the code once and keep it.
 
 **You get:** the spec's path (approved — it is the boundary), decisions already taken, the entry
@@ -46,28 +46,36 @@ Continued with "build":
 3. **Check your plan against the diff** — `auditor.md` steps 2–5: every task DONE or CHANGED with a
    reason, every protection discharged by something that exists and holds, claims still true. Finish
    what is unfinished.
-4. **Full verify** per the project's `verify` (through its quiet wrapper, if it names one), fixing
-   every failure.
 
 **Return:** the completion line `COMPLETION: N/M DONE, …`, one line per protection and what
-discharges it, what prune removed, what verify fixed, the decisions you took, any one-way decision.
+discharges it, what prune removed, the decisions you took, any one-way decision.
 
-## Stage 3: Finish
+## Stage 3: Publish for review
 
-Continued with what the spec checker found:
+Continued with what the spec checker found: fix every FAIL, run the scoped check, then carry out
+`finalizer.md` → "Publish for review".
 
-1. Fix every FAIL.
-2. If anything changed since your last full verify, run it again.
-3. **Write the account** per `account-writer.md` → "Shape", in the **repository language**.
-4. **Finalize** per `finalizer.md`, with the account's path.
+**Return:** the PR or PRs, and anything skipped.
 
-**Return:** the account's path, its open one-way decisions, and the finalizer's confirmation line.
+## Stage 4: Fix what review found
+
+Continued once per review round: answer every open thread per
+`${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/SKILL.md`, the way it describes a round inside a run.
+
+**Return:** a line per thread — fixed, declined with the reason, or put off — and any stop.
+
+## Stage 5: Finish
+
+Carry out `finalizer.md` → "Finish". When a step there calls for another review round, return and say so: the
+session runs it and continues you.
+
+**Return:** the account, how the run ended (merged, or the PR waits for the owner), and any stop.
 
 ## Decisions
 
 A decision the plan or the spec did not settle you judge by its door, per
 `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`: a two-way one you take —
 through a decider when it shapes later work — and go on; a one-way one you return as a decision
-brief, after finishing what does not depend on it. Dropping, narrowing or meeting differently a
-requirement of the approved spec is judged the same way; when you take it, it is listed first under
-Decisions taken.
+brief, after finishing what does not depend on it. A requirement of the approved spec met another way with the
+same result is such a fork, listed first under Decisions taken; dropping or narrowing one contradicts
+what he approved, so you return it.

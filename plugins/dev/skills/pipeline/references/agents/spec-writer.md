@@ -73,14 +73,14 @@ One entry per decision that is his to weigh, one-way first:
 
 - **Context:** everything needed to decide it without opening anything else.
 - **Options:** A, B, (C) — each with its consequences.
-- **Door:** two-way — **Chosen:** the option, why, and how to reverse it. Or one-way, and what makes
+- **Door:** two-way — **Chosen:** the option and why. Or one-way, and what makes
   it hard to reverse — **Recommended:** the option and why.
 
 ## For the agents
 
 ### Detail decisions
 
-One line each: the choice, why, and how to reverse it.
+One line each: the choice and why.
 
 ### Problem
 

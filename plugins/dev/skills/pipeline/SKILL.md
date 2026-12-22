@@ -21,8 +21,7 @@ skills do their own announcing and hold their own steps — this skill holds wha
 
 ## When NOT to use
 
-- A review the user asks for on a PR outside a run → `/dev:review`. Inside a run, review is the
-  owner's loop after finalizing ("The account, finalizing and review").
+- A review of a PR outside a run → `/dev:review`, when the user asks. Inside a run it is part of the run.
 - Standalone "verify / make it green" work → the project's `verify` skill.
 - Researched answers without implementation → a research skill, if the project has one.
 
@@ -31,7 +30,7 @@ skills do their own announcing and hold their own steps — this skill holds wha
 Everything this pipeline knows is project-independent. Two things it takes from the project, through
 skills with fixed names in the project's `.claude/skills/`: **`verify`** (how a change is proven to
 work — a scoped check and the full protocol) and **`git-workflow`** (how a change moves — commit,
-push, ready for review, PR description, tracker comment, stacks). What each must provide is
+push, ready, PR description, tracker comment, stacks, and whether a run may merge by itself). What each must provide is
 `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/contracts.md`. At the start of a run, check that
 both are in the skill list — a missing one stops the run before any work: `/dev:setup` writes
 `verify`, `/git:setup` writes `git-workflow`. Whoever does the work loads them.
@@ -43,12 +42,12 @@ which obligations (privacy, compliance, …) are non-negotiable, where ADRs go, 
 
 |Entry point|Does the work|Fresh judges|
 |-|-|-|
-|`/dev:fix`|the session: diagnose, fix, prune, verify, account, finalize|—|
-|`/dev:task`|the session: plan, implement, prune, check the plan against the diff, verify, account, finalize|plan reviewer|
-|`/dev:feature`|the session writes the spec; one worker agent plans, implements, prunes, verifies, writes the account and finalizes|plan reviewer and challenger on the plan, spec checker|
+|`/dev:fix`|the session: diagnose, fix, prune, answer review, verify, finish|reviewers|
+|`/dev:task`|the session: plan, implement, prune, check the plan against the diff, answer review, verify, finish|plan reviewer, reviewers|
+|`/dev:feature`|the session writes the spec and runs the review loop; one worker agent does the rest|plan reviewer and challenger on the plan, spec checker, reviewers|
 |`/dev:build`|a conductor dispatching one phase agent per phase (`build/SKILL.md`)|as `/dev:feature`, plus the auditor|
 
-After finalizing, each runs the owner's review loop over the PR. Each agent's brief is
+Each agent's brief is
 `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/<role>.md`. Where the session does a phase
 itself, it follows the same brief as its method — the steps and formats, not the "You get / You
 return" lines.
@@ -71,7 +70,7 @@ A dispatch gives the agent:
 
 - the expanded path of its brief, and the value of `${CLAUDE_PLUGIN_ROOT}` — the raw files carry
   the variable literally and a subagent cannot resolve it;
-- the run's artifact paths — spec, plan, account — the base to diff against, and the repository
+- the run's artifact paths — spec, plan — the base to diff against, and the repository
   root;
 - the entry point;
 - what only you know: the user's request in his words, the decisions already taken, the owner's
@@ -101,8 +100,7 @@ brings.
 
 Never force a retry without changing something — an unchanged retry reproduces the same failure.
 
-Keep what the account will need: the decisions taken, what prune removed, what verify fixed, the
-open one-way decisions.
+Keep what the account will need: the decisions taken that mean something without the code.
 
 ## Decisions: one-way and two-way doors
 
@@ -113,13 +111,13 @@ would undoing it cost, for whom, once it lands
 
 - **Two-way door** — the agents gather what it needs and take it. A small one the doer settles; one
   that shapes later work goes to a fresh decider
-  (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/decider.md`). It goes into the account
-  under Decisions taken, with how to reverse it, and never stops the run.
-- **One-way door** — the run stops and brings him a decision brief, in his language.
+  (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/decider.md`). It never stops the run.
+- **One-way door**, the only workable fix included — the run stops and brings him a decision brief, in
+  his language.
 
-Going against something he said explicitly is raised with him, whatever the door. A deviation from
-the approved spec is judged like any other door and, when taken, listed first under Decisions taken.
-Every item a judge returns — a challenger's simpler version, a plan reviewer's fork — goes through
+Going against something he approved, or finding that its premise does not hold, is raised with him,
+whatever the door. A requirement of the spec met another way with the same result is a fork like any
+other; when taken, the account names it first. Every item a judge returns — a challenger's simpler version, a plan reviewer's fork — goes through
 the same judgment. His answer becomes part of the boundary.
 
 ### The spec gate (`/dev:feature`, `/dev:build`)
@@ -150,37 +148,33 @@ The challenger runs `rightsize` (`${CLAUDE_PLUGIN_ROOT}/skills/rightsize/SKILL.m
 version worth having is a fork — the planned version against the simpler one and what the simpler one
 gives up — judged by its door; the rest you drop.
 
-## Verify last
+## Review, verify, finish
 
-The full verify is the last check before the PR goes up for review, so it covers exactly the code he
-reviews. Anything that changes code after it — a spec checker FAIL — runs it again; the review
-loop verifies its own fixes at its end. Fix every failure; never suppress one to get green.
+Finished code goes through the same end in every entry point
+(`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/finalizer.md`):
 
-## The account, finalizing and review
+1. **Publish for review** — one PR or a chain, committed, pushed, still a draft.
+2. **The review loop** — read `${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/SKILL.md` and carry it out
+   as written (it is user-invoked, so the Skill tool cannot load it): a fresh reviewer reads the whole
+   change, and whoever built it answers each finding, until review has nothing serious left. **The
+   owner takes no part in it.** What he writes on the PR is an instruction all the same.
+3. **Finish** — the full verify on the code that will land, ready, the wait for CI, the account, and the
+   merge where `git-workflow` lets this run merge. Anywhere else the run ends at a ready PR with green
+   checks, which waits for him.
 
-The account is the end of every run, written per
-`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/account-writer.md` → "Shape": what was done,
-the decisions taken, the open one-way decisions, risks, and where the changes are. **The file is in the
-repository language** — it is posted to the tracker. Only what you say in chat is in the owner's
-language: show him the account there, translated; he reads it instead of the code.
+The full verify runs once, here, because running it before review would repeat it for every fix. Fix
+every failure; never suppress one to get green.
 
-Finalizing follows `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/finalizer.md`: commit
-what is left, one PR or a chain, push, ready, changeset, the account as the tracker comment. The run
-never merges; he does. Review reads the PR, so the finalizer makes sure one exists (`git-workflow` →
-**publish**); you never offer to create it.
-
-**Then the review loop** — read `${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/SKILL.md` and carry it
-out as written (it is user-invoked, so the Skill tool cannot load it): rounds of `/dev:review` and
-`/dev:fix-pr-comments`, each in a subagent, stopping at every round for his triage. When it ends,
-append what its end tells him — per round its `review run <n>` line, what is still open, the
-verification result — to the account file under **Review**; the PR's fix summary already carries
-the rounds, so nothing more is posted. The run ends there.
+The account is the one message he reads about the run
+(`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/finalizer.md` → "The account"). **The tracker
+comment is in the repository language.** In chat, say the same in his language, after the merge when there
+is one.
 
 Save to project memory what this run surfaced that a fresh session could not rediscover — pitfalls,
 undocumented patterns, debugging approaches that worked, domain knowledge learned from the user — not
-what `CLAUDE.md`, a skill or the code already says. Add follow-ups in a line each where they apply:
-a skill or doc to update for a new pattern, a new env variable for deployment, a migration to run, a
-security review for a new dependency.
+what `CLAUDE.md`, a skill or the code already says. What
+landing needs beyond the merge — a deploy by hand, a migration, a variable to set — goes into the PR
+description, where `git-workflow` → **land** looks for it.
 
 ## Execution autonomy
 
@@ -188,9 +182,9 @@ The settled plan (for `/dev:fix`, the diagnosis) is the **decision boundary**. I
 to completion without stopping: no in-boundary progress reports, no asking the user to bless work the
 plan anticipated.
 
-The **only** legal mid-work stop is a one-way door the plan did not settle, or a hard failure — per
-`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`, which also says when the
-work belongs to a different entry point. A two-way door is taken and the run goes on.
+The only legal stops are the ones listed in
+`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md` → "Where a run stops". It
+also says when the work belongs to a different entry point.
 
 ## Model selection
 
@@ -202,7 +196,7 @@ shared-code or public-contract work.** Where the project states its own model-se
 ## Artifacts
 
 - **Ephemeral** (`.context/`, gitignored): `.context/specs/<YYYY-MM-DD>-<topic>.md`,
-  `.context/plans/<YYYY-MM-DD>-<topic>.md`, `.context/accounts/<YYYY-MM-DD>-<topic>.md`.
+  `.context/plans/<YYYY-MM-DD>-<topic>.md`.
 - **Permanent** (committed): `docs/decisions/<title-slug>.md` (or the project's ADR location) — ADRs,
   only for genuine architectural choices.
 
@@ -211,18 +205,16 @@ shared-code or public-contract work.** Where the project states its own model-se
 - Dispatching an agent to do work the session could do in its own context (`/dev:fix`, `/dev:task`) —
   it re-pays the start and re-reads the code.
 - Judging your own work where the run names a fresh judge — the judge's value is that it did not
-  write the code.
+  write the code. Reviewing your own change is the usual case.
 - Pasting the plan or spec into a dispatch instead of its path.
 - Treating answered questions, feedback or a lukewarm positive as spec approval.
 - Stopping for a two-way door — or asking him to approve the plan or the diagnosis.
 - Deciding a one-way door alone, or going against what he said explicitly without asking.
-- A two-way decision missing from the account, or listed without how to reverse it.
-- Writing the account file in the owner's language.
-- Merging the change, or starting a review round without his triage of the last one.
-- Claiming done without the full verify green — scoped greens do not compose into a green codebase.
-
-**If stuck:** describe the issue clearly, show what was tried, ask the user for guidance. A legal exit
-beats an improvised shortcut.
+- Asking him about a review finding, unless it became a stop.
+- Posting the account to the tracker in the owner's language.
+- Merging because the change is ready, when `git-workflow` does not say this run may.
+- Claiming done before what `verify` asks of this change at the end is green — scoped greens do not
+  compose into a green codebase.
 
 ## References
 
@@ -233,6 +225,6 @@ beats an improvised shortcut.
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/handoff.md`|What every report holds|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/approval-gate.md`|At the spec gate — before classifying ANY user reply|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/socratic-protocol.md`|Before asking the user any question|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|Any fork — judging its door, the decision brief, the wrong entry point|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`|Any fork or stop — judging its door, where a run stops, the decision brief, the wrong entry point|
 |`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/test-requirements.md`|What a change must protect and what may discharge it|
-|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/stacked-prs.md`|Finalizing, where `git-workflow` uses stacks|
+|`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/stacked-prs.md`|Publishing for review, where `git-workflow` uses stacks|

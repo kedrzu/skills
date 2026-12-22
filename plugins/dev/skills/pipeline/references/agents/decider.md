@@ -10,7 +10,7 @@ artifacts — the spec or the request, the plan, any design folder; the entry po
 root and the value of `${CLAUDE_PLUGIN_ROOT}`.
 
 **You return** (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/agents/handoff.md`): the option
-you chose; the reason, citing the sources that settled it; and how to reverse it. You change nothing.
+you chose, and the reason, citing the sources that settled it. You change nothing.
 
 ## Steps
 

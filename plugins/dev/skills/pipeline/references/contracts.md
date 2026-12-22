@@ -25,14 +25,16 @@ Two modes. A project whose whole check is cheap may say both are the same thing.
 - **Scoped** — fast, covers what the current change touched. Run after each implementation step,
   and again after `prune`. Green here is not a green codebase; it exists so errors are fixed where they
   were introduced instead of being misattributed later.
-- **Full** — the authoritative protocol the run must pass before it may finish. It runs once, as the
-  run's last check before the PR goes up for review — and again only if code changes after it. The skill owns the step list; the pipeline never second-guesses or shortens it.
+- **Full** — the protocol a run must pass before it may finish. What it holds is the project's
+  answer: only the tests a change affects, where the project can tell, and less for a kind of change that
+  cannot break what the full protocol checks. It runs once, after the review loop, on the code that will land, and
+  again only if code changes after it. The skill owns the step list; the pipeline never
+  second-guesses or shortens it.
 
 ## `git-workflow`
 
-One skill, one section per operation. A section may say the project does not support the
-operation — then the pipeline skips what depends on it (no stack is cut where `stack` is
-unsupported) and says so in its final confirmation.
+One skill, one section per operation. A section may say the project does not support the operation —
+then the pipeline skips what depends on it (no stack is cut where `stack` is unsupported).
 
 - **start** — put the work on a branch for its task and, if the project does so, open a draft PR
   and link the tracker issue. It also says whether every change must sit on a task, how to tell
@@ -44,14 +46,21 @@ unsupported) and says so in its final confirmation.
   - **commit only a given set of files** — selective staging, nothing else staged, so several
     groups land as one commit each (`/dev:fix-pr-comments`);
   - **push what is already committed** without making a new commit (`/dev:review`).
-- **publish** — the "coding is done, please review" signal: open the PR if the branch has none, take it out of draft, write the PR
-  description, post the comment on the tracker issue, and how the tracker issue is identified. The
+- **publish** — open the PR if the branch has none, take it out of draft (the work is reviewed and verified), write the PR
+  description, post the comment on the tracker issue and correct it later, and how the tracker issue is identified. The
   pipeline supplies the text (`agents/finalizer.md`); this section says where it goes and how.
 - **stack** — turning one change into an ordered chain of dependent PRs: how to add a node on top
   of the current one, how to propagate an edit to a lower node upward without force-pushing (review
   comments on the upper nodes keep their anchors), how to check out the chain's tip and how to check
   out a given node `k`, which paths must stay in the bottom node, and how the chain is landed. The
   pipeline decides *whether* and *where* to cut (`stacked-prs.md`); this section is the commands.
-- **land** — how a finished change is merged. Irreversible and outward-facing, so it runs only on
-  the owner's request (a chain: `stacked-prs.md` → "Land the chain"); a run ends at ready for
-  review.
+- **land** — how a finished change is merged (a chain: `stacked-prs.md` → "Land the chain"). A run ends at
+  a ready PR with green checks unless this section says it may merge by itself, for which entry points and
+  into which base. The agent never infers that permission: silence means no. It reads the section from the
+  remote branch the change lands on, freshly fetched, and a change to what it allows is the owner's to
+  land. The section also says **which checks to wait for**, whether or not a run may merge: any that stay
+  red by design, and why one may never appear. Where a run may merge, it says what landing can need beyond
+  the merge, where a change records it and the acceptance of each step, which changes are kept for a person,
+  and which commits the project's own tooling makes on a branch.
+- **defer** — how a review finding put off for later is filed. Absent, a finding is fixed or
+  declined.
