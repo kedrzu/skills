@@ -53,7 +53,8 @@ thread is in": a `declined` one waits for the next review, not for you. For the 
   declined `🚨 BLOCKING` finding is judged again by the next review, which sees your reason; one it
   upholds is fixed.
 - **Put off** — real, but about something this change did not bring in: file it as `git-workflow` →
-  **defer** says and answer that it was. Without that operation, fix it or decline it. A `🚨 BLOCKING` finding is never put off.
+  **defer** says and answer that it was. Without that operation, decline it, saying that this change did
+  not bring it in. A `🚨 BLOCKING` finding is never put off.
 
 A `🤔 RECOMMENDATION` is applied when the simpler version gives up nothing that was asked for.
 Otherwise the mechanism stays. Ask only when keeping it would be hard to withdraw later. When a fix

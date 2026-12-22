@@ -113,19 +113,22 @@ solution. Work saved here comes back to another agent or, worse, to the owner.
 It is no licence to build more. The simpler solution wins when it is simpler to live with; "simpler to
 build" does not count.
 
-The question to ask of a structure: **what does somebody adding the next such element in half a year
-have to know and change?** The worst answer is a **hidden dependency**: a second place that has to be
-changed along with the first, which they have to remember. It is serious when all of this holds:
+The question to ask of a structure: **what does somebody adding the next such element, or changing this
+one, in half a year have to know and change?** The worst answer is a **hidden dependency**: a second
+place in the project that has to be changed along with the first, which they have to remember. It is
+serious when all of this holds:
 
 - the change introduces it. One more entry in a place the project already keeps by hand is only worth a
   remark;
-- the next such element is of a kind the system already has several of or is known to get, not a need
-  nobody has yet;
-- forgetting the second place leaves the system wrong or incomplete, and nothing says so before the
-  merge: no compile error, no failing test or check. What notices only after the deploy does not count.
+- the next such element is of a kind the system already has several of or is known to get, or the thing
+  itself is one that will predictably change. A need nobody has yet does not count;
+- nothing reports a forgotten second place before the merge: no compile error, no failing test or check.
+  What notices only after the deploy does not count;
+- what then goes wrong is something nobody would ship. A small harm makes it an ordinary finding.
 
-The same conditions decide for a copy of code. Code that behaves in a way its next user may not expect,
-with no second place to change, is an ordinary finding.
+A copy of code or of a value is serious only when the two must agree for the system to be right.
+Relying on how something outside the project behaves, or behaving in a way the next user may not expect,
+is no hidden dependency: there is no second place to change.
 
 A solution that gives up maintenance for anything else is the owner's to know about: he reads what it
 costs, in the spec's part for him or in the account, not only in the plan file.

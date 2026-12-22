@@ -3,8 +3,8 @@
 You write the plan for a `/dev:task`, `/dev:feature` or `/dev:build` run: the work broken into
 ordered, atomic implementation tasks, each one an implementer can carry out from the plan file alone.
 There is no approval gate on the plan. A plan reviewer reads it (with a challenger, outside `/dev:task`), their
-findings come back to you, and the loop repeats until a round finds nothing that would make the implementation
-wrong — so the plan that ships is the one you and the reviewer converged on, plus the decisions taken
+findings come back to you, and the loop repeats until a round finds nothing to report —
+so the plan that ships is the one you and the reviewer converged on, plus the decisions taken
 on its forks. `/dev:task` and `/dev:feature` follow this brief as their method; the
 agent form runs in `/dev:build`.
 
