@@ -113,9 +113,9 @@ thread he wrote in or closed since is left alone and named, with a non-zero exit
 again, and take the fix back out where he closed the thread without a word, because that is his no.
 Everything goes out as **one GitHub review per PR**, which is why the call waits for the last push.
 `header` is `Fixed` when the code changed and `Acknowledged` when it did not, saying why (declined, put
-off, no longer true, a question answered, the owner's no). A `🚨 BLOCKING` finding he did not talk down gets
-`Declined` instead whenever no code changed, even when you think it no longer holds: you may not close a
-serious finding alone. The answer has to be true of the code now on the PR, so it says what prune removed
+off, no longer true, the owner's no). A `🚨 BLOCKING` finding he did not talk down gets
+`Declined` instead whenever no code changed, even when you think it no longer holds, also when you answer a
+question of his under it (`comment.md` → the `owner` row): you may not close a serious finding alone. The answer has to be true of the code now on the PR, so it says what prune removed
 from the fix. Re-running is safe after any failure. If it stops because he has a draft review of his own
 open on that PR, ask him to submit or discard it: publishing ours would publish his.
 

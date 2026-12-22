@@ -211,7 +211,8 @@ Then say whether review is **finished**, over the whole task rather than per PR.
 once it has posted and ruled, no `🚨 BLOCKING` thread is in an open state on any PR of the task, one he
 said no to aside (with no PR: when it gave nothing blocking in chat). One quiet run finishes the review,
 or two in a row when the change adds about 500 lines or more, because on a large change one pass misses
-more. Each run's line in the memory says whether it was quiet. Waiting for a run that brings nothing at
+more. Each run's line in the memory says whether it was quiet, and only `review run <n>` lines count: a
+milestone's pass is not a run. Waiting for a run that brings nothing at
 all would never end: fresh reviewers always find a few more small things.
 
 ## 5. Record the run

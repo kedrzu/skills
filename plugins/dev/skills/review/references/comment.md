@@ -83,8 +83,9 @@ a finding, `## 🤖` for an answer to one or a run's summary — or, on an older
 header. Everything else on the PR is the owner's. Agents post with his GitHub token, so `author.login`
 proves nothing: the header is the authorship test. It holds only among comments from people with write
 access to the repository, because anyone can type a header: the fetch scripts drop every other comment
-before reading it, so a stranger's comment is never an ask and never settles one. This file is its
-canonical definition. In this plugin, `review/scripts/pr_stack.py` holds the header list and
+before reading it, so a stranger's comment is never an ask and never settles one. A comment of a review not
+submitted yet is dropped the same way: it is his draft. This file is its canonical definition. In this plugin,
+`review/scripts/pr_stack.py` holds the header list and
 `pr_threads.py` applies both tests, to threads, top-level comments and review bodies alike;
 `review/scripts/post_review_comment.py` writes the finding headers,
 `fix-pr-comments/scripts/reply_and_resolve.py` writes and looks up `## 🤖`, and
@@ -111,7 +112,7 @@ four are **open**: somebody still has to act.
 |State|How it got there|Who moves it on, and how|A finding the verifier proves that matches it|
 |-|-|-|-|
 |`open`|nobody answered yet|the builder: `Fixed`, or `Acknowledged`, or `Declined` when it is `🚨 BLOCKING`|still that thread; not posted again|
-|`owner`|he wrote after our last answer, resolved or not|the builder does what he says: a change → `Fixed`; a no or a question → `Acknowledged`|his no: dropped. "Fix this" settles nothing until it is fixed: still that thread|
+|`owner`|he wrote after our last answer, resolved or not|the builder does what he says: a change → `Fixed`; his no → `Acknowledged`; a question is answered, and the thread goes on as its finding stands: `Fixed` once fixed, `Declined` on an unfixed `🚨 BLOCKING` one, else `Acknowledged`|his no: dropped. "Fix this" settles nothing until it is fixed: still that thread|
 |`declined`|the builder turned a `🚨 BLOCKING` finding down|only the next review: `Acknowledged` when the reason holds, else `Upheld`|its ruling decides|
 |`upheld`|a review rejected that reason|the builder, only by `Fixed`|still that thread; not posted again|
 |`fixed`|answered `Fixed`, whoever asked for the fix|nobody|the fix did not work: posted again, with a link to this thread|

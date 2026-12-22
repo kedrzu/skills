@@ -53,6 +53,7 @@ query($threadId: ID!) {
       isResolved
       comments(first: 100) {
         nodes {
+          state
           body
           createdAt
           author { __typename login }

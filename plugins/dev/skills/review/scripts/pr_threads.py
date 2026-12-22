@@ -8,6 +8,7 @@ anything reads them, and what is left is ours or the owner's by its header.
 """
 
 import json
+import sys
 
 from pr_stack import ChainError, has_our_header, is_trusted_author, run_or_raise
 
@@ -34,6 +35,7 @@ query($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
           comments(first: 100) {
             nodes {
               url
+              state
               body
               createdAt
               diffHunk
@@ -58,9 +60,15 @@ def is_answer(comment):
     return comment["from"] == "ours" and comment["body"].lstrip().startswith(ANSWER_HEADER)
 
 
+def is_pending(comment):
+    """True for a comment of a review not submitted yet. GitHub shows it to its author only,
+    and agents use the owner's account: it is the owner's draft, not yet an instruction."""
+    return comment.get("state") == "PENDING"
+
+
 def read_thread(repo, thread):
-    """One GraphQL thread as `{threadId, …, comments}`, its trusted comments in order, each
-    with `from`. None when nobody trusted wrote in it."""
+    """One GraphQL thread as `{threadId, …, comments}`, its published trusted comments in
+    order, each with `from`. None when nobody trusted published anything in it."""
     comments = [
         {
             "from": written_by(c.get("body")),
@@ -69,7 +77,7 @@ def read_thread(repo, thread):
             "body": c.get("body") or "",
         }
         for c in thread["comments"]["nodes"]
-        if is_trusted_author(repo, c.get("author"))
+        if not is_pending(c) and is_trusted_author(repo, c.get("author"))
     ]
     if not comments:
         return None
@@ -178,6 +186,9 @@ def fetch_threads(repo, pr_number):
         if not page["pageInfo"]["hasNextPage"]:
             break
         cursor = page["pageInfo"]["endCursor"]
+    if any(is_pending(c) for t in threads for c in t["comments"]["nodes"]):
+        print(f"{repo}#{pr_number}: this account has an unpublished review open there; its "
+              "comments are left out until it is submitted.", file=sys.stderr)
     return [read for read in (read_thread(repo, t) for t in threads) if read]
 
 

@@ -139,6 +139,14 @@ class PrThreadsTest(unittest.TestCase):
         ])
         self.assertEqual([i["answered"] for i in items], [False])
 
+    def test_an_unsubmitted_comment_under_a_finding_changes_nothing(self):
+        draft = {**comment("do it anyway"), "state": "PENDING"}
+        read = thread(comment(FINDING), comment(FIXED), draft, resolved=True)
+        self.assertEqual((read["state"], len(read["comments"])), ("fixed", 2))
+
+    def test_a_thread_holding_only_an_unsubmitted_comment_is_dropped(self):
+        self.assertIsNone(thread({**comment("rename this"), "state": "PENDING"}))
+
     def test_a_thread_carries_the_link_a_returning_finding_cites(self):
         first = {**comment(FINDING), "url": "https://github.com/acme/shop/pull/1#discussion_r1"}
         reply = {**comment(FIXED), "url": "https://github.com/acme/shop/pull/1#discussion_r2"}
