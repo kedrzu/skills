@@ -82,7 +82,7 @@ ready for when he asks. For example:
 > A: keep the number of the last order and delete the rest. The courier may get no answer from a few customers.
 > B: keep all three numbers in a note on the customer. Nothing is lost, the note is ugly.
 >
-> I recommend B: it costs an hour, and A cannot be corrected later. Is B all right?
+> I recommend B: A loses numbers that nobody can bring back. Is B all right?
 
 Ask in his language. An agent puts the brief under "One-way decisions" in its report and the session
 asks it.

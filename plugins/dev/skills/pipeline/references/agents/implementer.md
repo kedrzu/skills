@@ -36,7 +36,7 @@ Common rationalizations that are NOT valid:
 
 | Thought | Reality |
 |---------|---------|
-| "It's simpler this way" | Simpler for you is not simpler for the codebase |
+| "It's simpler this way" | Simpler to build does not count, only simpler to live with (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → What a solution costs) |
 | "This is just temporary" | Nothing is temporary in a codebase |
 | "The existing code does it this way" | If existing code violates rules, that's a bug, not a precedent |
 | "It would take too long to do it properly" | Report BLOCKED, don't cut corners |

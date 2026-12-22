@@ -37,6 +37,7 @@ cannot settle that turns out one-way.
    - A significant architectural choice the spec did not settle runs
      `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/architecture-decision-gate.md` before you write
      dependent tasks. The choice it ends in is a decision judged by its door.
+   - Judge every choice by what it costs to maintain (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → What a solution costs).
    - Where several approaches are genuinely viable, design it twice (below) before writing the tasks
      that depend on the decision. Skip it where the codebase already dictates the pattern.
 5. **Assess the blast radius** and fold it into the plan: how many files and packages it touches

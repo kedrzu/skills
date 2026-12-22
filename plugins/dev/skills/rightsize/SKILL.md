@@ -40,7 +40,8 @@ One entry per mechanism that has a simpler version:
 
 - **the mechanism**, in one sentence;
 - **the premise** it rests on, and where that premise came from;
-- **the simpler version**, concrete enough to build;
+- **the simpler version**, concrete enough to build, and simpler to live with rather than to build
+  (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → What a solution costs);
 - **what the simpler version gives up**: every requirement it would drop, including the user's own.
 
 List only these entries.
