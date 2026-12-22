@@ -11,7 +11,7 @@ Run this gate before making a significant architectural choice. Always run it be
    - a custom solution.
 4. Compare each viable option on:
    - fitness for the stated outcome and constraints;
-   - cost of maintenance: what somebody adding the next such element has to know and change (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → What a solution costs);
+   - cost of maintenance (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → What a solution costs);
    - ongoing operational ownership;
    - incident detection and response burden;
    - reversibility and migration path;

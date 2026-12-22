@@ -33,11 +33,11 @@ the plan produces code that has to be redone; an acceptance criterion with no ta
 
 ### The next element
 
-A plan can work and still be wrong to build. For each structure it introduces, ask the question in
-`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → "What a solution costs": what does somebody
-adding the next such element in half a year have to know and change? A hidden dependency, as defined
-there, is a finding, and so is a structure chosen because it is less work to build or to roll out. The
-plan naming the cost does not settle it. Bring the structure that avoids it.
+A plan can work and still be wrong to build. Ask of each structure it introduces the question in
+`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/SKILL.md` → "What a solution costs". A hidden dependency that is
+serious by the conditions there is a finding, and so is a structure that costs more to maintain and was
+chosen because it is less work to build or to roll out. The plan naming the cost does not settle it.
+Bring the structure that avoids it.
 
 ### Attack the claims
 
