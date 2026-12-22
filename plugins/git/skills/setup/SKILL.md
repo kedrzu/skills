@@ -12,8 +12,8 @@ Two files, both committed, both following from one decision — **does `main` ta
 only pull requests?**
 
 - `.claude/skills/git-workflow/SKILL.md` — the project's own skill with every git and PR command an
-  agent needs. The `dev` pipeline (`/dev:fix` … `/dev:deliver`, `/dev:review`,
-  `/dev:fix-pr-comments`) takes all of them from here and stops when it is missing.
+  agent needs. The `dev` pipeline (`/dev:fix` … `/dev:deliver`,
+  `/dev:review-and-fix`) takes all of them from here and stops when it is missing.
 - `.claude/git.json` — read by this plugin's hooks. `protectedBranches` lists the branches an agent
   may not push to: `{ "protectedBranches": ["main"] }`; without the file every branch takes pushes.
   The `sync` key configures the background sync hook (refresh from the PR base, optional push and

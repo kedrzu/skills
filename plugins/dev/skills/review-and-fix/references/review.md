@@ -1,9 +1,3 @@
----
-name: review
-description: Review this branch's diff and post what survives a refutation pass as inline PR comments.
-disable-model-invocation: true
----
-
 # Review
 
 Catches what the mechanical checks cannot: a logic bug, a requirement the code does not meet, a
@@ -14,29 +8,17 @@ never report what they catch.
 The shape is fixed: the same agents, in the same order, every run. No modes, no skips, no cap that
 reroutes control flow. The judgement inside each step belongs to the agent running it.
 
-**Review reads and reports; it changes no code.** Whoever built the change answers each finding
-(`/dev:fix-pr-comments`), so a review never judges code it has itself edited. A finding that survives
-step 3's attempt to refute it is posted inline on the PR — no report, no verdict, no reading guide —
-under one of three labels:
+**Review reads and reports; it changes no code.** Whoever built the change answers each finding, so a
+review never judges code it has itself edited. A finding that survives step 3's attempt to refute it is
+posted inline on the PR — no report, no verdict, no reading guide — under one of three labels:
 
 - `🚨 BLOCKING` — serious: a consequence nobody would ship;
 - `💡 SHOULD FIX` — real, but nothing breaks if it lands;
 - `🤔 RECOMMENDATION` — a mechanism bigger than its problem, with the simpler version.
 
-**Prerequisites.** The project is on GitHub and `gh` is installed and authenticated: the scripts
-read the PR, its threads and its chain through the GitHub API, including the Stacks API, which
-returns `[]` for an ordinary PR on any repository. Pushing and checking out go through the
-project's `git-workflow` skill — what it must provide, and that a missing one stops the run, is
-`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/contracts.md`.
-
-**The owner's language** is the one the language rule names for the conversation with him — chat,
-and plans and specs that stay local — and **the repository language** the one it names for
-everything committed or posted: code, identifiers and names, docs, commit messages, PR descriptions,
-review comments, thread replies, tracker comments. The rule is in his uncommitted `CLAUDE.local.md`
-at the project root, else in the project's `CLAUDE.md`. With no rule the owner's language is the one
-he writes to you in, and the repository language is the one the repository is already written in —
-English when that is unclear — never the one he chats in. Name both in the brief of every agent that
-writes for him — a subagent sees only your prompt.
+Git goes through the project's `git-workflow` skill
+(`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/contracts.md`). The owner's language and the repository
+language are in your brief; pass them on to every agent that writes.
 
 ## 1. Context
 
@@ -44,9 +26,9 @@ Push first, through `git-workflow` → **checkpoint**, pushing only — comments
 the PR has. Then:
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/generate_diffs.py          # → .context/reviews/<branch>/diffs/
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/fetch_pr_description.py    # → {repo, branch, prNumber, title, body, url} + nodes
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/fetch_pr_comments.py       # every PR of the task, submodules' included: all threads with their state, the owner's top-level comments
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/scripts/generate_diffs.py          # → .context/reviews/<branch>/diffs/
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/scripts/fetch_pr_description.py    # → {repo, branch, prNumber, title, body, url} + nodes
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/scripts/fetch_pr_comments.py       # every PR of the task, submodules' included: all threads with their state, the owner's top-level comments
 ```
 
 `generate_diffs.py` writes one `.diff` per changed file plus `manifest.txt` (source path → diff
@@ -82,7 +64,7 @@ chain's tip.
 
 ## 2. The finders, in parallel
 
-One agent per axis in `${CLAUDE_PLUGIN_ROOT}/skills/review/references/axes.md` — correctness, spec,
+One agent per axis in `${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/references/axes.md` — correctness, spec,
 security & compliance, conformance & duplication, over-building, and the narrow testing axis. Each gets that file's path
 (expanded — a subagent cannot resolve `${CLAUDE_PLUGIN_ROOT}`) and its own section of it, the diff
 files it is reading, the PR description and the spec. Nothing else: finders open the skills they
@@ -112,12 +94,12 @@ axes, or a pass on one masks a failure on another.
 ## 3. One verifier: try to refute
 
 Hand every finding, all axes together, to a single agent running
-`${CLAUDE_PLUGIN_ROOT}/skills/review/references/verify.md` (pass the expanded path), tell it the
+`${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/references/verify.md` (pass the expanded path), tell it the
 repository language, the spec and any design folder or plan the change was built from (an
 over-building finding is checked against what was already chosen there), and hand it two more things:
 
 - **every thread of step 1**, with its state, and the owner's top-level comments. What a state settles, and
-  who may close it, is the table in `${CLAUDE_PLUGIN_ROOT}/skills/review/references/comment.md` → "What state
+  who may close it, is the table in `${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/references/comment.md` → "What state
   a thread is in". The verifier drops what is settled and rules on every `declined` one, whether or not a
   finder raised it again: the builder may not close a serious finding alone;
 - **the memory** when it exists: `.context/reviews/<bottom>/memory.md`, written by step 5 of earlier
@@ -146,13 +128,13 @@ up in a diff further up. Read the threads and judge by the table in `comment.md`
 settled from another call site or another axis, in different words, is the failure to avoid.
 
 Post them in the shape
-`${CLAUDE_PLUGIN_ROOT}/skills/review/references/comment.md` defines. A poster agent needs the
+`${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/references/comment.md` defines. A poster agent needs the
 expanded path to that file and the repository language. Each finding goes on the `prNumber` of **the
 node it belongs to**. All of them, from every node and every submodule, go into one file and one
 call, with one summary file per PR the run reviewed:
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/post_review_comment.py \
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/scripts/post_review_comment.py \
   --findings <findings.json> --summary <owner/repo#n>=<summary.md> [<owner/repo#n>=<summary.md> …]
 ```
 
@@ -182,7 +164,7 @@ because he has a draft review of his own open on that PR, ask him to submit or d
 publishing ours would publish his.
 
 **Answer the declined findings the verifier ruled on** through
-`${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/scripts/reply_and_resolve.py --answers <answers.json>`
+`${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/scripts/reply_and_resolve.py --answers <answers.json>`
 (`[{"repo", "pr", "threadId", "readUntil", "header", "message"}]`, `readUntil` being the `createdAt` of the last comment you read there): `Upheld` with what disproves the builder's
 reason, which leaves the thread open to be fixed, or `Acknowledged` with why the reason holds, which
 resolves it.
@@ -219,9 +201,3 @@ all would never end: fresh reviewers always find a few more small things.
 
 Append to the memory file of step 3, one line each, with the commit it was settled on: every refuted
 finding and what refuted it, and the run's count line over the whole chain, ending in `, quiet` or `, not quiet`. What was posted stays out — the PR's threads are its memory.
-
-## References
-
-- `${CLAUDE_PLUGIN_ROOT}/skills/review/references/axes.md` — the six finder briefs. Step 2 hands each agent its own section.
-- `${CLAUDE_PLUGIN_ROOT}/skills/review/references/verify.md` — the refutation brief. Step 3.
-- `${CLAUDE_PLUGIN_ROOT}/skills/review/references/comment.md` — the comment contract, shared with `/dev:fix-pr-comments`. Step 4.

@@ -166,7 +166,7 @@ def add_reply(review, thread_id, body):
 
 def submit(review):
     """Publish it as a plain comment review, with no summary body: everything he
-    reads is inline (review/references/comment.md). Returns the review's URL."""
+    reads is inline (references/comment.md). Returns the review's URL."""
     data = _graphql(
         """
         mutation($review: ID!) {

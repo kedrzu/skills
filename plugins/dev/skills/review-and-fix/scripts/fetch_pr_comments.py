@@ -7,7 +7,7 @@ one of them missed looks exactly like a thread that does not exist.
 
 Every PR means every node of the chain, bottom first, then every submodule's PR or chain.
 Each entry carries the PR a comment or an answer goes to. A thread's `state` is one of
-`review/references/comment.md` → "What state a thread is in".
+`references/comment.md` → "What state a thread is in".
 
 Any failure stops the script rather than return a part.
 """

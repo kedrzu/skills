@@ -15,17 +15,11 @@ except the languages the pipeline writes in, which are a choice made per project
 The contract's other half, `git-workflow`, is written by `/git:setup` from the `git` plugin, together
 with the hook configuration that has to agree with it. This skill only checks that it exists.
 
-The pipeline writes for two audiences, and a project may want them in different languages: **the
-owner's language** for the conversation with him — chat, plans, specs that stay local — and **the
-repository language** for everything committed or posted — code, identifiers and names, docs, commit
-messages, PR descriptions, review comments, thread replies, tracker comments — which teammates and
-other agents read too. One project chooses a non-English repository language explicitly, the next
-commits in English while its owner chats in Polish. `/dev:review` defines how both are read: from the
-language rule in his `CLAUDE.local.md` at the project root, else in the project's `CLAUDE.md`. With
-no rule the owner's language is the one he writes in, and the repository language is the one the
-repository is already written in, English when that is unclear — never the one he chats in. Those
-fallbacks work for you and fail for every subagent, which sees only its brief; a named rule is what
-reaches them.
+The pipeline writes for two audiences, and a project may want them in different languages: the owner's
+language and the repository language. What each covers, where the rule is read from and what applies without
+one is `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/languages.md`. One project chooses a non-English
+repository language explicitly, the next commits in English while its owner chats in Polish. The fallbacks
+work for you and fail for every subagent, which sees only its brief; a named rule is what reaches them.
 
 ## 1. Take stock
 

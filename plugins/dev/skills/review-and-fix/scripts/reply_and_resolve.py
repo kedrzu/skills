@@ -5,7 +5,7 @@ The header says which: `Fixed` and `Acknowledged` settle a thread, so it is reso
 once. `Declined` (the builder's no to a serious finding) and `Upheld` (the next review's
 answer to that no) leave it open, because the other side still has to act on it.
 
-Everything one call posts goes out as **one review per PR** (`review/scripts/pr_review.py`
+Everything one call posts goes out as **one review per PR** (`scripts/pr_review.py`
 says why and how), so the whole run's answers come in one call, after the last push:
 
 1. clear a leftover pending review of ours

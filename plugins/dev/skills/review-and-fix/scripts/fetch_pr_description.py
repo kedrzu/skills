@@ -36,7 +36,7 @@ def main():
     repo, branch, nodes = chain["repo"], chain["branch"], chain["nodes"]
     if nodes[0]["prNumber"] is None:
         # No PR yet — return an empty description rather than erroring,
-        # so the orchestrator can still run /dev:review on un-PR'd branches.
+        # so the orchestrator can still run a review on un-PR'd branches.
         print(json.dumps({
             "repo": repo,
             "branch": branch,
