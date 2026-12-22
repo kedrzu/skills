@@ -19,8 +19,8 @@ One `###` per pinned item, the five fields in this order, each filled:
   make itself — a major that is a migration (a database engine, a runtime) — that it needs the
   owner's decision (below).
 - **Rollout** — what must be rebuilt, recreated or redeployed for the new version to take effect,
-  and any follow-up the run must create (e.g. "open a tracker issue for the deploy, blocked by this
-  run's issue"). For something only the cloud builds or runs, how it gets proven after merge.
+  and which steps have to wait for the merge (a deploy nothing runs by itself), each with its exact
+  command and how to check it. For something only the cloud builds or runs, how it gets proven after merge.
 - **Verify** — how to prove the new version works, as far as it can be proven locally: the checks
   specific to this item. The project's full `verify` protocol is not repeated per entry — it runs
   once over every entry a run bumped (below).
@@ -53,13 +53,13 @@ When the walk is done, the entries it bumped are verified **as one batch**: one 
 protocol over all their commits — several entries rebuild the same image, and a full verify per
 entry would repeat e2e for each. Red → bisect as for a package batch (Phase 3): revert half the
 entry commits, re-verify, narrow down to the entry that turned it red, then revert that entry and
-handle it as a red entry above. Only once the batch is green, carry out the follow-ups **Rollout**
-prescribes for every entry still bumped — a follow-up tracker issue is created now and linked in
-the report — and report each `bumped <from> → <to>`.
+handle it as a red entry above. Only once the batch is green, collect the after-merge steps **Rollout**
+prescribes for every entry still bumped and record them where `git-workflow` **publish** keeps them — each
+step once, however many entries share it — and report each `bumped <from> → <to>`.
 
 What only a deployment can prove stays unproven in this run: Verify covers the local part, and
-**Rollout** names how the rest is proven after merge. Say so in the report line ("bumped; deploy
-proof tracked in <issue>").
+**Rollout** names how the rest is proven after merge. Say so in the report line, with where the
+deploy is recorded.
 
 ## A move that needs the owner
 

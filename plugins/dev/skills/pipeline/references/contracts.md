@@ -49,6 +49,9 @@ then the pipeline skips what depends on it (no stack is cut where `stack` is uns
 - **publish** — open the PR if the branch has none, take it out of draft (the work is reviewed and verified), write the PR
   description, post the comment on the tracker issue and correct it later, and how the tracker issue is identified. The
   pipeline supplies the text (`agents/finalizer.md`); this section says where it goes and how.
+  It also says where a change records the steps it takes beyond the merge (a deploy nothing runs by
+  itself, a script, a secret to write), for before and for after the merge — the PR description, a tracker
+  issue — each with its exact command and how to check it.
 - **stack** — turning one change into an ordered chain of dependent PRs: how to add a node on top
   of the current one, how to propagate an edit to a lower node upward without force-pushing (review
   comments on the upper nodes keep their anchors), how to check out the chain's tip and how to check
@@ -59,8 +62,9 @@ then the pipeline skips what depends on it (no stack is cut where `stack` is uns
   into which base. The agent never infers that permission: silence means no. It reads the section from the
   remote branch the change lands on, freshly fetched, and a change to what it allows is the owner's to
   land. The section also says **which checks to wait for**, whether or not a run may merge: any that stay
-  red by design, and why one may never appear. Where a run may merge, it says what landing can need beyond
-  the merge, where a change records it and the acceptance of each step, which changes are kept for a person,
-  and which commits the project's own tooling makes on a branch.
+  red by design, and why one may never appear. It says who carries out the steps **publish** recorded, and
+  which of them somebody has to accept before the merge. Where a run may merge, it also says where that
+  acceptance is recorded, which changes are kept for a person, and which commits the project's own tooling
+  makes on a branch.
 - **defer** — how a review finding put off for later is filed. Absent, a finding is fixed or
   declined.
