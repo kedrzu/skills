@@ -1,7 +1,6 @@
 ---
 name: skill-improve
-description: Revise an existing skill so the agent behaves as intended, without the skill swelling.
-disable-model-invocation: true
+description: Revise an existing skill so the agent behaves as intended, without the skill swelling. Use before editing any existing SKILL.md or its reference files - when the user wants a skill changed, extended, shortened or fixed, or complains that a skill misbehaved, did not trigger or was not followed. Not for writing a new skill from scratch (`skill-creator`).
 ---
 
 # Skill improve
