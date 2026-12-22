@@ -5,9 +5,6 @@ privacy or authorization gap, a rule the change breaks with no neighbour to imit
 tests and builds belong to the project's `verify` skill and are assumed green — never re-run them,
 never report what they catch.
 
-The shape is fixed: the same agents, in the same order, every run. No modes, no skips, no cap that
-reroutes control flow. The judgement inside each step belongs to the agent running it.
-
 **Review reads and reports; it changes no code.** Whoever built the change answers each finding, so a
 review never judges code it has itself edited. A finding that survives step 3's attempt to refute it is
 posted inline on the PR — no report, no verdict, no reading guide — under one of three labels:

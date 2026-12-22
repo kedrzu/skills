@@ -62,16 +62,6 @@ you stop.
 
 ## 3. Make the edits
 
-**Inside a run, edit directly**: you built the change and hold its context. Started by hand on many
-threads, you may split them between parallel agents, one per group, in a single message:
-
-- **Threads on the same file always share a group**, or two agents overwrite each other's work, and a
-  group never spans nodes, because its edit has to land on one branch.
-- Each agent gets its threads whole, the expanded path of `comment.md`, step 2's rules for a fix, and
-  this: edit and nothing else (no suite, no commit, no `git add`); others are editing the same tree, so
-  a failure in code you did not touch is not yours to investigate; report per thread what you did, and
-  every file you changed.
-
 **On a chain, one node at a time, bottom-up**: `git-workflow` → **stack** checks node `k` out, and its
 fixes are committed before you move up.
 
