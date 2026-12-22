@@ -133,8 +133,9 @@ moments, and it is the same look each time, on every PR of the task:
 7. **Look once more**, right before the merge: it is the last moment to notice. A run that resumes after a
    stop looks again. Check too that the PRs still hold only this run's work, as in step 5, and that the main
    line is still at the commit the full verify ran on; moved → step 2.
-8. **Merge** as `git-workflow` → **land** says, and see it through to the end. The steps the owner accepted at
-   step 5 that come before the merge are carried out here, not earlier, because nothing takes them back if a
+8. **Merge** as `git-workflow` → **land** says, and see it through to the end. Of the steps the owner accepted at
+   step 5, carry out only those **land** leaves to this session; the rest belong to whoever it names. The ones
+   that come before the merge are carried out here, not earlier, because nothing takes them back if a
    check fails; then look once more. Mark each accepted and each done where **land** records them, so a
    resumed run neither skips nor repeats one. While the merge command waits, and after it, look on each poll
    with `--pr <path>=<owner/repo>#<n>` for every PR step 7 read, since one merged already is no longer reached
@@ -142,7 +143,7 @@ moments, and it is the same look each time, on every PR of the task:
    A check that turns red or a
    main line that moves meanwhile is step 2 of this list again, and every step after it, not a failed merge.
    A merge that fails for any other reason stops the run: read what did land, since something published
-   separately may have, and say that. After the merge, carry out the accepted steps due then, look once
+   separately may have, and say that. After the merge, carry out this session's steps due then, look once
    more, and name in the account what came too late.
 
 A stop here is one of those in `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/escalation-protocol.md`,
