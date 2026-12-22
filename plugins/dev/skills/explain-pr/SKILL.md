@@ -8,8 +8,8 @@ description: >-
     this PR", "what are these changes about", "what does this PR actually do", "walk me through
     the stack", "walk me through these changes", "what does this stack do", or
     otherwise wants to understand a PR rather than judge it — any language counts. Read-only: it
-    posts nothing. Do NOT use to find bugs and post findings (/dev:review) or to act on PR comments
-    (/dev:fix-pr-comments).
+    posts nothing. Do NOT use to find bugs and post findings or to act on PR comments
+    (/dev:review-and-fix).
 disable-model-invocation: true
 ---
 
@@ -21,14 +21,14 @@ the change does for whoever uses the system, the few places where that actually 
 skim, and what could break. A diff already lists everything; the value here is in the ordering and
 the plain words.
 
-Everything is in chat, in the owner's language as `/dev:review` defines it
-(`${CLAUDE_PLUGIN_ROOT}/skills/review/SKILL.md`). Technical terms stay English. Nothing is posted to
+Everything is in chat, in the owner's language
+(`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/languages.md`). Technical terms stay English. Nothing is posted to
 GitHub and no file is written.
 
 ## Getting the chain
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/pr_stack.py
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/scripts/pr_stack.py
 ```
 
 It prints the chain this branch belongs to, bottom first: per node `prNumber`, `branch`, `headSha`, `base`, plus

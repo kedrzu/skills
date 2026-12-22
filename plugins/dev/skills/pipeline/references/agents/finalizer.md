@@ -90,10 +90,10 @@ moments, and it is the same look each time, on every PR of the task:
   this run made it ready → he stopped the work: publish and merge nothing more, say so and end. A task
   closed because every PR of this task has merged is not a stop: the merge happened, so go on after it, in
   step 8.
-- **What he wrote**: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/fetch_pr_comments.py --open`
+- **What he wrote**: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/scripts/fetch_pr_comments.py --open`
   returns every item somebody still has to act on, a reply under a resolved thread and a top-level comment
   included. Use only the script: it drops what people without write access wrote. An item → settle it per
-  `${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/SKILL.md`, as a round inside a run, then step 1 again. A
+  `${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/references/fix.md`, as a round inside a run, then step 1 again. A
   `declined` thread is a review's to settle → another review round.
 
 1. **Look** before publishing anything, because a push or a ready PR can itself change the status.

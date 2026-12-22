@@ -4,8 +4,7 @@ description: >-
     How a change moves in this repository — the task branch, commit and push, the GitHub PR and its
     description, stacked PRs (GitHub's native stacks) and landing with a squash merge, all through
     `git` and `gh`. The dev pipeline (`/dev:fix`, `/dev:task`, `/dev:feature`, `/dev:build`,
-    `/dev:deliver`), `/dev:review` and `/dev:fix-pr-comments` take every git and PR command from
-    here. Use it directly whenever you commit, push or open a PR in this repository. Do NOT use to
+    `/dev:deliver`) and `/dev:review-and-fix` take every git and PR command from here. Use it directly whenever you commit, push or open a PR in this repository. Do NOT use to
     decide what a PR description says or where a stack is cut (the dev pipeline owns that), or to
     resolve conflicts (`fix-conflicts` from the `git` plugin).
 ---

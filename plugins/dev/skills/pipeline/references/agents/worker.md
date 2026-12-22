@@ -60,7 +60,7 @@ Continued with what the spec checker found: fix every FAIL, run the scoped check
 ## Stage 4: Fix what review found
 
 Continued once per review round: answer every open thread per
-`${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/SKILL.md`, the way it describes a round inside a run.
+`${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/references/fix.md`, the way it describes a round inside a run.
 
 **Return:** a line per thread — fixed, declined with the reason, or put off — and any stop.
 

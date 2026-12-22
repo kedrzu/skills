@@ -4,7 +4,7 @@ The pipeline decides *what* to do: which phase runs, what a test must protect, w
 description, where a chain of PRs is cut. Two things it cannot know, because they differ in every
 repository: how this project proves a change works, and how a change travels from a branch to the
 main line. Each project answers those in two skills with fixed names, in its own `.claude/skills/`.
-Besides the pipeline's entry points, `/dev:review` and `/dev:fix-pr-comments` consume them too.
+Besides the pipeline's entry points, `/dev:review-and-fix` consumes them too.
 
 |Skill|Answers|
 |-|-|
@@ -44,8 +44,8 @@ then the pipeline skips what depends on it (no stack is cut where `stack` is uns
   format) and push; includes anything that must be published separately first (submodules, other
   repositories) and how to confirm the push landed. Besides committing everything, it says how to:
   - **commit only a given set of files** — selective staging, nothing else staged, so several
-    groups land as one commit each (`/dev:fix-pr-comments`);
-  - **push what is already committed** without making a new commit (`/dev:review`).
+    groups land as one commit each (`/dev:review-and-fix`, answering);
+  - **push what is already committed** without making a new commit (`/dev:review-and-fix`, before a review).
 - **publish** — open the PR if the branch has none, take it out of draft (the work is reviewed and verified), write the PR
   description, post the comment on the tracker issue and correct it later, and how the tracker issue is identified. The
   pipeline supplies the text (`agents/finalizer.md`); this section says where it goes and how.

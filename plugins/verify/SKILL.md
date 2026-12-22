@@ -3,7 +3,7 @@ name: verify
 description: >-
     How a change is proven to work in this repository — manifests, version bumps, references
     inside the skills, and the server and hook tests — in a scoped mode and a full one. The dev
-    pipeline, `/dev:review` and `/dev:fix-pr-comments` take every check from here. Use it directly
+    pipeline and `/dev:review-and-fix` take every check from here. Use it directly
     before committing any change under `plugins/` or to the marketplace, and when CI fails.
 ---
 

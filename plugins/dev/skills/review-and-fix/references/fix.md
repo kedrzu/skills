@@ -1,31 +1,21 @@
----
-name: fix-pr-comments
-description: Answer what is open on this task's PRs, stacked chains and submodules included: carry out the owner's comments, and fix, decline or put off each review finding, then verify, reply and resolve.
-disable-model-invocation: true
----
+# Answer and fix
 
-# Fix PR comments
-
-The one place where a review finding is settled, whether you are a round of a run
-(`/dev:review-and-fix`) or the user started you by hand. You decide each finding yourself; nothing waits
-for the owner's yes. What **he** wrote is another matter: it is an instruction.
+The one place where a review finding is settled, whether as a round of a run or started by hand. You
+decide each finding yourself; nothing waits for the owner's yes. What **he** wrote is another matter: it
+is an instruction.
 
 What a thread state means, and who wrote a comment, are defined in
-`${CLAUDE_PLUGIN_ROOT}/skills/review/references/comment.md`. Read it before step 2; it is the
-contract this skill consumes and it is not restated here.
+`${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/references/comment.md`. Read it before step 2; it is the
+contract this file relies on and it is not restated here.
 
-**Prerequisites.** The project is on GitHub and `gh` is installed and authenticated: the scripts
-read and answer the threads through the GitHub API. Verifying, committing, pushing and moving along
-a chain go through the project's `verify` and `git-workflow` skills — what each must provide, and
-that a missing one stops the run, is `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/contracts.md`.
-
-What you post on a PR is in the repository language and what you say in chat in the owner's, both as
-`/dev:review` defines them.
+Checks and git go through the project's `verify` and `git-workflow` skills
+(`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/contracts.md`). What you post on a PR is in the repository
+language, what you say in chat in the owner's (`${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/languages.md`).
 
 ## 1. Fetch what is open
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/review/scripts/fetch_pr_comments.py --open
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/scripts/fetch_pr_comments.py --open
 ```
 
 It returns, for every node of this task's chain, bottom first, and for each submodule's PR:
@@ -72,16 +62,6 @@ you stop.
 
 ## 3. Make the edits
 
-**Inside a run, edit directly**: you built the change and hold its context. Started by hand on many
-threads, you may split them between parallel agents, one per group, in a single message:
-
-- **Threads on the same file always share a group**, or two agents overwrite each other's work, and a
-  group never spans nodes, because its edit has to land on one branch.
-- Each agent gets its threads whole, the expanded path of `comment.md`, step 2's rules for a fix, and
-  this: edit and nothing else (no suite, no commit, no `git add`); others are editing the same tree, so
-  a failure in code you did not touch is not yours to investigate; report per thread what you did, and
-  every file you changed.
-
 **On a chain, one node at a time, bottom-up**: `git-workflow` → **stack** checks node `k` out, and its
 fixes are committed before you move up.
 
@@ -104,7 +84,7 @@ Then, once every push has succeeded, answer all the threads in one call — an a
 nobody can see is worse than none:
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/scripts/reply_and_resolve.py --answers <answers.json>
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/scripts/reply_and_resolve.py --answers <answers.json>
 ```
 
 `answers.json` is a list of `{"repo", "pr", "threadId", "readUntil", "header", "message"}`, `pr` being the
@@ -125,38 +105,6 @@ with the commit, and for each `conversation` item **its URL** and the answer. Th
 answered. Messages, commits and summaries on another repository's PR cite only what `comment.md` →
 **Posting** allows.
 
-## 6. `RULE:` — fold it into the skill that should have caught it
+## 6. End
 
-A comment of his starting with `RULE:` means *fix it here **and** fold it*, not instead of fixing.
-It is his signal that this instance is a general rule, and he only knows that at the moment he
-writes it — which is why it is caught here rather than reconstructed later.
-
-Folding is a diagnosis, not an append. Most of these come from a rule we already have being the
-wrong shape, not from a rule being missing, and a skill that only grows dilutes every rule already
-in it. So work it out before proposing anything:
-
-1. **Which existing rule should have caught this?** There usually is one. Finding it is discovery
-   work — read the skills governing the code the comment sits on. Trust the routing; a skill nobody
-   reaches has a defective description, and that is fixed in the skill, not worked around here.
-2. **Why did it not fire?** Wrong shape (too narrow, or so general it decides nothing), misunderstood
-   (it reads differently from what it means), or not on the critical path of the work it governs —
-   the third needs a catcher downstream, because no wording saves a rule nobody has to read to get
-   the job done.
-3. **Propose**, in this order of preference:
-   - **add an example** under the existing rule — one line, and the default;
-   - **reshape** that rule — edited in place, no growth;
-   - **a new general rule** — last resort, said out loud as such, carrying a direction plus at least
-     one example. Never a bare prohibition.
-4. **Ask him**, in his language, with the options and what each costs where there is a real choice.
-   This is a fork, not a correction, so it is his call — and the volume is low enough that asking is
-   cheap. Inside a run, ask in its last message: the run does not wait for it.
-5. **Apply it** with a subagent running the project's skill-authoring skill (`skill-creator`, if
-   installed), and commit it in this PR so the rule and the instance that motivated it can be read
-   side by side — or in one of its own when this one has merged.
-
-## 7. End
-
-A round inside a run ends here, with a line per thread for whoever runs the loop: what changed, or why
-nothing did. Started by hand, run the project's `verify` at the level its change classification gives
-for everything you changed, then tell him the same lines in his language, naming every serious finding you declined: its thread
-stays open until the next review. You never merge.
+End with a line per thread for whoever runs the loop: what changed, or why nothing did. You never merge.

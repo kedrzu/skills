@@ -31,7 +31,7 @@ Decider between `/dev:feature` and `/dev:build`: does the work require **choosin
 Also not `/dev:build`:
 
 - Standalone "verify / make it green" (no feature to build) → the project's `verify` skill.
-- A review of a PR outside a run → `/dev:review`, when the user asks. The run's own review is
+- A review of a PR outside a run → `/dev:review-and-fix`, when the user asks. The run's own review is
   part of the run.
 
 ## What the conductor does, and does not
@@ -71,7 +71,7 @@ needs doing that no role covers, dispatch an agent with a narrow brief.
    implementer, then the spec checker again.
 6. **Publish for review** — the finalizer, first part. The WHY is the spec's Problem and Scope.
 7. **Review** — you run the loop, as the pipeline says. An implementer you dispatch answers each round
-   per `${CLAUDE_PLUGIN_ROOT}/skills/fix-pr-comments/SKILL.md`; continue the same one in later rounds.
+   per `${CLAUDE_PLUGIN_ROOT}/skills/review-and-fix/references/fix.md`; continue the same one in later rounds.
 8. **Finish** — the finalizer, second part, with the decisions the account may have to name. The full
    verify is its step 2, so nobody runs it before. A review round it asks for is step 7 again, and then you
    continue it. Say the account it returns in chat.

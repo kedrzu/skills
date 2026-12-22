@@ -54,7 +54,7 @@ Announce when you start: "Updating packages — verifying baseline first, then b
   section; the run is otherwise unchanged. Entry format and the walk:
   `${CLAUDE_PLUGIN_ROOT}/skills/update-packages/references/updates-catalogue.md`.
 - **Language** — the chat summary is in the owner's language, the PR, the tracker comment and everything
-  committed in the repository language (both as `/dev:review` defines them).
+  committed in the repository language (both: `${CLAUDE_PLUGIN_ROOT}/skills/pipeline/references/languages.md`).
 
 ## When NOT to use
 

@@ -16,7 +16,7 @@ ANSWER_HEADER = "## 🤖"
 FIX_SUMMARY = f"{ANSWER_HEADER} Fix summary"
 
 # The states a thread can wait in. What each means and who moves it on is the table in
-# review/references/comment.md → "What state a thread is in"; `thread_state` is its code.
+# references/comment.md → "What state a thread is in"; `thread_state` is its code.
 OPEN_STATES = {"open", "owner", "declined", "upheld"}
 
 THREADS_QUERY = """

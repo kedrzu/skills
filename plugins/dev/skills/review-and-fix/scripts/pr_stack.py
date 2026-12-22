@@ -170,7 +170,7 @@ def is_trusted_author(repo, author):
     return _has_write_access(repo, author["login"])
 
 
-# The authorship test, defined in review/references/comment.md § Who wrote a comment: a
+# The authorship test, defined in references/comment.md § Who wrote a comment: a
 # comment is ours iff its body starts with one of these headers. Author login can NOT be
 # used — agents post with the owner's own GitHub token. It only holds among trusted
 # authors (`is_trusted_author`): anyone can type a header, so strangers are dropped first.
