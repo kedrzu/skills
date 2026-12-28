@@ -64,8 +64,11 @@ fi
 
 # A fresh branch fast-forwards. A re-run on a branch carrying real work may not merge cleanly; a
 # conflict under `set -e` would leave a half-merged tree, so an unclean merge is rolled back and
-# reported instead.
-if git merge --quiet --no-edit origin/main; then
+# reported instead. A merge already in progress is ruled out first: git refuses a second one, and the
+# rollback would discard it together with the conflicts somebody resolved.
+if git rev-parse --verify --quiet MERGE_HEAD > /dev/null; then
+    echo "⚠️  Not caught up: $BRANCH has a merge in progress, left as it is. Commit it, then run setup again."
+elif git merge --quiet --no-edit origin/main; then
     echo "✅ Up to date with origin/main"
 else
     git merge --abort 2> /dev/null || true
