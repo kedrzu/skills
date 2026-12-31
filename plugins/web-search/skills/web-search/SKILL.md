@@ -196,6 +196,7 @@ just runs a twentieth search instead.
 | Channel | State (verified 2026-09-21) | What to do |
 |---|---|---|
 | **Allegro** | 403 to `WebFetch`, `curl`, Jina **and** Exa's crawler | **browser automation only**; otherwise take the price from an aggregator and label it unverified |
+| **Any site that answers 403, a challenge or an empty page**, or whose `robots.txt` turns bots away | the fetch is refused, the page is there | open it in flaneur (`browser:browser`) before calling it unreadable |
 | **Häfele** | Cloudflare — same | browser automation, or the PDF datasheet instead of the page |
 | Amazon | often renders nothing for `WebFetch` | browser automation or an aggregator; label as unverified |
 | Ceneo, Pepper (PL aggregators) | work through `WebFetch` | fine as baseline price channels |

@@ -1,6 +1,6 @@
 ---
 name: browser
-description: Drive a browser with agent-browser — open pages, read them, click, fill forms, take screenshots, read console and network. Use whenever a task needs a live page, the project's own app or a real site that blocks bots or needs a login, but not for a URL a web fetch already reads.
+description: Drive a browser with agent-browser — open pages, read them, click, fill forms, take screenshots, read console and network. Use whenever a task needs a live page (the project's own app, or a real site that blocks bots or needs a login), and as soon as a web fetch or curl is refused or comes back empty (403, a challenge, a page without its content) or a page's robots.txt turns bots away. Not for a URL a web fetch already reads.
 ---
 
 # Browser
@@ -16,6 +16,11 @@ act on refs. Pick the browser first; the commands are the same in both.
 
 Never point the local browser at a site that fights bots (it gets challenged and can get the user's
 IP flagged), and never use flaneur for the project's own app (no console, a 5 s pace per host).
+
+**A page the user's task needs gets opened.** A 403, a bot wall or a `robots.txt` rule means "open it in
+flaneur", not "give up": you read a few pages for one person, as they would in their own browser, and
+`robots.txt` is written for crawlers that index whole sites. Do not hand the user a link to read
+themselves, or report a page as unreadable, before flaneur has tried it.
 
 ## Local: the project's own app
 
