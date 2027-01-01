@@ -38,8 +38,8 @@ Three lessons drive everything below:
 |---|---|---|
 | **`mcp__exa__web_search_exa`** | semantic search that returns page *content*, not just links; finds the long tail of small shops, niche docs and specific variant codes | **default starting point**: building a candidate list, "does this variant exist", product pages, obscure vendors |
 | `WebSearch` | operators (`site:`, `filetype:`, quoted strings), fresh news, one quick fact | you need a hard operator or something from the last few days |
-| **Browser automation** (the `browser:browser` skill, flaneur) | sites that block everything else; live prices; anything behind JS | see the blocked-channel table in section 5 |
-| `Bash` + `curl` | sitemaps, XML, JSON APIs, PDFs, the primary-source probe | section 4 |
+| **Browser** (the `browser:browser` skill, flaneur) | reading a page as a person sees it: live prices, content added by scripts, sites that refuse every other client | **every page you open**, once a search has found it |
+| `Bash` + `curl` | files, not pages: sitemaps, XML, JSON APIs, PDFs, the primary-source probe | section 4 |
 
 This plugin brings its own Exa server, and depends on the `browser` plugin from the same
 marketplace for the browser, so both should be there. Load the `browser:browser` skill before the
@@ -188,7 +188,8 @@ in parallel and compare **status + `<title>`**; only the *difference* proves exi
 ## 5. Tooling and known blocks
 
 A research subagent loads its tools with `ToolSearch`:
-**`select:mcp__exa__web_search_exa,mcp__exa__web_fetch_exa,WebSearch,WebFetch,Bash`**.
+**`select:mcp__exa__web_search_exa,mcp__exa__web_fetch_exa,WebSearch,Bash`**,
+and opens pages with the `browser:browser` skill.
 Handing it only `WebSearch`+`WebFetch` is why the word "sitemap" never appeared once in a
 15-subagent session: **what is not in the toolbox does not get invented** — the model
 just runs a twentieth search instead.
@@ -198,7 +199,7 @@ just runs a twentieth search instead.
 | **Allegro** | 403 to `WebFetch`, `curl`, Jina **and** Exa's crawler | **browser automation only**; otherwise take the price from an aggregator and label it unverified |
 | **Häfele** | Cloudflare — same | browser automation, or the PDF datasheet instead of the page |
 | Amazon | often renders nothing for `WebFetch` | browser automation or an aggregator; label as unverified |
-| Ceneo, Pepper (PL aggregators) | work through `WebFetch` | fine as baseline price channels |
+| Ceneo, Pepper (PL aggregators) | open to every client | fine as baseline price channels |
 | `WebFetch` on a sitemap or XML | **unreliable** — it summarises and drops URLs (a sub-map can come back as a handful of image links with the products missing) | always `Bash` + `curl` + `grep` |
 | `WebFetch` on a PDF | binary garbage | Jina (`r.jina.ai/<url>`) or `curl` + `pdftotext -layout` |
 | Jina Reader | works with no key, **20 req/min**; bounces off Cloudflare (Allegro, Häfele) | for PDFs and pages `WebFetch` mangles |

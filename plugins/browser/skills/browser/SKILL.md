@@ -1,18 +1,25 @@
 ---
 name: browser
-description: Drive a browser with agent-browser — open pages, read them, click, fill forms, take screenshots, read console and network. Use whenever a task needs a live page, the project's own app or a real site that blocks bots or needs a login, but not for a URL a web fetch already reads.
+description: How to open any web page — which tool fits it and how to drive it, from reading one link to clicking through a form. Load it before the first page of a task, whatever you would open it with (WebFetch and curl included) — a link the user pasted, a shop, a listing, an article, docs, a page a search found, the project's own app on localhost, a screenshot, console or network debugging.
 ---
 
 # Browser
 
-Every browser task goes through the `agent-browser` CLI, on the PATH from this plugin (pinned to
+Every page you open goes through the `agent-browser` CLI, on the PATH from this plugin (pinned to
 the version this skill describes). There is no MCP server: you run commands, read their output and
 act on refs. Pick the browser first; the commands are the same in both.
 
-| The page is… | Browser | Why |
+| What you open | With | Why |
 |---|---|---|
 | **The project's own app**: localhost, Storybook, a preview or staging deploy, a test build | **Local** — agent-browser's own headless Chromium | clean state, console and network visible, no pacing, many in parallel |
-| **A real website**: shops, registrars, booking, search results, anything that blocks bots or needs the user's login | **flaneur** — stealth Chrome over CDP | sites see a person; logins persist; human pace protects the user's accounts |
+| **A page on a real website**: shop, listing, article, docs, booking, search results, anything behind a login | **flaneur** — stealth Chrome over CDP | sites see a person; logins persist; human pace protects the user's accounts |
+| **A file, not a page**: sitemap, XML, a JSON API, a PDF, raw source | `curl`, or the service's own CLI (`gh`) | nothing to render |
+
+A page goes to flaneur even when WebFetch or `curl` would answer, because their answer misleads
+quietly: what scripts add is missing (a listing's "reserved" badge, the live price), and WebFetch
+returns a summary. A 403, a bot wall or a `robots.txt` rule is no reason to stop either: that file
+addresses crawlers that index whole sites, and you open a few pages for one person. So the user gets
+what the page says, not a link to read themselves.
 
 Never point the local browser at a site that fights bots (it gets challenged and can get the user's
 IP flagged), and never use flaneur for the project's own app (no console, a 5 s pace per host).
