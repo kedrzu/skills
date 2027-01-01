@@ -36,28 +36,29 @@ once can find one shop for the lot. A subagent that gets a single screw won't se
 >   don't start background subtasks, don't reply "I'll take care of it" — hand in the finished result
 >   in this answer.
 > - **Tools:** load them via `ToolSearch` with the query
->   `select:mcp__exa__web_search_exa,mcp__exa__web_fetch_exa,WebSearch,WebFetch,Bash`.
+>   `select:mcp__exa__web_search_exa,mcp__exa__web_fetch_exa,WebSearch,Bash`.
 >   **Start searching with Exa** — it is semantic (you describe the ideal page in a full sentence,
 >   `objective` is required) and reaches the long tail of Polish shops and specific variant codes
 >   where `WebSearch` silently swaps the code for a neighbouring one. `Bash` is **essential**, not
->   optional: `WebFetch` summarises and loses XML, and returns binary garbage on PDFs — price lists,
->   catalogues and sitemaps you take via `curl` + `grep` / `pdftotext` (or
+>   optional: price lists, catalogues and sitemaps are files, which you take via `curl` + `grep` /
+>   `pdftotext` (or
 >   `curl -s https://r.jina.ai/<pdf-url>`).
 > - **You must load the `web-search` skill** (`Skill` with `skill: "web-search:web-search"`) — the web
 >   research protocol, binding in full. Three rules that apply even if loading fails:
 >   (1) **you never conclude that something does not exist** — see below; (2) in `WebSearch` a
->   code/SKU always goes in quotes, and a shop via `site:`, not as a word in the query; (3)
->   403/CAPTCHA → skip the host immediately, no retry.
-> - **SKIP ALLEGRO.** Allegro returns 403/CAPTCHA to `WebFetch`, `curl`, Jina **and** Exa's crawler,
->   and the only way in (browser automation) is reserved for the main agent, because it is one shared
->   browser. Your job: collect **prices outside Allegro** and a **list of names/SKUs to check on
->   Allegro** in the "For the Allegro sweep" section. Don't guess Allegro prices from snippets.
+>   code/SKU always goes in quotes, and a shop via `site:`, not as a word in the query; (3) a page that
+>   fails in flaneur or shows a CAPTCHA → skip it, no retry, and list it in "Gaps".
+> - **Open every page with the `browser:browser` skill** (`Skill` with `skill: "browser:browser"`) — in
+>   its flaneur browser, Allegro and Amazon included, because a plain fetch gets a 403 there or
+>   misses the live price. Pass `--session "sourcing-[group]"`: other subagents share the browser, and a
+>   session of your own keeps their commands out of your tab. flaneur spaces out loads on one site,
+>   so a load that waits is queued, not hanging. Close your tab when you finish.
 > - **Budget and coverage instead of a query counter.** Soft ~20 actions, ceiling ~35 — but the
 >   stopping criterion is **coverage**, not a number:
 >   **≥ 3 independent shops with price and shipping cost**, **≥ 1 availability confirmation** (stock
 >   level or lead time), **≥ 1 touch of the manufacturer's page** (that the SKU/spec matches).
->   What you didn't tick off → "Gaps", not a conclusion. **Anti-hang rule:** no fetch longer than
->   ~15 s, a blocking host without retry — that is what protects the session from the watchdog
+>   What you didn't tick off → "Gaps", not a conclusion. **Anti-hang rule:** no second try on a page
+>   that failed — that is what protects the session from the watchdog
 >   (~10 min), not saving queries. Mark undetermined fields "n/a".
 > - **You may not conclude that a product/variant/code does not exist.** If you can't find it — return
 >   **`UNRESOLVED`** + a lead: what exactly you searched for, which **neighbouring codes** you saw, the
@@ -106,9 +107,6 @@ once can find one shop for the lot. A subagent that gets a single screw won't se
 > - Alternative: [Shop Y] — [total], makes sense only if [condition]
 > - What this shop does NOT have: [list of items to buy elsewhere]
 >
-> ### For the Allegro sweep (the main agent checks it in the browser)
-> - `[exact search phrase / SKU]` — price outside Allegro to beat: [PLN], expected variant: [description]
->
 > ### Technical notes
 > - [discrepancies with the BOM spec, fit risks, things to verify before ordering]
 >
@@ -132,9 +130,8 @@ once can find one shop for the lot. A subagent that gets a single screw won't se
   inherit your context.
 - **Give the delivery postal code.** Without it the shipping cost is fiction, and that is half the
   result.
-- **Don't send subagents to Allegro.** The browser is one shared instance; parallel sessions collide.
-  You sweep Allegro yourself, **serially**, after collecting the "For the Allegro sweep" lists from
-  all groups.
+- **A page that stopped at a CAPTCHA comes back in "Gaps"**: ask the user to solve it in the browser
+  window, then read the page yourself.
 - **Consolidating the basket is your job, not theirs.** Each subagent optimises its group; only you
   see that items from three groups are in one shop and together pass the free-shipping threshold.
   Treat it as a **basket problem** (goods total + shipping total), not as 30 independent minimums.

@@ -27,25 +27,30 @@ a structural safeguard against favouring the first product found.
 >   start background subtasks, don't reply "I'll take care of it" — hand in the finished dossier in
 >   this answer.
 > - **Tools:** load them via `ToolSearch` with the query
->   `select:mcp__exa__web_search_exa,mcp__exa__web_fetch_exa,WebSearch,WebFetch,Bash`. **Start
+>   `select:mcp__exa__web_search_exa,mcp__exa__web_fetch_exa,WebSearch,Bash`. **Start
 >   searching with Exa** — it is semantic (you describe the ideal page in a full sentence; `objective`
 >   is required) and reaches niche Polish shops and specific variant codes where `WebSearch` silently
->   swaps the code for a neighbouring one. `Bash` is **essential**, not optional: `WebFetch`
->   summarises and loses XML content, and returns binary garbage on PDFs — catalogues, sitemaps and
->   price lists you take via `curl` + `grep` / `pdftotext` (or `curl -s https://r.jina.ai/<pdf-url>`).
+>   swaps the code for a neighbouring one. `Bash` is **essential**, not optional: catalogues,
+>   sitemaps and price lists are files, which you take via `curl` + `grep` / `pdftotext`
+>   (or `curl -s https://r.jina.ai/<pdf-url>`).
 >   Search from many angles: editorial reviews (PL + EN), tests, user opinions, forums/Reddit,
 >   **Pepper (pepper.pl — comments/recommendations, also on expired deals)**, shop pages,
 >   complaints/problems.
 > - **You must load the `web-search` skill** (`Skill` with `skill: "web-search:web-search"`) — the
 >   web research protocol, binding in full. Three rules that apply even if loading fails: (1) **you
 >   never conclude that something does not exist** — see below; (2) in `WebSearch` a code/SKU always
->   goes in quotes, and a shop via `site:`, not as a word in the query; (3) 403/CAPTCHA → skip the
->   host immediately, no retry.
+>   goes in quotes, and a shop via `site:`, not as a word in the query; (3) a page that
+>   fails in flaneur or shows a CAPTCHA → skip it, no retry, and list it in "Gaps".
+> - **Open every page with the `browser:browser` skill** (`Skill` with `skill: "browser:browser"`) — in
+>   its flaneur browser, Allegro and Amazon included, because a plain fetch gets a 403 there or
+>   misses the live price. Pass `--session "dive-[product]"`: other subagents share the browser, and a
+>   session of your own keeps their commands out of your tab. flaneur spaces out loads on one site,
+>   so a load that waits is queued, not hanging. Close your tab when you finish.
 > - **Budget and coverage instead of a query counter.** Soft ~20 actions, ceiling ~35 — but the
 >   stopping criterion is **coverage**, not a number: ≥ 2 independent price channels, ≥ 1 source of
 >   user opinions, ≥ 1 deliberate query about flaws, the manufacturer's page. What you didn't tick
->   off → "Gaps", not a conclusion. **Anti-hang rule:** no fetch longer than ~15 s, a blocking host
->   without retry — that is what protects the session from the watchdog (~10 min), not saving
+>   off → "Gaps", not a conclusion. **Anti-hang rule:** no second try on a page
+>   that failed — that is what protects the session from the watchdog (~10 min), not saving
 >   queries. Mark undetermined fields "n/a".
 > - **You may not conclude that a product/variant/code does not exist.** If you can't find it —
 >   return **`UNRESOLVED`** + a lead: what exactly you searched for, which **neighbouring codes** you
@@ -59,9 +64,8 @@ a structural safeguard against favouring the first product found.
 >   price now"). Return **two numbers: the observed range** and **the best real price obtainable
 >   today** (channel, any code, date). Count cost **symmetrically** — up (shipping, duty/VAT on
 >   import) **and down** (codes, promotions). Note: the manufacturer's "regular price" is often
->   **artificially inflated** — don't use it as the reference. **Amazon often doesn't render for
->   `WebFetch`** — then take price/ratings from search snippets, Ceneo/comparators or a reseller and
->   **mark it as not verified directly**.
+>   **artificially inflated** — don't use it as the reference. A price you could not
+>   see on the shop's own page is **marked as not verified directly**.
 > - **Collect the shop rating**: stars + number of reviews (Amazon/Allegro/Ceneo) and forum/Trustpilot
 >   sentiment. Distinguish **complaints about hardware quality** from **complaints about
 >   service/shipping/returns** — they are different risks (the product can be good and the shop poor,
@@ -132,8 +136,8 @@ a structural safeguard against favouring the first product found.
   dossier as your final answer" works more reliably.
 - **Handle stragglers.** A subagent may die (the watchdog kills long, hanging sessions at ~10 min) or
   return a placeholder instead of a dossier. Then: relaunch it (with any lead it found) or — if it
-  repeats the problem — **research that one product yourself**, with the main model, via
-  `WebSearch`/`WebFetch`. Don't leave a hole: the comparison is only as good as the weakest dossier.
+  repeats the problem — **research that one product yourself**, with the main model and the same
+  tools. Don't leave a hole: the comparison is only as good as the weakest dossier.
 - **Collapse rebadges.** If dossiers reveal that two models are the same OEM platform under different
   brands, don't rate them separately as two products — treat them as one position and point to the
   cheapest/safest purchase channel (and flaws reported for one brand apply to the other).
