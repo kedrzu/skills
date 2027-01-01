@@ -177,13 +177,15 @@ Only after acceptance. Research is a funnel: wide first (many candidates), then 
 >
 > **Shared research protocol:** before you start, load the **`web-search`** skill (`Skill` with
 > `skill: "web-search:web-search"`, from the `web-search` plugin this plugin depends on) — engine
-> choice (Exa / `WebSearch` / browser automation / `curl`), the three grades of negative verdicts,
+> choice (Exa / `WebSearch` / browser / `curl`), the three grades of negative verdicts,
 > the catalogue probe, budgeting, the blocked-channel table. In the brief of **every** research
-> subagent include the instruction to load that skill **plus three rules written out in full**:
+> subagent include the instruction to load that skill **plus four rules written out in full**:
 > (1) you never conclude that something does not exist — you return `UNRESOLVED` + a lead; (2) load
-> tools with the query `select:mcp__exa__web_search_exa,mcp__exa__web_fetch_exa,WebSearch,WebFetch,Bash`;
+> tools with the query `select:mcp__exa__web_search_exa,mcp__exa__web_fetch_exa,WebSearch,Bash`;
 > (3) **start searching with Exa**, because it reaches the long tail of Polish shops where
-> `WebSearch` silently swaps the code for a neighbouring one. A subagent does not inherit your
+> `WebSearch` silently swaps the code for a neighbouring one; (4) **open every page through the
+> `browser:browser` skill** (flaneur), in a browser session named after the group or product, because
+> flaneur gives each session its own tab. A subagent does not inherit your
 > context and may skip invoking the skill — a rule that is in neither the brief **nor** the skill
 > does not exist.
 
@@ -280,11 +282,12 @@ a basket of many items — use the sister contract
   (~10 min), but the model read it as "after the eighth, draw a conclusion" — and that is how a false
   negative was produced ("code DOES NOT EXIST" after exactly 8 searches; the product was in the
   manufacturer's catalogue and in Polish shops). The watchdog is held off by the **anti-hang rule**
-  (no fetch longer than ~15 s; 403/CAPTCHA → skip immediately, no retry), not by a counter. In the
+  (a page that fails in flaneur or shows a CAPTCHA → skip it, no retry; a load that waits its turn
+  is not a failure), not by a counter. In the
   brief: soft budget ~20 actions, ceiling ~35, a coverage list to tick off and a duty to report usage.
 - **Handle stragglers without blocking the whole:** if a subagent died or returned a placeholder —
   relaunch it (with the lead it managed to find) or, if it repeats the problem, **research that one
-  product yourself** via `WebSearch`/`WebFetch`. Don't leave a hole — the comparison is only as good
+  product yourself** with the same tools. Don't leave a hole — the comparison is only as good
   as the weakest dossier.
 - **A negative from round 1 is not a result — it is an order for round 2.** If a dossier says "not
   available / does not exist / the manufacturer doesn't offer it" — especially at low budget usage
@@ -440,6 +443,6 @@ stays in the conversation.
   expensive — it closes the topic and makes them buy a worse variant. The same asymmetry as the price
   guard in Stage B. Protocol: the `web-search` skill.
 - **When something doesn't work — change the engine, not the wording.** Exa (semantic) catches what
-  `WebSearch` misses; the browser gets in where everything else gets a 403; `curl` reads catalogues
-  and PDFs that `WebFetch` can't. A third rewording of the same query in the same search engine is
+  `WebSearch` misses; the browser reads the pages they find, and `curl` the catalogues, sitemaps
+  and PDFs. A third rewording of the same query in the same search engine is
   wasted budget.
